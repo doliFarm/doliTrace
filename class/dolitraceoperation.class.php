@@ -183,20 +183,20 @@ class DoliTraceOperation extends CommonObject
 		"fk_adversity" => array("type" => "varchar(64)", "label" => "Fkadversity", "enabled" => "1", 'position' => 55, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
 		"fk_machine" => array("type" => "int", "label" => "Fkmachine", "enabled" => "1", 'position' => 60, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
 		"duration_min" => array("type" => "int", "label" => "Durationmin", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
-		"depth_cm" => array("type" => "decimal(5,2)", "label" => "Depthcm", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1",),
+		"depth_cm" => array("type" => "double(5,2)", "label" => "Depthcm", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1",),
 		"fk_product" => array("type" => "integer:Product:product/class/product.class.php:1", "label" => "Fkproduct", "picto" => "product", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"batch_input" => array("type" => "varchar(128)", "label" => "Batchinput", "enabled" => "1", 'position' => 80, 'notnull' => 0, "visible" => "-1",),
 		// Organic production: sowing and planting (copied from the product when empty)
 		"seed_status" => array("type" => "varchar(16)", "label" => "OperationSeedStatus", "enabled" => "1", 'position' => 81, 'notnull' => 0, "visible" => "-1", "arrayofkeyval" => array('BIO' => 'SeedStatusBio', 'INCONV' => 'SeedStatusInConversion', 'NONBIO' => 'SeedStatusNonBio'), "help" => "OperationSeedStatusHelp",),
 		"bdsb_ref" => array("type" => "varchar(64)", "label" => "OperationBdsbRef", "enabled" => "1", 'position' => 82, 'notnull' => 0, "visible" => "-1", "help" => "OperationBdsbRefHelp",),
 		"bdsb_date" => array("type" => "date", "label" => "OperationBdsbDate", "enabled" => "1", 'position' => 83, 'notnull' => 0, "visible" => "-1",),
-		"qty_used" => array("type" => "decimal(24,8)", "label" => "Qtyused", "enabled" => "1", 'position' => 85, 'notnull' => 0, "visible" => "-1",),
+		"qty_used" => array("type" => "double(24,8)", "label" => "Qtyused", "enabled" => "1", 'position' => 85, 'notnull' => 0, "visible" => "-1",),
 		// Seed taken out of the inputs warehouse of the farm by a validated sowing or planting (set by moveStock() only)
 		"stock_status" => array("type" => "integer", "label" => "OperationStockStatus", "enabled" => "1", 'position' => 86, 'notnull' => 1, "visible" => "0", "default" => "0",),
 		"stock_error" => array("type" => "varchar(255)", "label" => "OperationStockError", "enabled" => "1", 'position' => 87, 'notnull' => 0, "visible" => "0",),
 		"fk_warehouse" => array("type" => "integer", "label" => "Warehouse", "enabled" => "1", 'position' => 87, 'notnull' => 0, "visible" => "0",),
 		"fk_stock_movement" => array("type" => "integer", "label" => "StockMovement", "enabled" => "1", 'position' => 87, 'notnull' => 0, "visible" => "0",),
-		"water_vol_ha" => array("type" => "decimal(24,8)", "label" => "Watervolha", "enabled" => "1", 'position' => 88, 'notnull' => 0, "visible" => "-1",),
+		"water_vol_ha" => array("type" => "double(24,8)", "label" => "Watervolha", "enabled" => "1", 'position' => 88, 'notnull' => 0, "visible" => "-1",),
 		"irrigation_method" => array("type" => "sellist:dolitrace_c_irrigation_method:label:code::active=1", "label" => "IrrigationMethod", "enabled" => "1", 'position' => 89, 'notnull' => 0, "visible" => "-1", "help" => "IrrigationOnlyHelp", "css" => "maxwidth300",),
 		"water_volume" => array("type" => "double(24,8)", "label" => "IrrigationWaterVolume", "enabled" => "1", 'position' => 90, 'notnull' => 0, "visible" => "-1", "help" => "IrrigationWaterVolumeHelp", "isameasure" => 1,),
 		"irrigated_area" => array("type" => "double(24,8)", "label" => "IrrigatedArea", "enabled" => "1", 'position' => 91, 'notnull' => 0, "visible" => "-1", "help" => "IrrigatedAreaHelp", "isameasure" => 1,),
@@ -1117,7 +1117,11 @@ class DoliTraceOperation extends CommonObject
 			$this->fk_machine = null;
 		}
 		// BBCH code: two digits, the first is the main stage
+		// "0" is the empty choice of the drop-down list, not a stage (the stages have two digits: 00 - 99)
 		$this->fk_pheno_stage = trim((string) $this->fk_pheno_stage);
+		if ($this->fk_pheno_stage === '0') {
+			$this->fk_pheno_stage = '';
+		}
 		if ($this->fk_pheno_stage !== '' && !preg_match('/^[0-9]{1,2}$/', $this->fk_pheno_stage)) {
 			$this->error = $langs->trans('ErrorOperationBbch');
 			return -1;

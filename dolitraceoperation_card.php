@@ -345,7 +345,7 @@ if (($id || $ref) && $action == 'edit') {
     print '<table class="border centpercent tableforfieldedit">'."\n";
 
     // Code typed before the BBCH dictionary: kept in the list
-    if ((string) $object->fk_pheno_stage !== '' && !isset($object->fields['fk_pheno_stage']['arrayofkeyval'][(string) $object->fk_pheno_stage])) {
+    if ((string) $object->fk_pheno_stage !== '' && (string) $object->fk_pheno_stage !== '0' && !isset($object->fields['fk_pheno_stage']['arrayofkeyval'][(string) $object->fk_pheno_stage])) {
         $object->fields['fk_pheno_stage']['arrayofkeyval'][(string) $object->fk_pheno_stage] = (string) $object->fk_pheno_stage;
     }
     // Common attributes
