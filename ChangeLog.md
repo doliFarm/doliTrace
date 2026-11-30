@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.5.12 (2026-11-30)
+
+Correzioni dai test del 28/11/2026 (fase 0). Riattivare doliTrace solo per ripulire le fasi BBCH "0" già salvate.
+
+- Scheda operazione: **Quantità**, **Q.tà/Ha** e **Profondità suolo** non avevano la casella di inserimento (tipo di campo `decimal`, che Dolibarr non gestisce): ora sono campi numerici normali.
+- Fase BBCH: lasciando la lista vuota si salvava "0", che poi compariva nella lista come fase senza significato. Ora la scelta vuota vuol dire "nessuna fase"; alla riattivazione le fasi "0" già salvate vengono svuotate.
+
 ## 1.5.11 (2026-11-24)
 
 Menu della suite. Dopo l'aggiornamento **riattivare doliTrace** (menu); da usare con doliFarm 1.6.1.
