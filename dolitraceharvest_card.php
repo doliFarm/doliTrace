@@ -102,10 +102,12 @@ if (($action == 'create' || $action == 'add') && $forced_cropplan_id > 0) {
         // Prendiamo fk_output_product dal Piano e lo mettiamo in fk_product_out della Raccolta
         if (!empty($tmp_cropplan->fk_output_product)) {
             $object->fk_product_out = $tmp_cropplan->fk_output_product;
-        } else {
-            // Fallback: prova a leggere fk_product se il campo precedente è vuoto
-            // Utile se la struttura del DB è cambiata
-            $object->fk_product_out = $tmp_cropplan->fk_product;
+        } elseif ($action == 'create' && (int) $tmp_cropplan->fk_crop > 0) {
+            // Plan without harvested product: the one of the latest plan of the farm with the same crop, still to choose
+            $proposed = DoliTraceCropplan::outputProductForCrop($db, (int) $tmp_cropplan->fk_crop, (int) $tmp_cropplan->fk_soc);
+            if ($proposed > 0 && !GETPOSTISSET('fk_product_out')) {
+                $_GET['fk_product_out'] = $proposed;
+            }
         }
     }
 }
@@ -280,6 +282,10 @@ if ($action == 'create') {
         
         // Rimuoviamo il campo standard dalla lista, così Dolibarr non lo genera doppio
         unset($object->fields['fk_cropplan']); 
+    }
+    else {
+        // Plan chosen in the form: the page is built again with the plan, so the product comes from it
+        print '<script>jQuery(function() { jQuery("#fk_cropplan").on("change", function() { if (!(parseInt(jQuery(this).val(), 10) > 0)) { return; } var params = new URLSearchParams(); new FormData(this.form).forEach(function(v, k) { if (typeof v === "string" && v !== "" && ["token", "action", "fk_cropplan", "fk_product_out", "search_fk_product_out", "qty_unit"].indexOf(k) < 0) { params.append(k, v); } }); params.set("action", "create"); params.set("fk_cropplan", jQuery(this).val()); window.location.href = '.json_encode($_SERVER['PHP_SELF']).' + "?" + params.toString(); }); });</script>';
     }
 
     // 3. PRODUCT OUT (BLOCCATO SE EREDITATO DA CROP PLAN)
@@ -534,7 +540,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     $objref = dol_sanitizeFileName($object->ref);
     $filedir = $conf->dolitrace->dir_output.'/'.$object->element.'/'.$objref;
     $urlsource = $_SERVER["PHP_SELF"]."?id=".$object->id;
-    print $formfile->showdocuments('dolitrace:DoliTraceHarvest', $object->element.'/'.$objref, $filedir, $urlsource, $permissiontoread, $permissiontoadd, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
+    print $formfile->showdocuments('dolitrace:DoliTraceHarvest', $object->element.'/'.$objref, $filedir, $urlsource, $permissiontoread, $permissiontoadd, ($object->model_pdf ? $object->model_pdf : getDolGlobalString('HARVEST_ADDON_PDF', 'scheda_dolitraceharvest')), 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
     print '</div></div>';
 }
 

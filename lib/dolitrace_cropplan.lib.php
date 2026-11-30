@@ -206,3 +206,56 @@ function dolitraceCropplanTabCount($db, $table, $element, $id)
 	}
 	return ($nb > 0 ? '<span class="badge marginleftonlyshort">'.$nb.'</span>' : '');
 }
+
+/**
+ * Harvests of a production plan against the estimate: total of the harvests not canceled, in the unit of the estimate
+ *
+ * @param	DoliDB	$db			Database handler
+ * @param	int		$planid		Production plan
+ * @param	int		$excludeid	Harvest left out (0 for none)
+ * @param	float	$extraqty	Quantity added to the total (a harvest being saved)
+ * @param	string	$extraunit	Unit of $extraqty
+ * @return	array{total:float,unit:string,estimate:float,pct:float|null,over:bool,threshold:int,unconverted:int}|null	Null when the plan has no estimate
+ */
+function dolitraceCropplanHarvestProgress($db, $planid, $excludeid = 0, $extraqty = 0.0, $extraunit = '')
+{
+	dol_include_once('/dolitrace/lib/dolitrace_units.lib.php');
+
+	$resql = $db->query("SELECT estimated_yield, yield_unit FROM ".$db->prefix()."dolitrace_cropplan WHERE rowid = ".((int) $planid));
+	$plan = ($resql ? $db->fetch_object($resql) : null);
+	if (!$plan || !((float) $plan->estimated_yield > 0)) {
+		return null;
+	}
+	$unit = ((string) $plan->yield_unit !== '' ? (string) $plan->yield_unit : 'q');
+	$total = 0.0;
+	$unconverted = 0;
+	$rows = array();
+	$sql = "SELECT qty_harvested, qty_unit FROM ".$db->prefix()."dolitrace_harvest WHERE fk_cropplan = ".((int) $planid)." AND (status IS NULL OR status <> 9)";
+	if ($excludeid > 0) {
+		$sql .= " AND rowid <> ".((int) $excludeid);
+	}
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$rows[] = array((float) $obj->qty_harvested, (string) $obj->qty_unit);
+	}
+	if ((float) $extraqty > 0) {
+		$rows[] = array((float) $extraqty, (string) $extraunit);
+	}
+	foreach ($rows as $row) {
+		if (!($row[0] > 0)) {
+			continue;
+		}
+		$qty = dolitraceUnitConvert($db, $row[0], ($row[1] !== '' ? $row[1] : $unit), $unit);
+		if ($qty === null) {
+			$unconverted++;
+		} else {
+			$total += $qty;
+		}
+	}
+	$threshold = getDolGlobalInt('DOLITRACE_HARVEST_OVER_ESTIMATE_PCT', 20);
+	$estimate = (float) $plan->estimated_yield;
+	return array(
+		'total' => $total, 'unit' => $unit, 'estimate' => $estimate, 'pct' => ($total > 0 ? $total * 100 / $estimate : null),
+		'over' => ($total > $estimate * (1 + $threshold / 100)), 'threshold' => $threshold, 'unconverted' => $unconverted,
+	);
+}

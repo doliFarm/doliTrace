@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.5.16';
+		$this->version = '1.5.17';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -934,6 +934,11 @@ class modDolitrace extends DolibarrModules
 		$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET fk_pheno_stage = NULL WHERE fk_pheno_stage = '0'";
 		// Operations created without status before 1.5.15: drafts
 		$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET status = 0 WHERE status IS NULL";
+		// One page sheets of operations and harvests (1.5.17), the default models
+		foreach (array('dolitraceoperation', 'dolitraceharvest') as $doctype) {
+			$sql[] = "DELETE FROM ".$this->db->prefix()."document_model WHERE nom = 'scheda_".$doctype."' AND type = '".$doctype."' AND entity = ".((int) $conf->entity);
+			$sql[] = "INSERT INTO ".$this->db->prefix()."document_model (nom, type, entity, libelle) VALUES('scheda_".$doctype."', '".$doctype."', ".((int) $conf->entity).", 'Scheda')";
+		}
 		$this->initProductionWarehouse();
 		$this->initContractorCategory();
 		$this->initHarvestUuids();

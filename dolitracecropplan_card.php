@@ -589,6 +589,20 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     if ($yieldha !== '') {
         print '<tr><td>'.$langs->trans('CropPlanYieldPerHa').'</td><td>'.$yieldha.'</td></tr>';
     }
+    // Harvested so far against the estimate, in red over the threshold of the setup
+    $progress = dolitraceCropplanHarvestProgress($db, (int) $object->id);
+    if ($progress !== null && ($progress['total'] > 0 || $progress['unconverted'] > 0)) {
+        print '<tr><td>'.$form->textwithpicto($langs->trans('CropPlanHarvestedSoFar'), $langs->trans('CropPlanHarvestedSoFarHelp', $progress['threshold'])).'</td><td>';
+        $text = price(price2num($progress['total'], 'MS'), 0, $langs, 0, 0, 2).' '.dol_escape_htmltag($progress['unit']);
+        if ($progress['pct'] !== null) {
+            $text .= ' <span class="opacitymedium">('.$langs->trans('CropPlanOfEstimate', price(round($progress['pct']), 0, $langs, 0, 0, 0)).')</span>';
+        }
+        print ($progress['over'] ? '<span class="error">'.img_warning('', '', 'paddingright').$text.'</span>' : $text);
+        if ($progress['unconverted'] > 0) {
+            print '<br><span class="opacitymedium small">'.$langs->trans('CropPlanHarvestUnconverted', $progress['unconverted']).'</span>';
+        }
+        print '</td></tr>';
+    }
 
     // Other attributes. Fields from hook formObjectOptions and Extrafields.
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_view.tpl.php';

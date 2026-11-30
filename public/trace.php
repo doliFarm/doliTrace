@@ -152,6 +152,7 @@ a { color: var(--accent); }
 form.search { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 form.search input[type=text] { flex: 1 1 200px; padding: 10px 12px; font-size: 1rem; border: 1px solid var(--line); border-radius: 8px; }
 form.search button { padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+section.qr { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; } section.qr h2 { flex-basis: 100%; margin: 0; } section.qr img { width: 140px; height: 140px; image-rendering: pixelated; background: #fff; padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
 ul.choices { list-style: none; padding: 0; } ul.choices li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 </style>';
 print '</head><body><main>';
@@ -282,6 +283,18 @@ foreach ($history['harvests'] as $i => $h) {
 	}
 	print '</section>';
 }
+// QR code of the lot and its address, to share or print the page again
+$publicurl = DoliTraceTrace::publicUrl($uuid);
+require_once DOL_DOCUMENT_ROOT.'/includes/tecnickcom/tcpdf/tcpdf_barcodes_2d.php';
+$barcodeobj = new TCPDF2DBarcode($publicurl, 'QRCODE,M');
+$pngdata = $barcodeobj->getBarcodePngData(4, 4, array(0, 0, 0));
+print '<section class="qr"><h2>'.$esc($langs->transnoentities('TracePublicQr')).'</h2>';
+if ($pngdata) {
+	print '<img src="data:image/png;base64,'.base64_encode($pngdata).'" alt="QR">';
+}
+print '<div><a href="'.$esc($publicurl).'">'.$esc($langs->transnoentities('TracePublicQrLink')).'</a>';
+print '<div class="muted">'.$esc($langs->transnoentities('TracePublicCode')).': '.$esc($history['short']).'</div></div>';
+print '</section>';
 if ($several) {
 	print '<p class="muted">'.$esc($langs->transnoentities('TracePublicLotHelp', count($history['harvests']))).'</p>';
 }

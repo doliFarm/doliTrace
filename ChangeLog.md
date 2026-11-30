@@ -1,5 +1,15 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.5.17 (2026-11-30)
+
+Raccolte, documenti e tracciabilità, dai test del 28/11/2026 (fase 5). Dopo l'aggiornamento **riattivare doliTrace** (nuovi modelli di documento).
+
+- **Prodotto raccolto nel piano**: il campo "Prodotto raccolto" è visibile nella scheda del piano, con il "+" per creare il prodotto. Se resta vuoto, al salvataggio si prende quello dell'ultimo piano dell'azienda con la stessa coltura (poi di qualunque azienda).
+- **Raccolta dal piano**: scegliendo il piano nella nuova raccolta la pagina si ricarica con il prodotto del piano (bloccato) e la sua unità; se il piano non ha il prodotto, si propone quello della coltura. Tolto il richiamo a un campo inesistente del piano.
+- **Raccolto finora**: nella scheda del piano la somma delle raccolte non annullate, convertita nell'unità della produzione prevista, con la percentuale della stima; in rosso oltre la soglia. Salvando una raccolta, avviso (non blocco) se il totale supera la stima di oltre il 20% (costante `DOLITRACE_HARVEST_OVER_ESTIMATE_PCT`).
+- **Schede PDF**: nuovi modelli "scheda" di operazione e raccolta, predefiniti, con i dati raggruppati (operazione, piano e appezzamento, meteo, stato della coltura, prodotto, irrigazione, costi; per la raccolta prodotto, quantità, lotto e tracciabilità) e il QR: la scheda per l'operazione, la tracciabilità del lotto per la raccolta.
+- **Pagina pubblica**: sezione con il QR del lotto, l'indirizzo della pagina e il codice breve.
+
 ## 1.5.16 (2026-11-30)
 
 Operazioni e registro trattamenti e fertilizzazioni, dai test del 28/11/2026 (fase 4, decisioni del 30/11/2026 in `docs/armonizzazione_operazioni_registro.md` di doliFarm). Dopo l'aggiornamento **riattivare doliTrace** (categoria dei contoterzisti).
