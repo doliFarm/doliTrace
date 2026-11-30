@@ -164,3 +164,211 @@ function dolitraceOperationMachineFilter($db)
 	});
 	</script>'."\n";
 }
+
+/**
+ * Groups of fields of the operation that depend on the type: irrigation, seed (sowing, planting), soil work, product
+ *
+ * @param	DoliDB	$db		Database handler
+ * @return	array{groups:array<string,string[]>,types:array<string,string[]>}	Fields of each group, groups of each type
+ */
+function dolitraceOperationTypeGroups($db)
+{
+	$groups = array(
+		'water' => array('irrigation_method', 'water_volume', 'irrigated_area', 'fertigation', 'fk_treatment'),
+		'seed' => array('seed_status', 'bdsb_ref', 'bdsb_date'),
+		'soil' => array('depth_cm'),
+		'product' => array('fk_product', 'batch_input', 'qty_used', 'water_vol_ha'),
+	);
+	$types = array();
+	$resql = $db->query("SELECT code, category FROM ".$db->prefix()."dolifarm_c_operation_type WHERE active = 1");
+	if ($resql) {
+		while ($obj = $db->fetch_object($resql)) {
+			$code = (string) $obj->code;
+			$category = (string) $obj->category;
+			$list = array();
+			if ($category == 'WATER') {
+				$list[] = 'water';
+			}
+			if (in_array($code, DoliTraceOperation::$seedingTypes)) {
+				$list[] = 'seed';
+			}
+			if ($category == 'SOIL') {
+				$list[] = 'soil';
+			}
+			// Product (seed, fertilizer, plant protection, water with fertigation, feed): not for soil work, pruning,
+			// harvest, phenological stages and scouting
+			if (in_array($category, array('CROP', 'NUTRI', 'PROTECTION', 'WATER', 'ANIMAL'))) {
+				$list[] = 'product';
+			}
+			$types[$code] = $list;
+		}
+		$db->free($resql);
+	}
+	return array('groups' => $groups, 'types' => $types);
+}
+
+/**
+ * Fields of the view that do not belong to the type of the operation and are empty: hidden
+ *
+ * @param	DoliDB				$db		Database handler
+ * @param	DoliTraceOperation	$object	Operation
+ * @return	void
+ */
+function dolitraceOperationHideViewFields($db, $object)
+{
+	$info = dolitraceOperationTypeGroups($db);
+	$type = (string) $object->fk_operation_type;
+	if (!isset($info['types'][$type])) {
+		return;
+	}
+	foreach ($info['groups'] as $group => $fields) {
+		if (in_array($group, $info['types'][$type])) {
+			continue;
+		}
+		foreach ($fields as $field) {
+			if (isset($object->fields[$field]) && empty($object->$field)) {
+				$object->fields[$field]['visible'] = 0;
+			}
+		}
+	}
+}
+
+/**
+ * Script of the forms of the operation: fields shown according to the type, time spent computed from the start and
+ * the end, lots of the product in the inputs warehouse of the farm
+ *
+ * @param	DoliDB	$db		Database handler
+ * @return	string			HTML
+ */
+function dolitraceOperationFormScript($db)
+{
+	$info = dolitraceOperationTypeGroups($db);
+	$lotsurl = dol_buildpath('/dolitrace/ajax/operation_lots.php', 1);
+	return '<datalist id="dolitrace_batch_list"></datalist>
+<script>
+jQuery(function($) {
+	var groups = '.json_encode($info['groups']).';
+	var types = '.json_encode((object) $info['types']).';
+	// Fields according to the type of operation (a field with a value stays visible)
+	function showByType() {
+		var type = $("[name=fk_operation_type]").val() || "";
+		var known = Object.prototype.hasOwnProperty.call(types, type);
+		$.each(groups, function(group, fields) {
+			var on = !known || types[type].indexOf(group) >= 0;
+			$.each(fields, function(i, field) {
+				var $row = $("tr.field_" + field);
+				var $in = $row.find("[name=" + field + "]");
+				var filled = $in.length && $in.is(":checkbox") ? $in.is(":checked") : ($in.val() && $in.val() !== "0" && $in.val() !== "-1");
+				$row.toggle(on || !!filled);
+			});
+		});
+	}
+	$("[name=fk_operation_type]").on("change", showByType);
+	showByType();
+
+	// Time spent: minutes between the start and the end, when empty or computed before
+	var lastDuration = null;
+	function dateOf(name) {
+		var y = parseInt($("[name=" + name + "year]").val(), 10), m = parseInt($("[name=" + name + "month]").val(), 10), d = parseInt($("[name=" + name + "day]").val(), 10);
+		if (!y || !m || !d) {
+			return null;
+		}
+		return new Date(y, m - 1, d, parseInt($("[name=" + name + "hour]").val(), 10) || 0, parseInt($("[name=" + name + "min]").val(), 10) || 0).getTime();
+	}
+	function computeDuration() {
+		var $d = $("[name=duration_min]");
+		var start = dateOf("date_op"), end = dateOf("date_op_end");
+		if (!$d.length || start === null || end === null || end <= start) {
+			return;
+		}
+		if ($d.val() === "" || $d.val() === "0" || $d.val() === lastDuration) {
+			lastDuration = String(Math.round((end - start) / 60000));
+			$d.val(lastDuration);
+		}
+	}
+	$(document).on("change blur", "[name^=date_op]", function() { setTimeout(computeDuration, 50); });
+
+	// Lots of the product with stock in the inputs warehouse of the farm of the plan (the lot stays free text)
+	var $batch = $("[name=batch_input]");
+	$batch.attr("list", "dolitrace_batch_list").attr("autocomplete", "off");
+	function loadLots() {
+		var product = parseInt($("[name=fk_product]").val(), 10) || 0;
+		var $list = $("#dolitrace_batch_list").empty();
+		if (product <= 0) {
+			return;
+		}
+		$.getJSON('.json_encode($lotsurl).', {fk_product: product, fk_cropplan: $("[name=fk_cropplan]").val() || 0}, function(data) {
+			$.each(data.lots || [], function(i, lot) {
+				$list.append($("<option>").attr("value", lot.batch).text(lot.text));
+			});
+			if ((data.lots || []).length == 1 && $batch.val() === "") {
+				$batch.val(data.lots[0].batch);
+			}
+		});
+	}
+	$("[name=fk_product]").on("change", loadLots);
+	loadLots();
+});
+</script>';
+}
+
+/**
+ * Production plan and plot of an operation, for the reference block of the card
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	int		$planid	Production plan
+ * @return	string			HTML ('' without plan)
+ */
+function dolitraceOperationPlanInfo($db, $planid)
+{
+	global $langs;
+
+	if ($planid <= 0) {
+		return '';
+	}
+	dol_include_once('/dolitrace/class/dolitracecropplan.class.php');
+	$plan = new DoliTraceCropplan($db);
+	if ($plan->fetch($planid) <= 0) {
+		return '';
+	}
+	$out = $langs->trans('CropPlan').': '.$plan->getNomUrl(3);
+	$out .= ' <a class="marginleftonly" href="'.dol_buildpath('/dolitrace/dolitracecropplan_operations.php', 1).'?id='.((int) $plan->id).'">'.img_picto('', 'fa-arrow-left', 'class="pictofixedwidth"').$langs->trans('OperationBackToPlan').'</a>';
+	if ((int) $plan->fk_plot > 0 && dol_include_once('/dolifarm/class/dolifarmplot.class.php')) {
+		$plot = new DoliFarmPlot($db);
+		if ($plot->fetch((int) $plan->fk_plot) > 0) {
+			$out .= '<br>'.$langs->trans('Fkplot').': '.$plot->getNomUrl(3);
+		}
+	}
+	return $out;
+}
+
+/**
+ * Origin of the costs of an operation, for the message of "Recompute costs"
+ *
+ * @param	DoliDB				$db		Database handler
+ * @param	DoliTraceOperation	$object	Operation (costs already computed)
+ * @return	array{0:string,1:string}	Text and level of the message ('mesgs' or 'warnings')
+ */
+function dolitraceOperationCostSource($db, $object)
+{
+	global $langs;
+
+	$langs->load('dolitrace@dolitrace');
+	if (!((float) $object->area_ha > 0)) {
+		return array($langs->trans('OperationCostsNoArea'), 'warnings');
+	}
+	$types = $object->fields['fk_operation_type']['arrayofkeyval'] ?? array();
+	$typelabel = $types[(string) $object->fk_operation_type] ?? (string) $object->fk_operation_type;
+	dol_include_once('/dolitrace/lib/dolitrace_treatment.lib.php');
+	$plan = dolitraceTreatmentCropPlan($db, (int) $object->fk_cropplan);
+	$date = (is_numeric($object->date_op) ? (int) $object->date_op : (int) dol_stringtotime((string) $object->date_op));
+	$rate = (dol_include_once('/dolifarm/lib/dolifarm_costs.lib.php') && function_exists('dolifarmStandardCost') ? dolifarmStandardCost($db, (string) $object->fk_operation_type, ($plan ? (int) $plan->fk_soc : 0), ($date > 0 ? $date : null)) : null);
+	if (!$rate) {
+		return array($langs->trans('OperationCostsNoEstimate', $typelabel), 'warnings');
+	}
+	$text = $langs->trans('OperationCostsFrom', $rate['label'], price($rate['manpower'], 0, $langs, 1, -1, -1, 'auto'), price($rate['machine'], 0, $langs, 1, -1, -1, 'auto'), price($rate['service'], 0, $langs, 1, -1, -1, 'auto'), price((float) $object->area_ha, 0, $langs, 0, 0, 4));
+	if (!((float) $rate['total'] > 0)) {
+		return array($text.' '.$langs->trans('OperationCostsEstimateZero'), 'warnings');
+	}
+	return array($text, 'mesgs');
+}

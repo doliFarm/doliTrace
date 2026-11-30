@@ -182,10 +182,10 @@ class DoliTraceOperation extends CommonObject
 		"fk_pheno_stage" => array("type" => "varchar(64)", "label" => "OperationBbch", "help" => "OperationBbchHelp", "enabled" => "1", 'position' => 50, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
 		"fk_adversity" => array("type" => "varchar(64)", "label" => "Fkadversity", "enabled" => "1", 'position' => 55, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
 		"fk_machine" => array("type" => "int", "label" => "Fkmachine", "enabled" => "1", 'position' => 60, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
-		"duration_min" => array("type" => "int", "label" => "Durationmin", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
+		"duration_min" => array("type" => "int", "label" => "Durationmin", "help" => "DurationminHelp", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
 		"depth_cm" => array("type" => "double(5,2)", "label" => "Depthcm", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1",),
 		"fk_product" => array("type" => "integer:Product:product/class/product.class.php:1", "get_name_url_params" => "1::0:-1:0::1", "label" => "Fkproduct", "picto" => "product", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
-		"batch_input" => array("type" => "varchar(128)", "label" => "Batchinput", "enabled" => "1", 'position' => 80, 'notnull' => 0, "visible" => "-1",),
+		"batch_input" => array("type" => "varchar(128)", "label" => "Batchinput", "help" => "BatchinputHelp", "enabled" => "1", 'position' => 80, 'notnull' => 0, "visible" => "-1",),
 		// Organic production: sowing and planting (copied from the product when empty)
 		"seed_status" => array("type" => "varchar(16)", "label" => "OperationSeedStatus", "enabled" => "1", 'position' => 81, 'notnull' => 0, "visible" => "-1", "arrayofkeyval" => array('BIO' => 'SeedStatusBio', 'INCONV' => 'SeedStatusInConversion', 'NONBIO' => 'SeedStatusNonBio'), "help" => "OperationSeedStatusHelp",),
 		"bdsb_ref" => array("type" => "varchar(64)", "label" => "OperationBdsbRef", "enabled" => "1", 'position' => 82, 'notnull' => 0, "visible" => "-1", "help" => "OperationBdsbRefHelp",),
@@ -499,6 +499,10 @@ class DoliTraceOperation extends CommonObject
 		}
 		if ($this->checkData() < 0) {
 			return -1;
+		}
+		// A new operation is a draft (the status was left NULL when not set)
+		if ($this->status === null || $this->status === '') {
+			$this->status = self::STATUS_DRAFT;
 		}
 		$this->fillCosts();
 		$result = $this->createCommon($user, $notrigger);
@@ -1114,6 +1118,10 @@ class DoliTraceOperation extends CommonObject
 			$this->error = $langs->trans('ErrorOperationDateEnd');
 			return -1;
 		}
+		// Time spent: from the start and the end when not written
+		if (empty($this->duration_min) && !empty($start) && !empty($end) && $end > $start) {
+			$this->duration_min = (int) round(($end - $start) / 60);
+		}
 		// Inside the period of the production plan
 		$period = dolitraceRecordPeriodError($this->db, (int) $this->fk_cropplan, $start, $end, true);
 		if ($period !== '') {
@@ -1324,6 +1332,16 @@ class DoliTraceOperation extends CommonObject
 		if ($this->status == self::STATUS_VALIDATED) {
 			dol_syslog(get_class($this)."::validate action abandoned: already validated", LOG_WARNING);
 			return 0;
+		}
+
+		// An operation in the future is planned, not done: it stays a draft until it is done
+		$dateop = (is_numeric($this->date_op) ? (int) $this->date_op : (int) dol_stringtotime((string) $this->date_op));
+		if ($dateop > dol_now() + 3600) {
+			global $langs;
+			$langs->load('dolitrace@dolitrace');
+			$this->error = $langs->trans('ErrorOperationFutureValidate', dol_print_date($dateop, 'dayhour'));
+			$this->errors[] = $this->error;
+			return -1;
 		}
 
 		/* if (! ((!getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('dolitrace', 'dolitraceoperation', 'write'))

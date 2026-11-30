@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.5.14';
+		$this->version = '1.5.15';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -932,6 +932,8 @@ class modDolitrace extends DolibarrModules
 		}
 		// Growth stage "0" saved from the empty choice of the list before 1.5.12: no stage
 		$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET fk_pheno_stage = NULL WHERE fk_pheno_stage = '0'";
+		// Operations created without status before 1.5.15: drafts
+		$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET status = 0 WHERE status IS NULL";
 		$this->initProductionWarehouse();
 		$this->initHarvestUuids();
 		// Growth stages: general BBCH scale (the codes changed or disabled in the dictionary are kept)

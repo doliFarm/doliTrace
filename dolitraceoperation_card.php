@@ -205,7 +205,9 @@ if (empty($reshook)) {
     if ($action == 'recalccosts' && $permissiontoadd && $object->id > 0) {
         $object->fillCosts(true);
         if ($object->update($user) > 0) {
-            setEventMessages($langs->trans('OperationCostsRecomputed'), null, 'mesgs');
+            // What the costs come from: estimate of the costs of doliFarm for the type, area, average price of the product
+            $costsource = dolitraceOperationCostSource($db, $object);
+            setEventMessages($langs->trans('OperationCostsRecomputed').' '.$costsource[0], null, $costsource[1]);
         } else {
             setEventMessages($object->error, $object->errors, 'errors');
         }
@@ -313,6 +315,13 @@ if ($action == 'create') {
         print '<input type="hidden" name="fk_cropplan" value="' . $fk_cropplan . '">';
         print '</td>';
         print '</tr>';
+        // Plot of the plan, read only
+        if ((int) $tmpCropplan->fk_plot > 0 && dol_include_once('/dolifarm/class/dolifarmplot.class.php')) {
+            $tmpplot = new DoliFarmPlot($db);
+            if ($tmpplot->fetch((int) $tmpCropplan->fk_plot) > 0) {
+                print '<tr><td>'.$langs->trans('Fkplot').'</td><td>'.$tmpplot->getNomUrl(3).'</td></tr>';
+            }
+        }
 
         // 3. TRUCCO ROBUSTO:
         // Impostiamo la visibilità a 0 nell'array dei campi dell'oggetto.
@@ -324,6 +333,8 @@ if ($action == 'create') {
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_add.tpl.php';
     // Machines of the farm of the plan
     dolitraceOperationMachineFilter($db);
+    // Fields of the type, time spent, lots
+    print dolitraceOperationFormScript($db);
 
     // Other attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_add.tpl.php';
@@ -347,6 +358,7 @@ if (($id || $ref) && $action == 'edit') {
     // Banner
     $linkback = '<a href="'.dol_buildpath('/dolitrace/dolitraceoperation_list.php', 1).'?restore_lastsearch_values=1'.(!empty($socid) ? '&socid='.$socid : '').'">'.$langs->trans("BackToList").'</a>';
     $morehtmlref = '<div class="refidno">';
+    $morehtmlref .= dolitraceOperationPlanInfo($db, (int) $object->fk_cropplan);
     $morehtmlref .= '</div>';
     dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref);
     if (!empty($frozenby)) {
@@ -374,6 +386,8 @@ if (($id || $ref) && $action == 'edit') {
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_edit.tpl.php';
     // Machines of the farm of the plan
     dolitraceOperationMachineFilter($db);
+    // Fields of the type, time spent, lots
+    print dolitraceOperationFormScript($db);
 
     // Other attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_edit.tpl.php';
@@ -429,6 +443,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     $linkback = '<a href="'.dol_buildpath('/dolitrace/dolitraceoperation_list.php', 1).'?restore_lastsearch_values=1'.(!empty($socid) ? '&socid='.$socid : '').'">'.$langs->trans("BackToList").'</a>';
 
     $morehtmlref = '<div class="refidno">';
+    $morehtmlref .= dolitraceOperationPlanInfo($db, (int) $object->fk_cropplan);
     $morehtmlref .= '</div>';
 
 
@@ -443,6 +458,8 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     print '<div class="underbanner clearboth"></div>';
     print '<table class="border centpercent tableforfield">'."\n";
 
+    // Fields of other types of operation, empty: not shown
+    dolitraceOperationHideViewFields($db, $object);
     // Common attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_view.tpl.php';
 
@@ -623,16 +640,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
             print $formfile->showdocuments('dolitrace:DoliTraceOperation', $object->element.'/'.$objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
         }
 
-        // Show links to link elements
-        $tmparray = $form->showLinkToObjectBlock($object, array(), array('dolitraceoperation'), 1);
-        if (is_array($tmparray)) {
-            $linktoelem = $tmparray['linktoelem'];
-            $htmltoenteralink = $tmparray['htmltoenteralink'];
-            print $htmltoenteralink;
-            $somethingshown = $form->showLinkedObjectBlock($object, $linktoelem);
-        } else {
-            // backward compatibility
-            $somethingshown = $form->showLinkedObjectBlock($object, $tmparray);
+        // Linked objects: only when there are some (plan, plot and fertigation record are in the card; the generic
+        // menu "Link to" of Dolibarr offered unrelated objects)
+        $object->fetchObjectLinked();
+        if (!empty($object->linkedObjects)) {
+            $somethingshown = $form->showLinkedObjectBlock($object, '');
         }
 
         print '</div><div class="fichehalfright">';

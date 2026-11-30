@@ -1,5 +1,20 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.5.15 (2026-11-30)
+
+Scheda dell'operazione, dai test del 28/11/2026 (fase 3). Dopo l'aggiornamento **riattivare doliTrace** (pulizia degli stati vuoti).
+
+- In testa alla scheda il **piano di produzione** con "Torna al piano" (tab Operazioni del piano) e l'**appezzamento**; anche nella creazione dal piano l'appezzamento è mostrato.
+- **Campi secondo il tipo** di operazione (categoria del dizionario dei tipi): irrigazione e fertirrigazione solo per le irrigazioni, semente bio (stato, BDSB) solo per semina, trapianto e impianto, profondità solo per le lavorazioni del suolo, prodotto e quantità solo per semina, concimazione, difesa, irrigazione e pascolo. Un campo già compilato resta visibile; nella vista i campi vuoti di altri tipi non compaiono. "Materiale riproduttivo (bio)" diventa "Semente: stato biologico".
+- **Tempo impiegato** calcolato da inizio e fine (nel modulo e al salvataggio, se vuoto), sempre modificabile.
+- **Lotto del prodotto**: proposte dei lotti in giacenza nel magazzino dei mezzi tecnici dell'azienda del piano (modulo Lotti), con giacenza e scadenza; resta scrivibile.
+- **Date future**: un'operazione nel futuro si può registrare (pianificazione) ma resta in bozza; la convalida è rifiutata finché la data non è passata. Il controllo del periodo del piano (inizio e fine) c'era già.
+- **Ricalcola costi**: il messaggio dice da quale stima dei costi di doliFarm vengono manodopera, macchine e servizi (€/ha × superficie), o avvisa se per il tipo non c'è una stima, se la stima è tutta a zero o se manca la superficie.
+- **Oggetti collegati**: il riquadro compare solo se ci sono collegamenti; il menu generico "Collega a" di Dolibarr (ordini, fatture...) è tolto.
+- Lista delle operazioni del piano: il tipo con l'etichetta del dizionario invece del codice.
+- Correzione: un'operazione creata senza stato (app, import) restava con stato vuoto invece di bozza; quelle esistenti diventano bozze alla riattivazione.
+- `ajax/harvest_lots.php`: intestazione con caratteri di controllo corretta.
+
 ## 1.5.14 (2026-11-30)
 
 Scheda del piano di produzione, dai test del 28/11/2026 (fase 2). Dopo l'aggiornamento **riattivare doliTrace** (nuova colonna `yield_unit`).

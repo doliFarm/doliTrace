@@ -149,7 +149,8 @@ if ($id > 0) {
                 print '<td>';
                 // Qui assumo che sia una stringa/codice. Se fosse un ID integer collegato a c_typent, servirebbe una fetch.
                 // Usiamo il trans() per tentare la traduzione del codice.
-                print $langs->trans($obj->fk_operation_type); 
+                $types = $child->fields['fk_operation_type']['arrayofkeyval'] ?? array();
+                print dol_escape_htmltag($types[$obj->fk_operation_type] ?? $langs->trans($obj->fk_operation_type));
                 print '</td>';
 
                 // Label Descrittiva
@@ -166,7 +167,7 @@ if ($id > 0) {
                 // Quantità Usata
                 print '<td class="right">';
                 if ($obj->qty_used > 0) {
-                    print $obj->qty_used;
+                    print price(price2num($obj->qty_used, 'MS'), 0, $langs, 0, 0, -1);
                     // Se avessimo l'unità di misura nel DB, la stamperemmo qui. 
                     // Dato che nello schema non c'è una colonna qty_unit esplicita per l'input (c'è water_vol_ha),
                     // stampiamo solo il numero o recuperiamo l'unità dal prodotto fetchato sopra.

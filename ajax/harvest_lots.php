@@ -16,8 +16,8 @@
  */
 
 /**
- *       ile       ajax/harvest_lots.php
- *       rief      Lot of a harvest for a product: code proposed for a new lot and open lots of the product (JSON)
+ *       \file      ajax/harvest_lots.php
+ *       \brief     Lot of a harvest for a product: code proposed for a new lot and open lots of the product (JSON)
  */
 
 if (!defined('NOTOKENRENEWAL')) {
