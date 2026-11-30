@@ -1,5 +1,16 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.5.13 (2026-11-30)
+
+Correzioni dai test del 28/11/2026 (fase 1). Da usare con doliFarm 1.7.1, che porta il "+" che non perde i dati.
+
+- Setup, nuova sezione **Convalida automatica**: piano di produzione, operazione e raccolta create dalla scheda possono essere convalidate subito, senza bozza. Il registro trattamenti e l'app di campo creano sempre bozze. Se la convalida non riesce la registrazione resta in bozza con il motivo.
+- Stato di piani, operazioni e raccolte non più modificabile nella scheda e tradotto nelle liste.
+- Riferimenti con l'etichetta: piano di produzione nelle schede di operazione, raccolta e trattamento (righe delle superfici); prodotto con il nome nelle schede e nelle liste di operazioni e raccolte del piano; liste a tendina di piani, operazioni e raccolte con codice ed etichetta.
+- Scheda del piano: "+" accanto alla coltura per crearne una nuova e tornare al piano.
+- Scheda operazione, unità di misura: "Quantità di prodotto" e "Dose per ettaro" con l'unità del prodotto, "Tempo impiegato (min)", "Profondità di lavorazione (cm)". La dose per ettaro (prima "Q.tà/Ha", senza uso) è calcolata da quantità e superficie; se si scrive solo la dose, la quantità è dose × superficie.
+- Operatore del registro trattamenti: "+" per crearne uno nuovo.
+
 ## 1.5.12 (2026-11-30)
 
 Correzioni dai test del 28/11/2026 (fase 0). Riattivare doliTrace solo per ripulire le fasi BBCH "0" già salvate.

@@ -120,6 +120,24 @@ if (empty($action) && empty($id) && empty($ref)) {
 // Load object
 include DOL_DOCUMENT_ROOT.'/core/actions_fetchobject.inc.php'; // Must be 'include', not 'include_once'.
 
+// Unit of the product next to the quantity and the dose per hectare
+$productunit = $langs->transnoentitiesnoconv('OperationProductUnit');
+$fk_productunit = (GETPOSTINT('fk_product') > 0 ? GETPOSTINT('fk_product') : (int) $object->fk_product);
+if ($fk_productunit > 0) {
+	require_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
+	$tmpproductunit = new Product($db);
+	if ($tmpproductunit->fetch($fk_productunit) > 0 && $tmpproductunit->fk_unit > 0) {
+		$unitlabel = $tmpproductunit->getLabelOfUnit('short', $langs, 1);
+		if ($unitlabel !== '') {
+			$productunit = $unitlabel;
+		}
+	}
+}
+$object->fields['qty_used']['label'] = $langs->transnoentitiesnoconv('Qtyused').' ('.$productunit.')';
+$object->fields['water_vol_ha']['label'] = $langs->transnoentitiesnoconv('Watervolha').' ('.$productunit.'/ha)';
+$object->fields['qty_used']['help'] = 'QtyusedHelp';
+$object->fields['water_vol_ha']['help'] = 'WatervolhaHelp';
+
 // There is several ways to check permission.
 $enablepermissioncheck = 1; // Always: the constant of ModuleBuilder, never set, left the pages open to every user
 if ($enablepermissioncheck) {
@@ -207,6 +225,10 @@ if (empty($reshook)) {
     }
 
     // Actions cancel, add, update, update_extras, confirm_validate, confirm_delete, confirm_deleteline, confirm_clone, confirm_close, confirm_setdraft, confirm_reopen
+    // Validation right after the creation, when chosen in the setup of doliTrace
+    if ($action == 'add') {
+        $object->autovalidate = getDolGlobalInt('DOLITRACE_AUTOVALIDATE_OPERATION');
+    }
     include DOL_DOCUMENT_ROOT.'/core/actions_addupdatedelete.inc.php';
 
     // Actions when linking object each other
@@ -285,7 +307,7 @@ if ($action == 'create') {
         print '<tr>';
         print '<td class="titlefieldcreate fieldrequired"><label>' . $langs->trans("CropPlan") . '</label></td>';
         print '<td>';
-        print $tmpCropplan->getNomUrl(1); // Link col numero e icona
+        print $tmpCropplan->getNomUrl(3); // Link col numero e icona
         
         // Input hidden fondamentale per il salvataggio
         print '<input type="hidden" name="fk_cropplan" value="' . $fk_cropplan . '">';

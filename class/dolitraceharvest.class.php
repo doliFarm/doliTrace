@@ -136,13 +136,13 @@ class DoliTraceHarvest extends CommonObject
         "rowid" => array("type" => "int", "label" => "TechnicalID", "enabled" => "1", 'position' => 10, 'notnull' => 1, "visible" => "0",),
         "ref" => array("type" => "varchar(128)", "label" => "Ref", 'searchall' => 1, "enabled" => "1", 'position' => 15, 'notnull' => 0, "visible" => "1", "csslist" => "tdoverflowmax150", "showoncombobox" => "-2",),
         "uuid" => array("type" => "varchar(36)", "label" => "TraceUuid", 'searchall' => 1, "enabled" => "1", 'position' => 20, 'notnull' => 0, "visible" => "0", "noteditable" => 1,),
-        "label" => array("type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 25, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
+        "label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 25, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
         
         "fk_cropplan" => array("type" => "integer:DoliTraceCropplan:custom/dolitrace/class/dolitracecropplan.class.php", "label" => "HarvestCropPlan", "enabled" => "1", 'position' => 30, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
         
         "date_harvest" => array("type" => "date", "label" => "HarvestDate", "enabled" => "1", 'position' => 35, 'notnull' => 1, "visible" => "-1",),
         
-        "fk_product_out" => array("type" => "integer:Product:product/class/product.class.php:1", "label" => "HarvestProduct", "picto" => "product", "enabled" => "1", 'position' => 40, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
+        "fk_product_out" => array("type" => "integer:Product:product/class/product.class.php:1", "get_name_url_params" => "1::0:-1:0::1", "label" => "HarvestProduct", "picto" => "product", "enabled" => "1", 'position' => 40, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
         
         "qty_harvested" => array("type" => "double(24,8)", "label" => "HarvestQty", "enabled" => "1", 'position' => 45, 'notnull' => 0, "visible" => "-1",),
         // Short label of a unit of the dictionary "Units" of Dolibarr (lib/dolitrace_units.lib.php), list set in the constructor
@@ -155,7 +155,7 @@ class DoliTraceHarvest extends CommonObject
         "cost_manpower" => array("type" => "double(24,8)", "label" => "Costmanpower", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
         "cost_energy" => array("type" => "double(24,8)", "label" => "Costenergy", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1",),
         
-        "status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "-2",),
+        "status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Enabled", "9" => "Disabled"),),
         
         "note_public" => array("type" => "text", "label" => "NotePublic", "enabled" => "1", 'position' => 95, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
         "note_private" => array("type" => "text", "label" => "NotePrivate", "enabled" => "1", 'position' => 96, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
@@ -239,6 +239,11 @@ class DoliTraceHarvest extends CommonObject
     // public $lines = array();
 
 
+
+    /**
+     * @var int<0,1>	1 to validate the record right after its creation (card, setup DOLITRACE_AUTOVALIDATE_HARVEST)
+     */
+    public $autovalidate = 0;
 
     /**
      * Constructor
@@ -346,12 +351,15 @@ class DoliTraceHarvest extends CommonObject
             $this->setProvisionalRef();
         }
 
-        // uncomment lines below if you want to validate object after creation
-        // if ($result > 0) {
-        // $this->fetch($this->id); // needed to retrieve some fields (ie date_creation for masked ref)
-        // $resultupdate = $this->validate($user, $notrigger);
-        // if ($resultupdate < 0) { return $resultupdate; }
-        // }
+        // Validation right after the creation (setup of doliTrace, only from the card): if it fails the record stays
+        // a draft and the user sees why
+        if ($result > 0 && !empty($this->autovalidate)) {
+            global $langs;
+            $this->fetch($this->id);
+            if ($this->validate($user, $notrigger) < 0) {
+                setEventMessages($langs->trans('AutoValidateFailed', $this->error), $this->errors, 'warnings');
+            }
+        }
 
         return $result;
     }
@@ -1000,6 +1008,10 @@ class DoliTraceHarvest extends CommonObject
         }
 
         $result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
         //if ($withpicto != 2) $result.=(($addlabel && $this->label) ? $sep . dol_trunc($this->label, ($addlabel > 1 ? $addlabel : 0)) : '');
 
         global $action, $hookmanager;

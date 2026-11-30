@@ -160,7 +160,7 @@ class DoliTraceTreatment extends CommonObject
 		'date_start' => array('type' => 'datetime', 'label' => 'TreatmentDateStart', 'enabled' => 1, 'position' => 40, 'notnull' => 1, 'visible' => 1, 'index' => 1),
 		'date_end' => array('type' => 'datetime', 'label' => 'TreatmentDateEnd', 'enabled' => 1, 'position' => 41, 'notnull' => 0, 'visible' => -1),
 		'reason' => array('type' => 'varchar(255)', 'label' => 'TreatmentReason', 'enabled' => 1, 'position' => 45, 'notnull' => 0, 'visible' => -1, 'css' => 'minwidth300', 'help' => 'TreatmentReasonHelp'),
-		'fk_operator' => array('type' => 'integer:DoliFarmOperator:dolifarm/class/dolifarmoperator.class.php:0:(status:=:1)', 'label' => 'TreatmentOperator', 'picto' => 'user', 'enabled' => 1, 'position' => 50, 'notnull' => 0, 'visible' => 1, 'index' => 1, 'css' => 'maxwidth500 widthcentpercentminusxx', 'csslist' => 'tdoverflowmax150'),
+		'fk_operator' => array('type' => 'integer:DoliFarmOperator:dolifarm/class/dolifarmoperator.class.php:1:(status:=:1)', 'label' => 'TreatmentOperator', 'picto' => 'user', 'enabled' => 1, 'position' => 50, 'notnull' => 0, 'visible' => 1, 'index' => 1, 'css' => 'maxwidth500 widthcentpercentminusxx', 'csslist' => 'tdoverflowmax150'),
 		'operator_name' => array('type' => 'varchar(255)', 'label' => 'TreatmentOperatorName', 'enabled' => 1, 'position' => 51, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'operator_license' => array('type' => 'varchar(64)', 'label' => 'TreatmentOperatorLicense', 'enabled' => 1, 'position' => 52, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'operator_license_end' => array('type' => 'date', 'label' => 'TreatmentOperatorLicenseEnd', 'enabled' => 1, 'position' => 53, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
@@ -2706,6 +2706,10 @@ class DoliTraceTreatment extends CommonObject
 		}
 
 		$result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
 		//if ($withpicto != 2) $result.=(($addlabel && $this->label) ? $sep . dol_trunc($this->label, ($addlabel > 1 ? $addlabel : 0)) : '');
 
 		global $action, $hookmanager;

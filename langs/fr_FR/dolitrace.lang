@@ -319,12 +319,15 @@ Weathercond = Conditions météo
 Fkphenostage = Stade de la plante
 Fkadversity = Bioagresseur
 Fkmachine = Machine utilisée
-Durationmin = Temps passé
-Depthcm = Profondeur du sol
+Durationmin = Temps passé (min)
+Depthcm = Profondeur de travail (cm)
 Fkproduct = Produit utilisé
 Batchinput = Lot utilisé
-Qtyused = Quantité
-Watervolha = Qté/ha
+Qtyused = Quantité de produit
+Watervolha = Dose par hectare
+QtyusedHelp = Quantité totale du produit utilisée, dans l'unité du produit. Si vide et la dose par hectare est indiquée : dose × surface.
+WatervolhaHelp = Quantité du produit par hectare. Calculée à partir de la quantité et de la surface quand la quantité est indiquée.
+OperationProductUnit = unité du produit
 Fkuseroperator = Opérateur
 Lastmaindoc = Dernier document
 WarningTreatmentUseCrop = %s : la culture %s ne figure pas parmi les usages autorisés du produit
@@ -842,3 +845,11 @@ WarningWeatherObsTemp = Température relevée au champ %s °C, au-dessus du seui
 
 # Left menu of the suite (24/11/2026)
 MenuFieldNotebook = Cahier de campagne
+
+# Automatic validation (30/11/2026)
+AutoValidateSetup = Validation automatique
+DOLITRACE_AUTOVALIDATE_CROPPLAN = Plan de production : valider à la création
+DOLITRACE_AUTOVALIDATE_OPERATION = Opération : valider à la création
+DOLITRACE_AUTOVALIDATE_HARVEST = Récolte : valider à la création
+AutoValidateHelp = Les enregistrements créés depuis la fiche sont validés tout de suite, sans brouillon. Utile pour les petites exploitations. Le registre des traitements et l'application de terrain créent toujours des brouillons.
+AutoValidateFailed = Enregistrement créé mais non validé : %s

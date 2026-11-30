@@ -850,14 +850,14 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 		}
 	}
 	if (count($cropplanrefs)) {
-		$cropplanrefs = dolitraceTreatmentFetchRows($db, "SELECT rowid, ref FROM ".$db->prefix()."dolitrace_cropplan WHERE rowid IN (".$db->sanitize(implode(',', $cropplanrefs)).")");
+		$cropplanrefs = dolitraceTreatmentFetchRows($db, "SELECT rowid, ref, label FROM ".$db->prefix()."dolitrace_cropplan WHERE rowid IN (".$db->sanitize(implode(',', $cropplanrefs)).")");
 	}
 	$unitlabels = array('HA' => 'ha', 'M2' => 'm²', 'M3' => 'm³', 'KG' => 'kg', 'T' => 't', 'KSEED' => $langs->trans('TreatmentThousandSeeds'));
 	foreach ($object->targets as $target) {
 		print '<tr class="oddeven">';
 		if ($target->target_type == DoliTraceTreatmentTarget::TYPE_PLOT) {
 			$url = dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?id='.((int) $target->fk_cropplan);
-			$cropplanref = isset($cropplanrefs[$target->fk_cropplan]) ? $cropplanrefs[$target->fk_cropplan]->ref : $langs->trans('TreatmentCropPlan').' '.((int) $target->fk_cropplan);
+			$cropplanref = isset($cropplanrefs[$target->fk_cropplan]) ? $cropplanrefs[$target->fk_cropplan]->ref.($cropplanrefs[$target->fk_cropplan]->label ? ' - '.$cropplanrefs[$target->fk_cropplan]->label : '') : $langs->trans('TreatmentCropPlan').' '.((int) $target->fk_cropplan);
 			print '<td>'.img_picto('', 'fa-clipboard-list', 'class="pictofixedwidth"').'<a href="'.$url.'">'.dol_escape_htmltag($cropplanref).'</a></td>';
 			print '<td>'.dol_escape_htmltag($target->crop_label).($target->crop_eppo ? ' <span class="opacitymedium">('.dol_escape_htmltag($target->crop_eppo).')</span>' : '').'</td>';
 			print '<td>'.dol_escape_htmltag($target->location_ref);

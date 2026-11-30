@@ -203,6 +203,10 @@ if (empty($reshook)) {
         }
     }
 
+    // Validation right after the creation, when chosen in the setup of doliTrace
+    if ($action == 'add') {
+        $object->autovalidate = getDolGlobalInt('DOLITRACE_AUTOVALIDATE_HARVEST');
+    }
     include DOL_DOCUMENT_ROOT.'/core/actions_addupdatedelete.inc.php';
     include DOL_DOCUMENT_ROOT.'/core/actions_dellink.inc.php';
     include DOL_DOCUMENT_ROOT.'/core/actions_printing.inc.php';
@@ -268,7 +272,7 @@ if ($action == 'create') {
         print '<tr>';
         print '<td class="titlefield create">' . $langs->trans("LinkedCropPlan") . '</td>';
         print '<td>';
-        print $cp_static->getNomUrl(1);
+        print $cp_static->getNomUrl(3);
         print ' <span class="fa fa-lock" title="'.$langs->trans("LockedBySystem").'" style="color:#999; padding-left:5px;"></span>';
         // HIDDEN: Fondamentale per passare il valore al salvataggio
         print '<input type="hidden" name="fk_cropplan" value="'.$object->fk_cropplan.'">';
@@ -348,7 +352,7 @@ if (($id || $ref) && $action == 'edit') {
         print '<tr>';
         print '<td class="titlefield">' . $langs->trans("LinkedCropPlan") . '</td>';
         print '<td>';
-        print $cp_static->getNomUrl(1);
+        print $cp_static->getNomUrl(3);
         print ' <span class="fa fa-lock" style="color:#999;"></span>';
         print '<input type="hidden" name="fk_cropplan" value="'.$object->fk_cropplan.'">';
         print '</td></tr>';

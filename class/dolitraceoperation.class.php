@@ -172,7 +172,7 @@ class DoliTraceOperation extends CommonObject
         "arrayofkeyval" => array(), 
     ),
 		
-		"label" => array("type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 40, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
+		"label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 40, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
 		"weather_cond" => array("type" => "varchar(128)", "label" => "Weathercond", "help" => "OperationWeatherHelp", "enabled" => "1", 'position' => 45, 'notnull' => 0, "visible" => "-1",),
 		// Weather observed in the field (1.5.9)
 		'weather_obs_date' => array('type' => 'datetime', 'label' => 'WeatherObsDate', 'help' => 'WeatherObsHelp', 'enabled' => 1, 'position' => 46, 'notnull' => 0, 'visible' => -1),
@@ -184,7 +184,7 @@ class DoliTraceOperation extends CommonObject
 		"fk_machine" => array("type" => "int", "label" => "Fkmachine", "enabled" => "1", 'position' => 60, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
 		"duration_min" => array("type" => "int", "label" => "Durationmin", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
 		"depth_cm" => array("type" => "double(5,2)", "label" => "Depthcm", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1",),
-		"fk_product" => array("type" => "integer:Product:product/class/product.class.php:1", "label" => "Fkproduct", "picto" => "product", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
+		"fk_product" => array("type" => "integer:Product:product/class/product.class.php:1", "get_name_url_params" => "1::0:-1:0::1", "label" => "Fkproduct", "picto" => "product", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"batch_input" => array("type" => "varchar(128)", "label" => "Batchinput", "enabled" => "1", 'position' => 80, 'notnull' => 0, "visible" => "-1",),
 		// Organic production: sowing and planting (copied from the product when empty)
 		"seed_status" => array("type" => "varchar(16)", "label" => "OperationSeedStatus", "enabled" => "1", 'position' => 81, 'notnull' => 0, "visible" => "-1", "arrayofkeyval" => array('BIO' => 'SeedStatusBio', 'INCONV' => 'SeedStatusInConversion', 'NONBIO' => 'SeedStatusNonBio'), "help" => "OperationSeedStatusHelp",),
@@ -208,7 +208,7 @@ class DoliTraceOperation extends CommonObject
 		"cost_manpower" => array("type" => "price", "label" => "Costmanpower", "enabled" => "1", 'position' => 100, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
 		"cost_energy" => array("type" => "price", "label" => "Costenergy", "enabled" => "1", 'position' => 105, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
 		"cost_service" => array("type" => "price", "label" => "Costservice", "enabled" => "1", 'position' => 106, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
-		"status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "5",),
+		"status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Enabled", "9" => "Disabled"),),
 		"fk_user_operator" => array("type" => "integer:User:user/class/user.class.php", "label" => "Fkuseroperator", "picto" => "user", "enabled" => "1", 'position' => 115, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"note_private" => array("type" => "text", "label" => "NotePrivate", "enabled" => "1", 'position' => 120, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
 		"note_public" => array("type" => "text", "label" => "NotePublic", "enabled" => "1", 'position' => 125, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
@@ -356,6 +356,11 @@ class DoliTraceOperation extends CommonObject
 
 
 	/**
+	 * @var int<0,1>	1 to validate the record right after its creation (card, setup DOLITRACE_AUTOVALIDATE_OPERATION)
+	 */
+	public $autovalidate = 0;
+
+	/**
 	 * Constructor
 	 *
 	 * @param	DoliDB $db Database handler
@@ -501,12 +506,15 @@ class DoliTraceOperation extends CommonObject
 			$this->setProvisionalRef();
 		}
 
-		// uncomment lines below if you want to validate object after creation
-		// if ($result > 0) {
-		// $this->fetch($this->id); // needed to retrieve some fields (ie date_creation for masked ref)
-		// $resultupdate = $this->validate($user, $notrigger);
-		// if ($resultupdate < 0) { return $resultupdate; }
-		// }
+		// Validation right after the creation (setup of doliTrace, only from the card): if it fails the record stays
+		// a draft and the user sees why
+		if ($result > 0 && !empty($this->autovalidate)) {
+			global $langs;
+			$this->fetch($this->id);
+			if ($this->validate($user, $notrigger) < 0) {
+				setEventMessages($langs->trans('AutoValidateFailed', $this->error), $this->errors, 'warnings');
+			}
+		}
 
 		return $result;
 	}
@@ -972,6 +980,20 @@ class DoliTraceOperation extends CommonObject
 			}
 			if ($area !== null) {
 				$this->area_ha = $area;
+				$changed = 1;
+			}
+		}
+		// Quantity of product and dose per hectare (water_vol_ha): the quantity gives the dose, or the dose gives the
+		// quantity when the quantity is empty
+		if ((float) $this->area_ha > 0) {
+			if ((float) $this->qty_used > 0) {
+				$dose = price2num((float) $this->qty_used / (float) $this->area_ha, 'MS');
+				if ($isempty($this->water_vol_ha) || price2num((float) $this->water_vol_ha, 'MS') != $dose) {
+					$this->water_vol_ha = $dose;
+					$changed = 1;
+				}
+			} elseif ($isempty($this->qty_used) && (float) $this->water_vol_ha > 0) {
+				$this->qty_used = price2num((float) $this->water_vol_ha * (float) $this->area_ha, 'MS');
 				$changed = 1;
 			}
 		}
@@ -1662,6 +1684,10 @@ class DoliTraceOperation extends CommonObject
 		}
 
 		$result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
 		//if ($withpicto != 2) $result.=(($addlabel && $this->label) ? $sep . dol_trunc($this->label, ($addlabel > 1 ? $addlabel : 0)) : '');
 
 		global $action, $hookmanager;
