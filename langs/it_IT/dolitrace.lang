@@ -59,11 +59,11 @@ NewDoliTraceCropplan=Nuovo Piano di produzione
 ##############################################
 
 Uuid = Rif. Tracciabilità
-Fkplot = Rif. Appez.
-Fkproject = Rif. Prog. 
+Fkplot = Appezzamento
+Fkproject = Progetto
 Datestart = Inizio
 Dateend = Fine
-Estimatedyield = Stima Prod. 
+Estimatedyield = Stima di produzione
 Costmaterial = € Materiali
 Costmanpower = € Manodopera
 Costenergy = € Macchine e carburante
@@ -888,3 +888,13 @@ DOLITRACE_AUTOVALIDATE_OPERATION = Operazione: convalida alla creazione
 DOLITRACE_AUTOVALIDATE_HARVEST = Raccolta: convalida alla creazione
 AutoValidateHelp = Le registrazioni create dalla scheda vengono convalidate subito, senza passare dalla bozza. Utile per le piccole aziende. Il registro trattamenti e l'app di campo creano sempre bozze.
 AutoValidateFailed = Registrazione creata ma non convalidata: %s
+
+# Production plan card (30/11/2026)
+CropPlanProjectHelp = Progetto di Dolibarr a cui collegare il piano (facoltativo, per chi usa il modulo Progetti: per esempio un bando o un'attività di ricerca).
+EstimatedyieldHelp = Quantità totale che si prevede di raccogliere dal piano, nell'unità scelta sotto. La resa per ettaro è calcolata con la superficie dell'appezzamento.
+CropPlanYieldUnit = Unità della stima
+CropPlanYieldUnitHelp = Unità di misura della stima di produzione (come le raccolte).
+CropPlanYieldPerHa = Resa prevista
+ErrorCropPlanNoDossier = L'azienda non ha un fascicolo aziendale: configurazione mancante.
+CropPlanChooseFarmFirst = Scegliere prima l'azienda
+CropPlanAskAdmin = Chiedere all'amministratore di importare il fascicolo.

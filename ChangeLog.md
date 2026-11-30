@@ -1,5 +1,17 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.5.14 (2026-11-30)
+
+Scheda del piano di produzione, dai test del 28/11/2026 (fase 2). Dopo l'aggiornamento **riattivare doliTrace** (nuova colonna `yield_unit`).
+
+- **Fascicolo** preso dall'azienda: non si sceglie più ed è mostrato in sola lettura; se l'azienda non ha un fascicolo, errore "configurazione mancante" con il link per importarlo (agli altri utenti: chiedere all'amministratore). Il "+" accanto al fascicolo è tolto. Anche al salvataggio il fascicolo è impostato dall'azienda.
+- **Appezzamenti** solo dell'azienda del piano, anche quelli in bozza (un appezzamento appena creato con il "+"); prima erano filtrati anche per fascicolo e quelli senza fascicolo sparivano. Senza azienda: "Scegliere prima l'azienda".
+- Cambiando l'azienda la pagina si ricarica senza perdere i dati scritti.
+- **Stima di produzione** con la sua unità (come le raccolte: kg, q, t...) e la **resa prevista per ettaro** calcolata con la superficie dell'appezzamento.
+- Tab **Operazioni** e **Raccolte** con il numero di registrazioni.
+- Tolto il campo "Rif. Tracciabilità" (doppione del passaporto digitale accanto al QR).
+- "Rif. Prog." diventa **Progetto**, con un aiuto, ed è mostrato solo con il modulo Progetti attivo. "Rif. Appez." diventa "Appezzamento".
+
 ## 1.5.13 (2026-11-30)
 
 Correzioni dai test del 28/11/2026 (fase 1). Da usare con doliFarm 1.7.1, che porta il "+" che non perde i dati.
