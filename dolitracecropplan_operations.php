@@ -93,103 +93,132 @@ if ($id > 0) {
 
     print '<div class="fichecenter">';
     print '<div class="underbanner clearboth"></div>';
-    print load_fiche_titre($langs->trans("Operations"), '', 'generic');
+    print load_fiche_titre($langs->trans("CropPlanTimeline"), '', 'generic');
     
-    // 2. QUERY PER LISTA OPERAZIONI COLLEGATE
-    // Colonne basate sullo schema: date_op, type, label, product input, qty
+    // Operations and records of the register of treatments and fertilizations of the plan, by date
+    $rows = array();
+    $types = $child->fields['fk_operation_type']['arrayofkeyval'] ?? array();
     $sql = "SELECT t.rowid, t.ref, t.label, t.date_op, t.fk_operation_type, t.fk_product, t.qty_used, t.status";
-    $sql .= " FROM " . MAIN_DB_PREFIX . "dolitrace_operation as t";
-    $sql .= " WHERE t.fk_cropplan = " . ((int)$object->id);
-    $sql .= " ORDER BY t.date_op DESC, t.ref DESC";
-
+    $sql .= " FROM ".$db->prefix()."dolitrace_operation as t";
+    $sql .= " WHERE t.fk_cropplan = ".((int) $object->id)." AND t.entity IN (".getEntity('dolitraceoperation').")";
     $resql = $db->query($sql);
     if ($resql) {
-        $num = $db->num_rows($resql);
-
-        // Pulsante "Nuova Operazione"
-        if ($permissiontowrite) {
-            print '<div class="tabsAction">';
-            // Passiamo fk_cropplan per precompilare il form di creazione
-            print '<a class="butAction" href="'.dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create&fk_cropplan='.$object->id.'">';
-            print $langs->trans("AddOperation");
-            print '</a>';
-            print '</div>';
+        while ($obj = $db->fetch_object($resql)) {
+            $rows[] = array('kind' => 'operation', 'date' => $db->jdate($obj->date_op), 'obj' => $obj);
         }
-
-        print '<table class="noborder centpercent">';
-        print '<tr class="liste_titre">';
-        print '<td>' . $langs->trans("Ref") . '</td>';
-        print '<td>' . $langs->trans("Date") . '</td>';
-        print '<td>' . $langs->trans("Type") . '</td>';
-        print '<td>' . $langs->trans("Label") . '</td>';
-        print '<td>' . $langs->trans("ProductInput") . '</td>'; // Prodotto usato (Input)
-        print '<td class="right">' . $langs->trans("QtyUsed") . '</td>';
-        print '<td class="right">' . $langs->trans("Status") . '</td>';
-        print '</tr>';
-
-        if ($num > 0) {
-            while ($obj = $db->fetch_object($resql)) {
-                $child->id = $obj->rowid;
-                $child->ref = $obj->ref;
-                $child->label = $obj->label;
-                $child->status = $obj->status;
-
-                print '<tr class="oddeven">';
-                
-                // Ref con link alla card dell'operazione
-                print '<td>';
-                print $child->getNomUrl(1);
-                print '</td>';
-                
-                // Data Operazione
-                print '<td>' . dol_print_date($db->jdate($obj->date_op), 'dayhour') . '</td>';
-                
-                // Tipo Operazione (Traduzione del codice o Label Dizionario)
-                // Se fk_operation_type è un codice, proviamo a tradurlo
-                print '<td>';
-                // Qui assumo che sia una stringa/codice. Se fosse un ID integer collegato a c_typent, servirebbe una fetch.
-                // Usiamo il trans() per tentare la traduzione del codice.
-                $types = $child->fields['fk_operation_type']['arrayofkeyval'] ?? array();
-                print dol_escape_htmltag($types[$obj->fk_operation_type] ?? $langs->trans($obj->fk_operation_type));
-                print '</td>';
-
-                // Label Descrittiva
-                print '<td>' . dol_escape_htmltag($obj->label) . '</td>';
-
-                // Prodotto Input (Link)
-                print '<td>';
-                if ($obj->fk_product > 0) {
-                    $product_static->fetch($obj->fk_product);
-                    print $product_static->getNomUrl(1, "", 0, -1, 0, "", 1);
-                }
-                print '</td>';
-
-                // Quantità Usata
-                print '<td class="right">';
-                if ($obj->qty_used > 0) {
-                    print price(price2num($obj->qty_used, 'MS'), 0, $langs, 0, 0, -1);
-                    // Se avessimo l'unità di misura nel DB, la stamperemmo qui. 
-                    // Dato che nello schema non c'è una colonna qty_unit esplicita per l'input (c'è water_vol_ha),
-                    // stampiamo solo il numero o recuperiamo l'unità dal prodotto fetchato sopra.
-                    if ($obj->fk_product > 0 && $product_static->id > 0) {
-                         print ' ' . measuringUnitString(0, "weight", $product_static->weight_units); // Esempio se peso
-                    }
-                }
-                print '</td>';
-
-                // Status
-                print '<td class="right">' . $child->getLibStatut(5) . '</td>';
-                print '</tr>';
-            }
-        } else {
-            print '<tr><td colspan="7" class="opacitymedium">' . $langs->trans("None") . '</td></tr>';
-        }
-        print '</table>';
-        
         $db->free($resql);
     } else {
         dol_print_error($db);
     }
+    $canreadregister = $user->hasRight('dolitrace', 'dolitracetreatment', 'read');
+    if ($canreadregister) {
+        dol_include_once('/dolitrace/class/dolitracetreatment.class.php');
+        $record = new DoliTraceTreatment($db);
+        $sql = "SELECT DISTINCT t.rowid, t.ref, t.kind, t.date_start, t.status, t.version";
+        $sql .= " FROM ".$db->prefix()."dolitrace_treatment as t";
+        $sql .= " LEFT JOIN ".$db->prefix()."dolitrace_treatment_target as g ON g.fk_treatment = t.rowid AND g.fk_cropplan = ".((int) $object->id);
+        $sql .= " WHERE t.entity IN (".getEntity('dolitracetreatment').") AND (t.fk_cropplan = ".((int) $object->id)." OR g.rowid IS NOT NULL)";
+        $resql = $db->query($sql);
+        if ($resql) {
+            while ($obj = $db->fetch_object($resql)) {
+                $obj->products = array();
+                $rows[] = array('kind' => 'register', 'date' => $db->jdate($obj->date_start), 'obj' => $obj);
+            }
+            $db->free($resql);
+        }
+        // Products of the records
+        $recordids = array();
+        foreach ($rows as $k => $row) {
+            if ($row['kind'] == 'register') {
+                $recordids[(int) $row['obj']->rowid] = $k;
+            }
+        }
+        if (count($recordids)) {
+            $resql = $db->query("SELECT fk_treatment, product_label FROM ".$db->prefix()."dolitrace_treatment_product WHERE fk_treatment IN (".$db->sanitize(implode(',', array_keys($recordids))).") ORDER BY rang");
+            if ($resql) {
+                while ($obj = $db->fetch_object($resql)) {
+                    $rows[$recordids[(int) $obj->fk_treatment]]['obj']->products[] = (string) $obj->product_label;
+                }
+                $db->free($resql);
+            }
+        }
+    }
+    usort($rows, static function ($a, $b) {
+        return ((int) $b['date'] <=> (int) $a['date']);
+    });
+
+    // Buttons: new operation, new records of the register
+    print '<div class="tabsAction">';
+    if ($permissiontowrite) {
+        print dolGetButtonAction('', $langs->trans('AddOperation'), 'default', dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create&fk_cropplan='.$object->id);
+    }
+    if ($user->hasRight('dolitrace', 'dolitracetreatment', 'write')) {
+        $back = urlencode(dol_buildpath('/dolitrace/dolitracecropplan_operations.php', 1).'?id='.$object->id);
+        print dolGetButtonAction('', $langs->trans('TreatmentNewPlantProtection'), 'default', dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create&kind=1&fk_cropplan='.$object->id.'&backtopage='.$back);
+        print dolGetButtonAction('', $langs->trans('TreatmentNewFertilization'), 'default', dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create&kind=2&fk_cropplan='.$object->id.'&backtopage='.$back);
+    }
+    print '</div>';
+
+    print '<div class="div-table-responsive-no-min">';
+    print '<table class="noborder centpercent">';
+    print '<tr class="liste_titre">';
+    print '<td>'.$langs->trans("Ref").'</td>';
+    print '<td>'.$langs->trans("Date").'</td>';
+    print '<td>'.$langs->trans("Type").'</td>';
+    print '<td>'.$langs->trans("Label").'</td>';
+    print '<td>'.$langs->trans("ProductInput").'</td>';
+    print '<td class="right">'.$langs->trans("QtyUsed").'</td>';
+    print '<td class="right">'.$langs->trans("Status").'</td>';
+    print '</tr>';
+
+    foreach ($rows as $row) {
+        $obj = $row['obj'];
+        print '<tr class="oddeven">';
+        if ($row['kind'] == 'operation') {
+            $child->id = $obj->rowid;
+            $child->ref = $obj->ref;
+            $child->label = $obj->label;
+            $child->status = $obj->status;
+            print '<td class="nowraponall">'.$child->getNomUrl(1).'</td>';
+            print '<td class="nowraponall">'.dol_print_date($row['date'], 'dayhour').'</td>';
+            print '<td>'.dol_escape_htmltag($types[$obj->fk_operation_type] ?? $langs->trans($obj->fk_operation_type)).'</td>';
+            print '<td>'.dol_escape_htmltag($obj->label).'</td>';
+            print '<td>';
+            if ($obj->fk_product > 0 && $product_static->fetch($obj->fk_product) > 0) {
+                print $product_static->getNomUrl(1, "", 0, -1, 0, "", 1);
+            }
+            print '</td>';
+            print '<td class="right nowraponall">';
+            if ($obj->qty_used > 0) {
+                print price(price2num($obj->qty_used, 'MS'), 0, $langs, 0, 0, -1);
+                if ($obj->fk_product > 0 && $product_static->id > 0 && $product_static->fk_unit > 0) {
+                    print ' '.$product_static->getLabelOfUnit('short', $langs, 1);
+                }
+            }
+            print '</td>';
+            print '<td class="right">'.$child->getLibStatut(5).'</td>';
+        } else {
+            // Record of the register: data on its card (products with dose and area)
+            $record->id = $obj->rowid;
+            $record->ref = $obj->ref;
+            $record->kind = $obj->kind;
+            $record->status = $obj->status;
+            $record->version = $obj->version;
+            print '<td class="nowraponall">'.$record->getNomUrl(1).'</td>';
+            print '<td class="nowraponall">'.dol_print_date($row['date'], 'dayhour').'</td>';
+            print '<td>'.img_picto('', 'fa-book', 'class="pictofixedwidth opacitymedium"').$langs->trans((int) $obj->kind == 2 ? 'TreatmentKindFertilization' : 'TreatmentKindPlantProtection').'</td>';
+            print '<td class="opacitymedium">'.$langs->trans('TreatmentRegisterTab').'</td>';
+            print '<td>'.dol_escape_htmltag(implode(', ', $obj->products)).'</td>';
+            print '<td></td>';
+            print '<td class="right">'.$record->getLibStatut(5).'</td>';
+        }
+        print '</tr>';
+    }
+    if (!count($rows)) {
+        print '<tr><td colspan="7"><span class="opacitymedium">'.$langs->trans("None").'</span></td></tr>';
+    }
+    print '</table>';
+    print '</div>';
 
     print '</div>';
     print dol_get_fiche_end();

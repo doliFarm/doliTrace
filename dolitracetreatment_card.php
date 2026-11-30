@@ -485,6 +485,14 @@ if (empty($reshook)) {
 	// Action to build doc
 	include DOL_DOCUMENT_ROOT.'/core/actions_builddoc.inc.php';
 
+	// Attachments uploaded from the card (technical report of the organic justification, form of the contractor)
+	if ($object->id > 0 && (GETPOST('sendit', 'alpha') || $action == 'confirm_deletefile')) {
+		$cardupload_dir = $upload_dir;
+		$upload_dir = $object->getAttachmentDir();
+		include DOL_DOCUMENT_ROOT.'/core/actions_linkedfiles.inc.php';
+		$upload_dir = $cardupload_dir;
+	}
+
 	// Other special actions
 	/*
 	if ($action == 'set_thirdparty' && $permissiontoadd) {
@@ -555,6 +563,8 @@ if ($action == 'create') {
 
 	print '<table class="border centpercent tableforfieldcreate">'."\n";
 
+	// Contractors of their category
+	dolitraceTreatmentContractorFilter($object);
 	// Common attributes
 	include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_add.tpl.php';
 
@@ -605,6 +615,8 @@ if (($id || $ref) && $action == 'edit') {
 
 	print '<table class="border centpercent tableforfieldedit">'."\n";
 
+	// Contractors of their category
+	dolitraceTreatmentContractorFilter($object);
 	// Common attributes
 	include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_edit.tpl.php';
 
@@ -652,9 +664,32 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	$warningshtml = '';
 	if (count($warnings)) {
 		$warningshtml = '<b>'.$langs->trans('TreatmentWarnings').'</b>';
+		// Link to the card of the product named by the warning (organic use, dose, authorization...)
+		$productlinks = array();
+		foreach ($object->products as $line) {
+			if ((string) $line->product_label === '') {
+				continue;
+			}
+			if ($line->fk_agrodrug > 0) {
+				$productlinks[$line->product_label] = dol_buildpath('/dolifarm/dolifarmagrodrug_card.php', 1).'?id='.((int) $line->fk_agrodrug);
+			} elseif ($line->fk_fertilizer > 0) {
+				$productlinks[$line->product_label] = dol_buildpath('/dolifarm/dolifarmfertilizer_card.php', 1).'?id='.((int) $line->fk_fertilizer);
+			}
+		}
 		foreach ($warnings as $warning) {
 			$warningshtml .= '<br>- '.dol_escape_htmltag($warning);
+			foreach ($productlinks as $label => $url) {
+				if (strpos($warning, $label) === 0) {
+					$warningshtml .= ' <a href="'.$url.'">'.img_picto('', 'fa-external-link-alt', 'class="pictofixedwidth"').$langs->trans('TreatmentOpenProductCard').'</a>';
+					break;
+				}
+			}
 		}
+	}
+
+	// Confirmation to delete an attachment
+	if ($action == 'deletefile') {
+		$formconfirm = $form->formconfirm($_SERVER["PHP_SELF"].'?id='.$object->id.'&urlfile='.urlencode(GETPOST('urlfile', 'alpha')), $langs->trans('DeleteFile'), $langs->trans('ConfirmDeleteFile'), 'confirm_deletefile', '', 0, 1);
 	}
 
 	// Confirmation to validate: the record can no longer be modified
@@ -754,6 +789,10 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			}
 		}
 	*/
+	// Production plan with "Back to the plan" and plot, as in the card of the operation
+	if (dol_include_once('/dolitrace/lib/dolitrace_operation.lib.php') && function_exists('dolitraceOperationPlanInfo')) {
+		$morehtmlref .= dolitraceOperationPlanInfo($db, (int) $object->fk_cropplan);
+	}
 	$morehtmlref .= '</div>';
 
 
@@ -1210,16 +1249,19 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 			print $formfile->showdocuments('dolitrace:DoliTraceTreatment', $object->element.'/'.$objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
 		}
 
-		// Show links to link elements
-		$tmparray = $form->showLinkToObjectBlock($object, array(), array('dolitracetreatment'), 1);
-		if (is_array($tmparray)) {
-			$linktoelem = $tmparray['linktoelem'];
-			$htmltoenteralink = $tmparray['htmltoenteralink'];
-			print $htmltoenteralink;
-			$somethingshown = $form->showLinkedObjectBlock($object, $linktoelem);
-		} else {
-			// backward compatibility
-			$somethingshown = $form->showLinkedObjectBlock($object, $tmparray);
+		// Attachments: technical report of the organic justification, form of the contractor
+		require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
+		$attachdir = $object->getAttachmentDir();
+		$attachfiles = dol_dir_list($attachdir, 'files', 0, '', '(\.meta|_preview.*\.png)$', 'date', SORT_DESC);
+		print load_fiche_titre($langs->trans('TreatmentAttachments'), '', 'fa-paperclip');
+		print '<div class="opacitymedium marginbottomonly">'.$langs->trans('TreatmentAttachmentsHelp').'</div>';
+		$formfile->form_attach_new_file($_SERVER['PHP_SELF'].'?id='.$object->id, 'none', 0, 0, $permissiontoadd, getDolGlobalInt('MAIN_UPLOAD_DOC', 2048), $object, '', 1, '', 0);
+		$formfile->list_of_documents($attachfiles, $object, 'dolitrace', '&id='.$object->id, 0, 'dolitracetreatment/'.get_exdir(0, 0, 0, 1, $object), $permissiontoadd, 0, $langs->trans('None'), 0, 'none', '', 0, $permissiontoadd, $attachdir);
+
+		// Linked objects: only when there are some
+		$object->fetchObjectLinked();
+		if (!empty($object->linkedObjects)) {
+			$somethingshown = $form->showLinkedObjectBlock($object, '');
 		}
 
 		print '</div><div class="fichehalfright">';

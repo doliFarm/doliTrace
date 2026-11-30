@@ -1,5 +1,20 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.5.16 (2026-11-30)
+
+Operazioni e registro trattamenti e fertilizzazioni, dai test del 28/11/2026 (fase 4, decisioni del 30/11/2026 in `docs/armonizzazione_operazioni_registro.md` di doliFarm). Dopo l'aggiornamento **riattivare doliTrace** (categoria dei contoterzisti).
+
+- **Un solo ingresso**: nella nuova operazione i tipi "Trattamento fitosanitario" e "Concimazione" (segnati "→ Registro trattamenti") aprono la nuova registrazione del registro con il piano e la macchina; non si creano più operazioni di questi tipi (quelle già salvate restano).
+- **Fertirrigazione**: salvando un'irrigazione con fertirrigazione senza registrazione collegata si crea da sola una fertilizzazione in bozza nel registro (piano e superficie, date, macchina; prodotto, dose e quantità se il prodotto è un fertilizzante di doliFarm), collegata all'irrigazione, da completare e convalidare.
+- **Tab Operazioni del piano = cronologia**: operazioni e registrazioni del registro insieme, per data, con i pulsanti per nuova operazione, nuovo trattamento e nuova fertilizzazione.
+- **Operatore** (registro): sotto la scelta, patentino e scadenza, in rosso se mancanti o scaduti alla data del trattamento; se l'azienda non ha operatori, l'indicazione per crearne uno. Nuovo avviso alla convalida per il patentino non indicato.
+- **Contoterzista**: categoria fornitore "Contoterzista" creata alla riattivazione; la lista mostra i terzi della categoria e il "+" crea un fornitore già nella categoria. Tolti dalla scheda "Registrazione del contoterzista", "Firmata", "Data firma" (restano in tabella): il modulo del contoterzista si allega; avviso se manca.
+- **Allegati dalla scheda**: sezione "Allegati" per caricare la relazione tecnica della giustificazione bio e il modulo del contoterzista senza passare dal tab Documenti. Il riquadro "Oggetti collegati" compare solo se ci sono collegamenti.
+- **Convalida**: testo della conferma più semplice; gli avvisi su un prodotto hanno il link "Apri la scheda del prodotto"; l'avviso sul biologico dice cosa fare.
+- "Motivo" diventa **Motivo dell'intervento**, con un aiuto ed esempi per trattamenti e fertilizzazioni.
+- **Schede allineate**: operazione e registrazione del registro hanno lo stesso ordine (tipo, piano, inizio e fine, descrizione o motivo, operatore, macchina, meteo, dati specifici, prodotti) e gli stessi nomi ("Data e ora inizio", "Data e ora fine", "Macchina", "Condizioni meteo"); anche la registrazione mostra in testa piano, "Torna al piano" e appezzamento.
+- Operazioni con data futura: tolto il blocco della convalida introdotto in 1.5.15 (resta solo il periodo del piano).
+
 ## 1.5.15 (2026-11-30)
 
 Scheda dell'operazione, dai test del 28/11/2026 (fase 3). Dopo l'aggiornamento **riattivare doliTrace** (pulizia degli stati vuoti).

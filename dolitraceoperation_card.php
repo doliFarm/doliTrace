@@ -136,6 +136,12 @@ if ($fk_productunit > 0) {
 $object->fields['qty_used']['label'] = $langs->transnoentitiesnoconv('Qtyused').' ('.$productunit.')';
 $object->fields['water_vol_ha']['label'] = $langs->transnoentitiesnoconv('Watervolha').' ('.$productunit.'/ha)';
 $object->fields['qty_used']['help'] = 'QtyusedHelp';
+// Types of the register: the operation becomes a record of the register of treatments and fertilizations
+foreach (DoliTraceOperation::$registerTypes as $registertype => $registerkind) {
+	if (isset($object->fields['fk_operation_type']['arrayofkeyval'][$registertype]) && $object->fk_operation_type != $registertype) {
+		$object->fields['fk_operation_type']['arrayofkeyval'][$registertype] .= ' → '.$langs->transnoentitiesnoconv('TreatmentRegisterTab');
+	}
+}
 $object->fields['water_vol_ha']['help'] = 'WatervolhaHelp';
 
 // There is several ways to check permission.
@@ -334,7 +340,7 @@ if ($action == 'create') {
     // Machines of the farm of the plan
     dolitraceOperationMachineFilter($db);
     // Fields of the type, time spent, lots
-    print dolitraceOperationFormScript($db);
+    print dolitraceOperationFormScript($db, true);
 
     // Other attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_add.tpl.php';
