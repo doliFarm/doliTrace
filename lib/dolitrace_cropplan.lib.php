@@ -56,7 +56,7 @@ function dolitracecropplanPrepareHead($object)
 	// Tab: Operations
     if (isModEnabled('dolitrace')) {
         $head[$h][0] = dol_buildpath('/dolitrace/dolitracecropplan_operations.php', 1).'?id='.$object->id;
-        $head[$h][1] = $langs->trans("Operations");
+        $head[$h][1] = $langs->trans("Operations").dolitraceCropplanTabCount($db, 'dolitrace_operation', 'dolitraceoperation', (int) $object->id);
         $head[$h][2] = 'operations';
         $h++;
     }
@@ -82,7 +82,7 @@ function dolitracecropplanPrepareHead($object)
 	// Tab: Harvest
     if (isModEnabled('dolitrace')) {
         $head[$h][0] = dol_buildpath('/dolitrace/dolitracecropplan_harvests.php', 1).'?id='.$object->id;
-        $head[$h][1] = $langs->trans("Harvest");
+        $head[$h][1] = $langs->trans("Harvest").dolitraceCropplanTabCount($db, 'dolitrace_harvest', 'dolitraceharvest', (int) $object->id);
         $head[$h][2] = 'harvest';
         $h++;
     }
@@ -184,4 +184,25 @@ function dolitraceCropNewLink($action, $id)
 	$link = '<a class="butActionNew" title="'.dol_escape_htmltag($langs->trans('New')).'" href="'.dol_escape_htmltag($url).'"><span class="fa fa-plus-circle valignmiddle"></span></a>';
 	return '<script>jQuery(function() { var s = jQuery("#fk_crop"); if (s.length && !s.closest("td").find("a.butActionNew").length) { s.closest("td").append('.json_encode(' '.$link).'); } });</script>'."
 ";
+}
+
+/**
+ * Badge with the number of records of a production plan, for its tabs
+ *
+ * @param	DoliDB	$db			Database handler
+ * @param	string	$table		Table of the records, without prefix, with the column fk_cropplan
+ * @param	string	$element	Element of the records, for getEntity()
+ * @param	int		$id			Production plan
+ * @return	string				HTML, '' when there is no record
+ */
+function dolitraceCropplanTabCount($db, $table, $element, $id)
+{
+	$nb = 0;
+	$resql = $db->query("SELECT COUNT(rowid) as nb FROM ".$db->prefix().$db->sanitize($table)." WHERE fk_cropplan = ".((int) $id)." AND entity IN (".getEntity($element).")");
+	if ($resql) {
+		$obj = $db->fetch_object($resql);
+		$nb = ($obj ? (int) $obj->nb : 0);
+		$db->free($resql);
+	}
+	return ($nb > 0 ? '<span class="badge marginleftonlyshort">'.$nb.'</span>' : '');
 }

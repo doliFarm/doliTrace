@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS llx_dolitrace_cropplan (
     date_start      DATE,
     date_end        DATE,
     estimated_yield DECIMAL(24,8),
+    yield_unit VARCHAR(16) DEFAULT NULL,
     
     -- Costi
     cost_material   DECIMAL(24,8) DEFAULT 0,

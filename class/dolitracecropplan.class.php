@@ -136,23 +136,24 @@ class DoliTraceCropplan extends CommonObject
         "rowid" => array("type" => "int", "label" => "TechnicalID", "enabled" => "1", 'position' => 10, 'notnull' => 1, "visible" => "0",),
         "ref" => array("type" => "varchar(128)", "label" => "Ref", 'searchall' => 1, "enabled" => "1", 'position' => 15, 'notnull' => 0, "visible" => "5", "csslist" => "tdoverflowmax150", "showoncombobox" => "1",),
         "entity" => array("type" => "integer", "label" => "Entity", "enabled" => "1", 'position' => 16, 'notnull' => 1, "visible" => 0, 'default' => 1),
-        "uuid" => array("type" => "varchar(36)", "label" => "Uuid", "enabled" => "1", 'position' => 20, 'notnull' => 0, "visible" => "5",),
+        "uuid" => array("type" => "varchar(36)", "label" => "Uuid", "enabled" => "1", 'position' => 20, 'notnull' => 0, "visible" => "0",),
         "label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 25, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
         
         "fk_soc" => array("type" => "integer:Societe:societe/class/societe.class.php:1", "label" => "ThirdParty", "picto" => "company", "enabled" => "1", 'position' => 30, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
-        "fk_dossier" => array("type" => "integer:DoliFarmFarmDossier:dolifarm/class/dolifarmfarmdossier.class.php:1", "label" => "FarmDossier", "enabled" => "1", "position" => 32, "notnull" => 1, "visible" => "1", "index" => 1,),
+        "fk_dossier" => array("type" => "integer:DoliFarmFarmDossier:dolifarm/class/dolifarmfarmdossier.class.php:0", "label" => "FarmDossier", "enabled" => "1", "position" => 32, "notnull" => 1, "visible" => "1", "index" => 1,),
         "fk_plot" => array("type" => "integer:DoliFarmPlot:custom/dolifarm/class/dolifarmplot.class.php:1", "label" => "Fkplot", "enabled" => "1", 'position' => 35, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
         "pcg_ref" => array("type" => "varchar(64)", "label" => "CropPlanPcgRef", "enabled" => "1", 'position' => 36, 'notnull' => 0, "visible" => "-1", "alwayseditable" => "1", "help" => "CropPlanPcgRefHelp", "css" => "maxwidth200",),
 
         // Link to Crop (DoliTrace) - Note: Assuming you will create this class
         "fk_output_product" => array("type" => "integer:Product:product/class/product.class.php","get_name_url_params" => "1::0:-1:0::1","label" => "ProductOut","picto" => "product","enabled" => "1","position" => 38,"notnull" => 0,"visible" => "-2","index" => 1,),
         "fk_crop" => array("type" => "sellist:dolifarm_crops:label:rowid::status=1","label" => "CropPlanCrop","enabled" => "1","position" => 40,"notnull" => 1,"visible" => "-1", "css" => "minwidth300",),        
-        "fk_project" => array("type" => "integer:Project:projet/class/project.class.php", "label" => "Fkproject", "picto" => "project", "enabled" => "1", 'position' => 45, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
+        "fk_project" => array("type" => "integer:Project:projet/class/project.class.php", "label" => "Fkproject", "help" => "CropPlanProjectHelp", "picto" => "project", "enabled" => "isModEnabled('project')", 'position' => 45, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
         "season" => array("type" => "int", "label" => "Season", "enabled" => "1", 'position' => 50, 'notnull' => 1, "visible" => "0",),
         "date_start" => array("type" => "date", "label" => "Datestart", "enabled" => "1", 'position' => 55, 'notnull' => 1, "visible" => "-1",),
         "date_end" => array("type" => "date", "label" => "Dateend", "enabled" => "1", 'position' => 60, 'notnull' => 1, "visible" => "-1",),
         
-        "estimated_yield" => array("type" => "double(24,8)", "label" => "Estimatedyield", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
+        "estimated_yield" => array("type" => "double(24,8)", "label" => "Estimatedyield", "help" => "EstimatedyieldHelp", "css" => "maxwidth100", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
+        "yield_unit" => array("type" => "select", "label" => "CropPlanYieldUnit", "enabled" => "1", 'position' => 66, 'notnull' => 0, "visible" => "-1", "arrayofkeyval" => array(), "default" => "q", "help" => "CropPlanYieldUnitHelp",),
         "cost_material" => array("type" => "double(24,8)", "label" => "Costmaterial", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1", "noteditable" => "1",),
         "cost_manpower" => array("type" => "double(24,8)", "label" => "Costmanpower", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1", "noteditable" => "1",),
         "cost_energy" => array("type" => "double(24,8)", "label" => "Costenergy", "enabled" => "1", 'position' => 80, 'notnull' => 0, "visible" => "-1", "noteditable" => "1",),
@@ -187,6 +188,10 @@ class DoliTraceCropplan extends CommonObject
     public $date_start;
     public $date_end;
     public $estimated_yield;
+    /**
+     * @var string	Unit of the estimated production (short label of the dictionary of the units, as the harvests)
+     */
+    public $yield_unit;
     public $cost_material;
     public $cost_manpower;
     public $cost_energy;
@@ -263,6 +268,10 @@ class DoliTraceCropplan extends CommonObject
         $this->db = $db;
 
 		dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
+		// Unit of the estimated production: the units of the harvests
+		if (dol_include_once('/dolitrace/lib/dolitrace_units.lib.php')) {
+			$this->fields['yield_unit']['arrayofkeyval'] = dolitraceUnitOptions($db);
+		}
 		$this->picto = dolifarm_get_fa_icon('cropplan');
 
         if (!getDolGlobalInt('MAIN_SHOW_TECHNICAL_ID') && isset($this->fields['rowid']) && !empty($this->fields['ref'])) {
@@ -619,6 +628,26 @@ class DoliTraceCropplan extends CommonObject
     }
 
     /**
+     * Farm dossiers of a farm that are not canceled (normally one for each farm)
+     *
+     * @param   DoliDB  $db     Database handler
+     * @param   int     $socid  Farm
+     * @return  array<int,string>   Id => ref
+     */
+    public static function farmDossiers($db, $socid)
+    {
+        $dossiers = array();
+        $resql = $db->query("SELECT rowid, ref FROM ".$db->prefix()."dolifarm_farmdossier WHERE fk_soc = ".((int) $socid)." AND entity IN (".getEntity('dolifarmfarmdossier').") AND status <> 9 ORDER BY rowid DESC");
+        if ($resql) {
+            while ($obj = $db->fetch_object($resql)) {
+                $dossiers[(int) $obj->rowid] = (string) $obj->ref;
+            }
+            $db->free($resql);
+        }
+        return $dossiers;
+    }
+
+    /**
      * Check the period of the plan: end not before the start, operations, treatments and harvests inside it
      *
      * @return  int     <0 if KO, >0 if OK
@@ -633,6 +662,17 @@ class DoliTraceCropplan extends CommonObject
             $langs->load('dolitrace@dolitrace');
             $this->error = $langs->trans('ErrorCropPlanDateEnd');
             return -1;
+        }
+        // Dossier: the one of the farm of the plan, set automatically when the farm has only one
+        if (empty($this->fk_dossier) && (int) $this->fk_soc > 0) {
+            $dossiers = self::farmDossiers($this->db, (int) $this->fk_soc);
+            if (count($dossiers) == 1) {
+                $this->fk_dossier = (int) array_key_first($dossiers);
+            } elseif (count($dossiers) == 0) {
+                $langs->loadLangs(array('dolitrace@dolitrace'));
+                $this->error = $langs->trans('ErrorCropPlanNoDossier');
+                return -1;
+            }
         }
         // Dossier and plot of the farm of the plan
         $prefix = $this->db->prefix();

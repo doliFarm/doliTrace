@@ -262,6 +262,85 @@ if (empty($reshook)) {
 
 
 
+function dolitraceCropplanFarmReload($action, $id)
+{
+	// A new farm: the page is built again with the values already written (not the dossier and the plot of the old farm)
+	return '<script>jQuery(function() { jQuery("#fk_soc").on("change", function() { var params = new URLSearchParams(); new FormData(this.form).forEach(function(v, k) { if (typeof v === "string" && v !== "" && ["token", "action", "id", "fk_soc", "fk_dossier", "fk_plot"].indexOf(k) < 0) { params.append(k, v); } }); params.set("action", '.json_encode($action).');'.($id > 0 ? ' params.set("id", '.((int) $id).');' : '').' params.set("fk_soc", jQuery(this).val()); window.location.href = '.json_encode($_SERVER['PHP_SELF']).' + "?" + params.toString(); }); });</script>';
+}
+
+/**
+ * Dossier and plots of the farm of the plan in the forms: the dossier is the one of the farm (shown, not chosen; an
+ * error when the farm has none), the plots only those of the farm
+ *
+ * @param	DoliDB				$db		Database handler
+ * @param	DoliTraceCropplan	$object	Production plan
+ * @param	Form				$form	Form
+ * @return	void
+ */
+function dolitraceCropplanFarmFields($db, $object, $form)
+{
+	global $user, $langs;
+
+	$socid = (int) $object->fk_soc;
+	if ($socid > 0 && !dolifarmUserCanSeeSoc($user, $socid)) {
+		$socid = 0;
+	}
+	if ($socid <= 0) {
+		unset($object->fields['fk_dossier']);
+		$object->fields['fk_plot']['type'] = "integer:DoliFarmPlot:dolifarm/class/dolifarmplot.class.php:0:(rowid:=:-1)";
+		print '<tr><td>'.$langs->trans('FarmDossier').'</td><td><span class="opacitymedium">'.$langs->trans('CropPlanChooseFarmFirst').'</span></td></tr>';
+		return;
+	}
+	// Plots of the farm, also the draft ones (a plot just created with the "+")
+	$object->fields['fk_plot']['type'] = "integer:DoliFarmPlot:dolifarm/class/dolifarmplot.class.php:1:(fk_soc:=:".$socid.") AND (status:IN:0,1)";
+	$dossiers = DoliTraceCropplan::farmDossiers($db, $socid);
+	if (count($dossiers) > 1) {
+		$object->fields['fk_dossier']['type'] = "integer:DoliFarmFarmDossier:dolifarm/class/dolifarmfarmdossier.class.php:0:(fk_soc:=:".$socid.") AND (status:!=:9)";
+		return;
+	}
+	unset($object->fields['fk_dossier']);
+	print '<tr><td class="titlefieldcreate fieldrequired">'.$langs->trans('FarmDossier').'</td><td>';
+	if (count($dossiers) == 1) {
+		$object->fk_dossier = (int) array_key_first($dossiers);
+		dol_include_once('/dolifarm/class/dolifarmfarmdossier.class.php');
+		$dossier = new DoliFarmFarmDossier($db);
+		print ($dossier->fetch($object->fk_dossier) > 0 ? $dossier->getNomUrl(1) : dol_escape_htmltag(reset($dossiers)));
+		print '<input type="hidden" name="fk_dossier" value="'.((int) $object->fk_dossier).'">';
+	} else {
+		print img_warning().' <span class="error">'.$langs->trans('ErrorCropPlanNoDossier').'</span>';
+		if ($user->hasRight('dolifarm', 'dolifarmfarmdossier', 'write')) {
+			print ' <a href="'.dol_buildpath('/dolifarm/dolifarmfarmdossier_list.php', 1).'">'.$langs->trans('AreaImportDossier').'</a>';
+		} else {
+			print ' '.$langs->trans('CropPlanAskAdmin');
+		}
+	}
+	print '</td></tr>';
+}
+
+/**
+ * Expected yield per hectare of a plan: estimated production divided by the area of the plot
+ *
+ * @param	DoliDB				$db		Database handler
+ * @param	DoliTraceCropplan	$object	Production plan
+ * @return	string						Text, '' without estimate or area
+ */
+function dolitraceCropplanYieldPerHa($db, $object)
+{
+	global $langs;
+
+	if (!((float) $object->estimated_yield > 0) || (int) $object->fk_plot <= 0) {
+		return '';
+	}
+	$resql = $db->query("SELECT size_conducted, size_total FROM ".$db->prefix()."dolifarm_plot WHERE rowid = ".((int) $object->fk_plot));
+	$obj = ($resql ? $db->fetch_object($resql) : null);
+	$area = ($obj ? ((float) $obj->size_conducted > 0 ? (float) $obj->size_conducted : (float) $obj->size_total) : 0);
+	if ($area <= 0) {
+		return '';
+	}
+	$unit = ((string) $object->yield_unit !== '' ? (string) $object->yield_unit : '');
+	return price(price2num((float) $object->estimated_yield / $area, 2), 0, $langs, 0, 0, 2).' '.dol_escape_htmltag($unit).'/ha <span class="opacitymedium">('.price($area, 0, $langs, 0, 0, 4).' ha)</span>';
+}
+
 /*
  * View
  */
@@ -341,37 +420,14 @@ if ($action == 'create') {
         // Stampa select pulita (senza onchange inline che conflitto con Select2)
         print $form->select_company($object->fk_soc, 'fk_soc', $filter_farm_sql, 1, 0, 0);
     
-        // SCRIPT JQUERY ROBUSTO PER RELOAD
-        // Usa $(document).ready e aggancia l'evento 'change' in modo sicuro anche su Select2
-        ?>
-        <script type="text/javascript">
-            jQuery(document).ready(function() {
-                jQuery("#fk_soc").change(function() {
-                    var newUrl = '<?php echo $_SERVER["PHP_SELF"]; ?>?action=create&fk_soc=' + jQuery(this).val();
-                    window.location.href = newUrl;
-                });
-            });
-        </script>
-        <?php
+        print dolitraceCropplanFarmReload('create', 0);
     }
     print '</td></tr>';
     
     // Rimuoviamo da fields per non duplicare
     unset($object->fields['fk_soc']);
 
-    // -------------------------------------------------------------------------
-    // [MOD] 2. PLOT: Configurazione Dinamica prima del Template
-    // -------------------------------------------------------------------------
-    // The farm can come from the URL: plots only of a farm the user can see
-    if ($object->fk_soc > 0 && !dolifarmUserCanSeeSoc($user, (int) $object->fk_soc)) {
-        $object->fields['fk_plot']['type'] = "integer:DoliFarmPlot:dolifarm/class/dolifarmplot.class.php:1:(rowid:=:-1)";
-    } elseif ($object->fk_soc > 0) {
-        // Sovrascriviamo definizione (=) per evitare errori di sintassi
-        $filter_plot_dynamic = "(fk_soc:=:" . ((int)$object->fk_soc) . ") AND (status:=:1)";
-        $object->fields['fk_plot']['type'] = "integer:DoliFarmPlot:dolifarm/class/dolifarmplot.class.php:1:" . $filter_plot_dynamic;
-        // Dossiers of the farm only
-        $object->fields['fk_dossier']['type'] = "integer:DoliFarmFarmDossier:dolifarm/class/dolifarmfarmdossier.class.php:1:(fk_soc:=:".((int) $object->fk_soc).")";
-    } 
+    dolitraceCropplanFarmFields($db, $object, $form);
 
     // -------------------------------------------------------------------------
     // [MOD] 3. PROJECT: Nascondi in creazione
@@ -381,10 +437,6 @@ if ($action == 'create') {
     // Common attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_add.tpl.php';
     print dolitraceCropNewLink('create', (int) $object->id);
-    // Plots of the chosen dossier
-    if (dol_include_once('/dolifarm/lib/dolifarm_fields.lib.php') && function_exists('dolifarmPrintThirdpartyFilter')) {
-        dolifarmPrintThirdpartyFilter('fk_plot', 'dolifarm_plot', 'dolifarmplot', true, 'fk_dossier', 'fk_dossier');
-    }
 
     // Other attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_add.tpl.php';
@@ -431,32 +483,12 @@ if (($id || $ref) && $action == 'edit') {
     } else {
         print $form->select_company($object->fk_soc, 'fk_soc', $filter_farm_sql, 1, 0, 0);
     
-        // SCRIPT JQUERY ROBUSTO PER RELOAD (Edit Mode)
-        ?>
-        <script type="text/javascript">
-            jQuery(document).ready(function() {
-                jQuery("#fk_soc").change(function() {
-                    var newUrl = '<?php echo $_SERVER["PHP_SELF"]; ?>?action=edit&id=<?php echo $object->id; ?>&fk_soc=' + jQuery(this).val();
-                    window.location.href = newUrl;
-                });
-            });
-        </script>
-        <?php
+        print dolitraceCropplanFarmReload('edit', (int) $object->id);
     }
     print '</td></tr>';
     unset($object->fields['fk_soc']);
 
-    // -------------------------------------------------------------------------
-    // [MOD] 2. PLOT: Configurazione Dinamica
-    // -------------------------------------------------------------------------
-    if ($object->fk_soc > 0 && dolifarmUserCanSeeSoc($user, (int) $object->fk_soc)) {
-        $filter_plot_dynamic = "(fk_soc:=:" . ((int)$object->fk_soc) . ") AND (status:=:1)";
-        $object->fields['fk_plot']['type'] = "integer:DoliFarmPlot:dolifarm/class/dolifarmplot.class.php:1:" . $filter_plot_dynamic;
-        // Dossiers of the farm only
-        $object->fields['fk_dossier']['type'] = "integer:DoliFarmFarmDossier:dolifarm/class/dolifarmfarmdossier.class.php:1:(fk_soc:=:".((int) $object->fk_soc).")";
-    } else {
-        $object->fields['fk_plot']['type'] = "integer:DoliFarmPlot:dolifarm/class/dolifarmplot.class.php:1:(rowid:=:-1)";
-    }
+    dolitraceCropplanFarmFields($db, $object, $form);
 
     // -------------------------------------------------------------------------
     // [MOD] 3. PROJECT: Visualizzazione come Link (Sola Lettura)
@@ -484,10 +516,6 @@ if (($id || $ref) && $action == 'edit') {
     // Common attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_edit.tpl.php';
     print dolitraceCropNewLink('edit', (int) $object->id);
-    // Plots of the chosen dossier
-    if (dol_include_once('/dolifarm/lib/dolifarm_fields.lib.php') && function_exists('dolifarmPrintThirdpartyFilter')) {
-        dolifarmPrintThirdpartyFilter('fk_plot', 'dolifarm_plot', 'dolifarmplot', true, 'fk_dossier', 'fk_dossier');
-    }
 
     // Other attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_edit.tpl.php';
@@ -556,6 +584,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
     // Common attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_view.tpl.php';
+    // Expected yield per hectare: estimated production / area of the plot
+    $yieldha = dolitraceCropplanYieldPerHa($db, $object);
+    if ($yieldha !== '') {
+        print '<tr><td>'.$langs->trans('CropPlanYieldPerHa').'</td><td>'.$yieldha.'</td></tr>';
+    }
 
     // Other attributes. Fields from hook formObjectOptions and Extrafields.
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_view.tpl.php';
