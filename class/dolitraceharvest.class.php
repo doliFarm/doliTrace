@@ -360,8 +360,31 @@ class DoliTraceHarvest extends CommonObject
                 setEventMessages($langs->trans('AutoValidateFailed', $this->error), $this->errors, 'warnings');
             }
         }
+        if ($result > 0 && empty($notrigger)) {
+            $this->warnOverEstimate();
+        }
 
         return $result;
+    }
+
+    /**
+     * Warning (not a block) when the harvests of the plan go over its estimate by more than the threshold of the setup
+     *
+     * @return	void
+     */
+    public function warnOverEstimate()
+    {
+        global $langs;
+
+        if ((int) $this->fk_cropplan <= 0 || (int) $this->status == self::STATUS_CANCELED) {
+            return;
+        }
+        dol_include_once('/dolitrace/lib/dolitrace_cropplan.lib.php');
+        $progress = dolitraceCropplanHarvestProgress($this->db, (int) $this->fk_cropplan);
+        if ($progress !== null && $progress['over']) {
+            $langs->load('dolitrace@dolitrace');
+            setEventMessages($langs->trans('WarningHarvestOverEstimate', price(price2num($progress['total'], 'MS'), 0, $langs, 0, 0, 2).' '.$progress['unit'], price(price2num($progress['estimate'], 'MS'), 0, $langs, 0, 0, 2).' '.$progress['unit'], $progress['threshold']), null, 'warnings');
+        }
     }
 
     /**
@@ -603,6 +626,9 @@ class DoliTraceHarvest extends CommonObject
         if ($result > 0) {
             // Costs of the plan before and after (harvest moved to another plan)
             dolitraceSyncRecordCosts($this->db, $this->element, (int) $this->id, $plans);
+            if (empty($notrigger)) {
+                $this->warnOverEstimate();
+            }
         }
         return $result;
     }
@@ -1283,7 +1309,7 @@ class DoliTraceHarvest extends CommonObject
             if (!empty($this->model_pdf)) {
                 $modele = $this->model_pdf;
             } else {
-                $modele = getDolGlobalString('HARVEST_ADDON_PDF', 'standard_dolitraceharvest');
+                $modele = getDolGlobalString('HARVEST_ADDON_PDF', 'scheda_dolitraceharvest');
             }
         }
 

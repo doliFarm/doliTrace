@@ -145,7 +145,7 @@ class DoliTraceCropplan extends CommonObject
         "pcg_ref" => array("type" => "varchar(64)", "label" => "CropPlanPcgRef", "enabled" => "1", 'position' => 36, 'notnull' => 0, "visible" => "-1", "alwayseditable" => "1", "help" => "CropPlanPcgRefHelp", "css" => "maxwidth200",),
 
         // Link to Crop (DoliTrace) - Note: Assuming you will create this class
-        "fk_output_product" => array("type" => "integer:Product:product/class/product.class.php","get_name_url_params" => "1::0:-1:0::1","label" => "ProductOut","picto" => "product","enabled" => "1","position" => 38,"notnull" => 0,"visible" => "-2","index" => 1,),
+        "fk_output_product" => array("type" => "integer:Product:product/class/product.class.php:1","get_name_url_params" => "1::0:-1:0::1","label" => "ProductOut","picto" => "product","enabled" => "1","position" => 41,"notnull" => 0,"visible" => "-1","index" => 1,"css" => "maxwidth500 widthcentpercentminusxx","help" => "ProductOutHelp",),
         "fk_crop" => array("type" => "sellist:dolifarm_crops:label:rowid::status=1","label" => "CropPlanCrop","enabled" => "1","position" => 40,"notnull" => 1,"visible" => "-1", "css" => "minwidth300",),        
         "fk_project" => array("type" => "integer:Project:projet/class/project.class.php", "label" => "Fkproject", "help" => "CropPlanProjectHelp", "picto" => "project", "enabled" => "isModEnabled('project')", 'position' => 45, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
         "season" => array("type" => "int", "label" => "Season", "enabled" => "1", 'position' => 50, 'notnull' => 1, "visible" => "0",),
@@ -367,6 +367,10 @@ class DoliTraceCropplan extends CommonObject
         }
         if ($this->checkPeriod() < 0) {
             return -1;
+        }
+        // Harvested product: when empty, the one of the latest plan of the farm with the same crop
+        if (empty($this->fk_output_product) && (int) $this->fk_crop > 0) {
+            $this->fk_output_product = self::outputProductForCrop($this->db, (int) $this->fk_crop, (int) $this->fk_soc);
         }
         // Draft: provisional ref unique until the id is known, then "(PROV<id>)" as the core does (the ref is a unique key)
         $provisional = false;
@@ -645,6 +649,27 @@ class DoliTraceCropplan extends CommonObject
             $db->free($resql);
         }
         return $dossiers;
+    }
+
+    /**
+     * Harvested product of the latest plan with this crop: of the same farm first, then of any farm of the entity
+     *
+     * @param	DoliDB	$db			Database handler
+     * @param	int		$cropid		Crop (dictionary dolifarm_crops)
+     * @param	int		$socid		Farm (third party), 0 for any
+     * @return	int|null			Product, null if none
+     */
+    public static function outputProductForCrop($db, int $cropid, int $socid = 0)
+    {
+        $sql = "SELECT fk_output_product FROM ".$db->prefix()."dolitrace_cropplan";
+        $sql .= " WHERE entity IN (".getEntity('dolitracecropplan').") AND fk_crop = ".((int) $cropid)." AND fk_output_product > 0";
+        $sql .= " ORDER BY ".($socid > 0 ? "CASE WHEN fk_soc = ".((int) $socid)." THEN 0 ELSE 1 END, " : "")."date_start DESC, rowid DESC";
+        $sql .= $db->plimit(1);
+        $resql = $db->query($sql);
+        if ($resql && ($obj = $db->fetch_object($resql))) {
+            return (int) $obj->fk_output_product;
+        }
+        return null;
     }
 
     /**
