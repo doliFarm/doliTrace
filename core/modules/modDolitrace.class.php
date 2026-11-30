@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.5.15';
+		$this->version = '1.5.16';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -935,6 +935,7 @@ class modDolitrace extends DolibarrModules
 		// Operations created without status before 1.5.15: drafts
 		$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET status = 0 WHERE status IS NULL";
 		$this->initProductionWarehouse();
+		$this->initContractorCategory();
 		$this->initHarvestUuids();
 		// Growth stages: general BBCH scale (the codes changed or disabled in the dictionary are kept)
 		dol_include_once('/dolitrace/lib/dolitrace_bbch.lib.php');
@@ -990,6 +991,39 @@ class modDolitrace extends DolibarrModules
 	{
 		$sql = array();
 		return $this->_remove($sql, $options);
+	}
+
+	/**
+	 * Supplier category of the contractors, created once; its id in DOLITRACE_CONTRACTOR_CATEGORY
+	 *
+	 * @return	void
+	 */
+	public function initContractorCategory()
+	{
+		global $user, $conf;
+
+		// Supplier category "Contoterzista": the contractors of the register of treatments (created once, kept if renamed)
+		if (!isModEnabled('categorie') || getDolGlobalInt('DOLITRACE_CONTRACTOR_CATEGORY') > 0) {
+			return;
+		}
+		require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+		require_once DOL_DOCUMENT_ROOT.'/categories/class/categorie.class.php';
+		global $langs;
+		$langs->load('dolitrace@dolitrace');
+		$label = $langs->transnoentitiesnoconv('ContractorCategory');
+		$category = new Categorie($this->db);
+		if ($category->fetch(0, $label, Categorie::TYPE_SUPPLIER) <= 0) {
+			$category = new Categorie($this->db);
+			$category->label = $label;
+			$category->type = Categorie::TYPE_SUPPLIER;
+			$category->description = $langs->transnoentitiesnoconv('ContractorCategoryDesc');
+			$category->visible = 0;
+			if ($category->create($user) <= 0) {
+				dol_syslog(__METHOD__.' '.$category->error, LOG_ERR);
+				return;
+			}
+		}
+		dolibarr_set_const($this->db, 'DOLITRACE_CONTRACTOR_CATEGORY', (int) $category->id, 'chaine', 0, '', $conf->entity);
 	}
 
 	/**

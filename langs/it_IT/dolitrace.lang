@@ -87,12 +87,12 @@ AddHarvest = Registra Raccolta
 ## dolitraceoperation_card
 #############################################
 CropPlan = Piano di produzione
-Dateop = Data Operazione
-OperationType = Tipo operazione
-Weathercond = Condizioni Meteo 
+Dateop = Data e ora inizio
+OperationType = Tipo
+Weathercond = Condizioni meteo
 Fkphenostage = Stadio della pianta
 Fkadversity = Avversità
-Fkmachine = Mezzo utilizzato
+Fkmachine = Macchina
 Durationmin = Tempo impiegato (min)
 Depthcm = Profondità di lavorazione (cm)
 Fkproduct = Prodotto utilizzato
@@ -132,7 +132,7 @@ TreatmentRegister = Registro trattamenti e fertilizzazioni
 TreatmentRecord = Registrazione
 NewTreatmentRecord = Nuova registrazione
 DeleteTreatmentRecord = Elimina registrazione
-ConfirmValidateTreatment = Dopo la validazione la registrazione non potrà più essere modificata: si potrà solo correggerla con una nuova versione o annullarla. Confermi?
+ConfirmValidateTreatment = Convalidando, la registrazione entra nel registro e non si può più modificare. Se poi serve correggerla si crea una nuova versione; se è sbagliata si annulla. Confermi?
 TreatmentReplaced = Sostituita
 TreatmentKind = Tipo
 TreatmentKindPlantProtection = Trattamento fitosanitario
@@ -147,13 +147,13 @@ TreatmentDossier = Fascicolo aziendale
 TreatmentDateStart = Data e ora inizio
 TreatmentDateEnd = Data e ora fine
 TreatmentReason = Motivo
-TreatmentReasonHelp = Motivo del trattamento o della fertilizzazione, se utile (per esempio soglia superata, bollettino)
+TreatmentReasonHelp = Perché si interviene. Trattamento: avversità o soglia superata (per esempio peronospora, bollettino fitosanitario del 12/5). Fertilizzazione: fabbisogno (per esempio concimazione di copertura, analisi del suolo).
 TreatmentOperator = Operatore
 TreatmentOperatorName = Nome operatore
 TreatmentOperatorLicense = Patentino
 TreatmentOperatorLicenseEnd = Scadenza patentino
 TreatmentContractor = Contoterzista
-TreatmentContractorHelp = Impresa che ha eseguito l'intervento per conto dell'azienda
+TreatmentContractorHelp = Impresa che ha eseguito l'intervento per conto dell'azienda. La lista mostra i terzi della categoria fornitore «Contoterzista»; con il + si crea un terzo già in quella categoria. Il modulo del contoterzista si allega nella sezione Allegati della registrazione.
 TreatmentContractorMode = Registrazione del contoterzista
 TreatmentContractorModeCountersign = Controfirma della registrazione
 TreatmentContractorModeForm = Modulo del contoterzista allegato
@@ -333,7 +333,7 @@ DictionaryIrrigationMethod = Metodi di irrigazione
 IrrigationMethodCodeHelp = Codice del metodo di irrigazione, in maiuscolo
 OperationBbch = Fase BBCH
 OperationBbchHelp = Fase fenologica della coltura nella scala BBCH (per esempio 65 = piena fioritura)
-OperationDateEnd = Fine operazione
+OperationDateEnd = Data e ora fine
 OperationDateEndHelp = Per le operazioni di più giorni e per chiudere una fase fenologica (quaderno di campagna AGEA: inizio e fine di ogni fase)
 ErrorOperationDateEnd = La fine dell'operazione è precedente all'inizio
 ErrorOperationBbch = La fase BBCH è un numero da 0 a 99
@@ -407,7 +407,7 @@ WarningOperationSeedStatusMissing = Semina o impianto sull'appezzamento %s in co
 WarningOperationSeedNoDerogation = Materiale non biologico sull'appezzamento %s in conversione o biologico senza deroga della BDSB
 WarningTreatmentRevoked = %s: prodotto revocato dal %s nella banca dati del Ministero della Salute (verificare nel decreto i termini per lo smaltimento delle scorte)
 WarningTreatmentSuspended = %s: autorizzazione sospesa nella banca dati del Ministero della Salute
-WarningTreatmentOrganicVerify = %s: uso in biologico da verificare (%s). Dopo il controllo, confermarlo nella scheda del prodotto
+WarningTreatmentOrganicVerify = %s: uso in biologico non ancora confermato (%s). Aprire la scheda del prodotto, controllare e spuntare la conferma
 HarvestBioStatus = Stato bio del prodotto
 HarvestBioStatusHelp = Fissato alla convalida dallo stato dell'appezzamento alla data della raccolta: biologico, in conversione (almeno 12 mesi di conversione prima del raccolto) o non biologico. Il lotto prende il suffisso -BIO o -INCONV
 WarningHarvestWarehouseStatus = Il magazzino %s è dedicato ai prodotti "%s", ma il prodotto raccolto è "%s": creare un sottomagazzino dedicato a questo stato oppure spostare il lotto
@@ -901,10 +901,31 @@ CropPlanAskAdmin = Chiedere all'amministratore di importare il fascicolo.
 
 # Operation card (30/11/2026)
 OperationBackToPlan = Torna al piano
-ErrorOperationFutureValidate = Operazione del %s, nel futuro: resta in bozza (pianificata) e si convalida quando è stata fatta.
 DurationminHelp = Minuti di lavoro. Se si indica la fine dell'operazione è calcolato da inizio e fine, ma si può cambiare.
 BatchinputHelp = Lotto del prodotto usato. Con il modulo Lotti la lista propone i lotti in giacenza nel magazzino dei mezzi tecnici dell'azienda; si può anche scrivere.
 OperationCostsNoArea = La superficie dell'operazione è vuota: i costi per ettaro non si possono calcolare.
 OperationCostsNoEstimate = Nessuna stima dei costi in doliFarm per il tipo «%s»: manodopera, macchine e servizi restano vuoti (si possono scrivere a mano).
 OperationCostsFrom = Stima «%s»: manodopera %s/ha, macchine %s/ha, servizi %s/ha × %s ha. Materiale dal prezzo medio del prodotto.
 OperationCostsEstimateZero = La stima ha tutti i valori a zero: completarla in doliFarm (Stime dei costi).
+
+# Operations and register (30/11/2026)
+ErrorOperationUseRegister = Trattamenti e fertilizzazioni si registrano nel Registro trattamenti e fertilizzazioni: usare "Nuovo trattamento fitosanitario" o "Nuova fertilizzazione".
+OperationGoesToRegister = Apertura del registro trattamenti e fertilizzazioni...
+FertigationDraftNote = Fertirrigazione dell'operazione %s: da completare con i prodotti e convalidare.
+FertigationDraftCreated = Creata la fertilizzazione in bozza %s nel registro: completarla e convalidarla.
+FertigationDraftFailed = Fertilizzazione del registro non creata: %s
+CropPlanTimeline = Cronologia del piano: operazioni e registro trattamenti e fertilizzazioni
+
+# Register: operator, contractor, attachments (30/11/2026)
+TreatmentOperatorNone = Nessun operatore abilitato per questa azienda: crearlo con il + (doliFarm → Operatori abilitati).
+TreatmentOperatorLicenseOk = Patentino %s, valido fino al %s
+TreatmentOperatorLicenseMissing = Patentino non indicato nella scheda dell'operatore: completarla in doliFarm.
+TreatmentOperatorLicenseExpired = Patentino scaduto il %s alla data del trattamento.
+WarningTreatmentLicenseMissing = Operatore senza numero o scadenza del patentino: completare la scheda dell'operatore in doliFarm
+WarningTreatmentContractorForm = Contoterzista indicato ma nessun allegato: allegare il modulo del contoterzista nella sezione Allegati
+TreatmentAttachments = Allegati
+TreatmentAttachmentsHelp = Relazione tecnica che giustifica il trattamento (biologico), modulo del contoterzista, altri documenti della registrazione.
+TreatmentOpenProductCard = Apri la scheda del prodotto
+ContractorCategory = Contoterzista
+ContractorCategoryDesc = Imprese che eseguono lavori per conto delle aziende (registro trattamenti di doliTrace)
+TreatmentInterventionReason = Motivo dell'intervento

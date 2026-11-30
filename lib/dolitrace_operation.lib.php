@@ -240,13 +240,38 @@ function dolitraceOperationHideViewFields($db, $object)
  * @param	DoliDB	$db		Database handler
  * @return	string			HTML
  */
-function dolitraceOperationFormScript($db)
+function dolitraceOperationFormScript($db, $create = false)
 {
+	global $langs;
+
 	$info = dolitraceOperationTypeGroups($db);
 	$lotsurl = dol_buildpath('/dolitrace/ajax/operation_lots.php', 1);
+	// New operation of a type of the register: the record of the register is created instead, with the plan
+	$register = '';
+	if ($create) {
+		$register = '
+	var registerTypes = '.json_encode((object) DoliTraceOperation::$registerTypes).';
+	$("[name=fk_operation_type]").on("change", function() {
+		var kind = registerTypes[$(this).val()];
+		if (!kind) {
+			return;
+		}
+		var plan = parseInt($("[name=fk_cropplan]").val(), 10) || 0;
+		var url = '.json_encode(dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1)).' + "?action=create&kind=" + kind;
+		if (plan > 0) {
+			url += "&fk_cropplan=" + plan + "&backtopage=" + encodeURIComponent('.json_encode(dol_buildpath('/dolitrace/dolitracecropplan_operations.php', 1)).' + "?id=" + plan);
+		}
+		var machine = parseInt($("[name=fk_machine]").val(), 10) || 0;
+		if (machine > 0) {
+			url += "&fk_machine=" + machine;
+		}
+		$(this).closest("td").append($("<div class=\"opacitymedium\">").text('.json_encode($langs->transnoentities('OperationGoesToRegister')).'));
+		window.location.href = url;
+	});';
+	}
 	return '<datalist id="dolitrace_batch_list"></datalist>
 <script>
-jQuery(function($) {
+jQuery(function($) {'.$register.'
 	var groups = '.json_encode($info['groups']).';
 	var types = '.json_encode((object) $info['types']).';
 	// Fields according to the type of operation (a field with a value stays visible)

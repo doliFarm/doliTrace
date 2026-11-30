@@ -432,4 +432,111 @@ function dolitraceTreatmentFarmFilters()
 	dolifarmPrintThirdpartyFilter('fk_cropplan', 'dolitrace_cropplan', 'dolitracecropplan', false);
 	dolifarmPrintThirdpartyFilter('fk_operator', 'dolifarm_operator', 'dolifarmoperator');
 	dolifarmPrintThirdpartyFilter('fk_machine', 'dolifarm_machine', 'dolifarmmachine', false);
+	dolitraceTreatmentOperatorInfo();
+}
+
+/**
+ * Script of the forms of the register: license of the chosen operator (number, expiry, missing or expired at the date
+ * of the treatment) and a hint when the farm has no operator; "+" of the contractor creating a third party already
+ * in the category of the contractors
+ *
+ * @return	void
+ */
+function dolitraceTreatmentOperatorInfo()
+{
+	global $db, $langs;
+
+	$operators = array();
+	$resql = $db->query("SELECT rowid, license_number, license_end FROM ".$db->prefix()."dolifarm_operator WHERE entity IN (".getEntity('dolifarmoperator').")");
+	if ($resql) {
+		while ($obj = $db->fetch_object($resql)) {
+			$end = $db->jdate($obj->license_end);
+			$operators[(int) $obj->rowid] = array('n' => (string) $obj->license_number, 'end' => ($end ? dol_print_date($end, '%Y-%m-%d') : ''), 'endtxt' => ($end ? dol_print_date($end, 'day') : ''));
+		}
+		$db->free($resql);
+	}
+	$texts = array(
+		'none' => $langs->transnoentities('TreatmentOperatorNone'),
+		'ok' => $langs->transnoentities('TreatmentOperatorLicenseOk'),
+		'missing' => $langs->transnoentities('TreatmentOperatorLicenseMissing'),
+		'expired' => $langs->transnoentities('TreatmentOperatorLicenseExpired'),
+	);
+	$category = getDolGlobalInt('DOLITRACE_CONTRACTOR_CATEGORY');
+	print '<script>
+	jQuery(function($) {
+		var operators = '.json_encode((object) $operators).';
+		var texts = '.json_encode($texts).';
+		var $op = $("#fk_operator");
+		if ($op.length) {
+			var $info = $("<div id=\"dolitrace_operator_info\" class=\"small\"></div>");
+			$op.closest("td").append($info);
+			var pad = function(n) { return (n < 10 ? "0" : "") + n; };
+			var showInfo = function() {
+				var y = $("[name=date_startyear]").val(), m = $("[name=date_startmonth]").val(), d = $("[name=date_startday]").val();
+				var day = (y && m && d ? y + "-" + pad(parseInt(m, 10)) + "-" + pad(parseInt(d, 10)) : "");
+				var id = parseInt($op.val(), 10) || 0;
+				var real = $op.find("option").filter(function() { return parseInt(this.value, 10) > 0; }).length;
+				var html = "";
+				if (!real && (parseInt($("#fk_soc").val(), 10) || 0) > 0) {
+					html = "<span class=\"warning\">" + texts.none + "</span>";
+				} else if (id > 0 && operators[id]) {
+					var o = operators[id];
+					if (!o.n || !o.end) {
+						html = "<span class=\"error\">" + texts.missing + "</span>";
+					} else if (day && o.end < day) {
+						html = "<span class=\"error\">" + texts.expired.replace("%s", o.endtxt) + "</span>";
+					} else {
+						html = "<span class=\"opacitymedium\">" + texts.ok.replace("%s", $("<span>").text(o.n).html()).replace("%s", o.endtxt) + "</span>";
+					}
+				}
+				$info.html(html);
+			};
+			$op.on("change", showInfo);
+			$("#fk_soc").on("change", function() { setTimeout(showInfo, 50); });
+			$(document).on("change blur", "[name^=date_start]", function() { setTimeout(showInfo, 50); });
+			showInfo();
+		}'.($category > 0 ? '
+		// "+" of the contractor: the new third party is a supplier of the category of the contractors
+		$("tr.field_fk_soc_contractor a.butActionNew").each(function() {
+			var url = new URL(this.href, window.location.href);
+			url.searchParams.set("type", "f");
+			url.searchParams.set("fournisseur", "1");
+			url.searchParams.append("suppcats[]", "'.$category.'");
+			this.href = url.toString();
+		});' : '').'
+	});
+	</script>'."\n";
+}
+
+/**
+ * Contractors: the third parties of the supplier category of the contractors, when it has some
+ *
+ * @param	DoliTraceTreatment	$object		Record
+ * @return	void
+ */
+function dolitraceTreatmentContractorFilter($object)
+{
+	$category = getDolGlobalInt('DOLITRACE_CONTRACTOR_CATEGORY');
+	if ($category <= 0 || !isModEnabled('categorie') || empty($object->fields['fk_soc_contractor'])) {
+		return;
+	}
+	global $db;
+	$ids = array();
+	$resql = $db->query("SELECT fk_soc FROM ".$db->prefix()."categorie_fournisseur WHERE fk_categorie = ".((int) $category));
+	if ($resql) {
+		while ($obj = $db->fetch_object($resql)) {
+			$ids[] = (int) $obj->fk_soc;
+		}
+		$db->free($resql);
+	}
+	if ((int) $object->fk_soc_contractor > 0) {
+		$ids[] = (int) $object->fk_soc_contractor;
+	}
+	if (!count($ids)) {
+		// No contractor in the category yet: every third party, the help says how to add them
+		return;
+	}
+	$parts = explode(':', $object->fields['fk_soc_contractor']['type'], 5);
+	$parts[4] = (isset($parts[4]) && $parts[4] !== '' ? '('.$parts[4].') AND ' : '').'(t.rowid:IN:'.implode(',', array_unique($ids)).')';
+	$object->fields['fk_soc_contractor']['type'] = implode(':', $parts);
 }

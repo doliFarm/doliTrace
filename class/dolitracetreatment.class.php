@@ -159,22 +159,22 @@ class DoliTraceTreatment extends CommonObject
 		'fk_dossier' => array('type' => 'integer:DoliFarmFarmDossier:dolifarm/class/dolifarmfarmdossier.class.php', 'label' => 'TreatmentDossier', 'enabled' => 1, 'position' => 32, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth500 widthcentpercentminusxx', 'csslist' => 'tdoverflowmax150'),
 		'date_start' => array('type' => 'datetime', 'label' => 'TreatmentDateStart', 'enabled' => 1, 'position' => 40, 'notnull' => 1, 'visible' => 1, 'index' => 1),
 		'date_end' => array('type' => 'datetime', 'label' => 'TreatmentDateEnd', 'enabled' => 1, 'position' => 41, 'notnull' => 0, 'visible' => -1),
-		'reason' => array('type' => 'varchar(255)', 'label' => 'TreatmentReason', 'enabled' => 1, 'position' => 45, 'notnull' => 0, 'visible' => -1, 'css' => 'minwidth300', 'help' => 'TreatmentReasonHelp'),
+		'reason' => array('type' => 'varchar(255)', 'label' => 'TreatmentInterventionReason', 'enabled' => 1, 'position' => 45, 'notnull' => 0, 'visible' => -1, 'css' => 'minwidth300', 'help' => 'TreatmentReasonHelp'),
 		'fk_operator' => array('type' => 'integer:DoliFarmOperator:dolifarm/class/dolifarmoperator.class.php:1:(status:=:1)', 'label' => 'TreatmentOperator', 'picto' => 'user', 'enabled' => 1, 'position' => 50, 'notnull' => 0, 'visible' => 1, 'index' => 1, 'css' => 'maxwidth500 widthcentpercentminusxx', 'csslist' => 'tdoverflowmax150'),
 		'operator_name' => array('type' => 'varchar(255)', 'label' => 'TreatmentOperatorName', 'enabled' => 1, 'position' => 51, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'operator_license' => array('type' => 'varchar(64)', 'label' => 'TreatmentOperatorLicense', 'enabled' => 1, 'position' => 52, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'operator_license_end' => array('type' => 'date', 'label' => 'TreatmentOperatorLicenseEnd', 'enabled' => 1, 'position' => 53, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'fk_soc_contractor' => array('type' => 'integer:Societe:societe/class/societe.class.php:1:((status:=:1) AND (entity:IN:__SHARED_ENTITIES__))', 'label' => 'TreatmentContractor', 'picto' => 'company', 'enabled' => 1, 'position' => 55, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth500 widthcentpercentminusxx', 'csslist' => 'tdoverflowmax150', 'help' => 'TreatmentContractorHelp'),
-		'contractor_mode' => array('type' => 'integer', 'label' => 'TreatmentContractorMode', 'enabled' => 1, 'position' => 56, 'notnull' => 0, 'visible' => -1, 'arrayofkeyval' => array('1' => 'TreatmentContractorModeCountersign', '2' => 'TreatmentContractorModeForm')),
-		'contractor_signed' => array('type' => 'boolean', 'label' => 'TreatmentContractorSigned', 'enabled' => 1, 'position' => 57, 'notnull' => 0, 'visible' => -1, 'default' => '0'),
-		'date_contractor_signed' => array('type' => 'datetime', 'label' => 'TreatmentContractorSignedDate', 'enabled' => 1, 'position' => 58, 'notnull' => 0, 'visible' => -1),
+		'contractor_mode' => array('type' => 'integer', 'label' => 'TreatmentContractorMode', 'enabled' => 1, 'position' => 56, 'notnull' => 0, 'visible' => 0, 'arrayofkeyval' => array('1' => 'TreatmentContractorModeCountersign', '2' => 'TreatmentContractorModeForm')),
+		'contractor_signed' => array('type' => 'boolean', 'label' => 'TreatmentContractorSigned', 'enabled' => 1, 'position' => 57, 'notnull' => 0, 'visible' => 0, 'default' => '0'),
+		'date_contractor_signed' => array('type' => 'datetime', 'label' => 'TreatmentContractorSignedDate', 'enabled' => 1, 'position' => 58, 'notnull' => 0, 'visible' => 0),
 		'delegation_ref' => array('type' => 'varchar(128)', 'label' => 'TreatmentDelegationRef', 'enabled' => 1, 'position' => 59, 'notnull' => 0, 'visible' => -1, 'help' => 'TreatmentDelegationRefHelp'),
 		'fk_machine' => array('type' => 'integer:DoliFarmMachine:dolifarm/class/dolifarmmachine.class.php', 'label' => 'TreatmentMachine', 'enabled' => 1, 'position' => 60, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth500 widthcentpercentminusxx', 'csslist' => 'tdoverflowmax150'),
 		'machine_label' => array('type' => 'varchar(255)', 'label' => 'TreatmentMachineLabel', 'enabled' => 1, 'position' => 61, 'notnull' => 0, 'visible' => 0, 'noteditable' => 1),
 		'machine_check_end' => array('type' => 'date', 'label' => 'TreatmentMachineCheckEnd', 'enabled' => 1, 'position' => 62, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'machine_check_date' => array('type' => 'date', 'label' => 'TreatmentMachineCheckDate', 'enabled' => 1, 'position' => 63, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'machine_cert_ref' => array('type' => 'varchar(64)', 'label' => 'TreatmentMachineCertRef', 'enabled' => 1, 'position' => 64, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
-		'water_volume' => array('type' => 'double(24,8)', 'label' => 'TreatmentWaterVolume', 'enabled' => 1, 'position' => 65, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth100', 'help' => 'TreatmentWaterVolumeHelp'),
+		'water_volume' => array('type' => 'double(24,8)', 'label' => 'TreatmentWaterVolume', 'enabled' => 1, 'position' => 68, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth100', 'help' => 'TreatmentWaterVolumeHelp'),
 		'weather' => array('type' => 'varchar(255)', 'label' => 'TreatmentWeather', 'enabled' => 1, 'position' => 66, 'notnull' => 0, 'visible' => -1, 'css' => 'minwidth300', 'help' => 'TreatmentWeatherHelp'),
 		// Weather observed in the field (1.5.9)
 		'weather_obs_date' => array('type' => 'datetime', 'label' => 'WeatherObsDate', 'help' => 'WeatherObsHelp', 'enabled' => 1, 'position' => 66, 'notnull' => 0, 'visible' => -1),
@@ -182,8 +182,8 @@ class DoliTraceTreatment extends CommonObject
 		'weather_obs_wind' => array('type' => 'double(24,8)', 'label' => 'WeatherObsWind', 'enabled' => 1, 'position' => 66, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
 		'weather_obs_rh' => array('type' => 'double(24,8)', 'label' => 'WeatherObsRh', 'enabled' => 1, 'position' => 66, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
 		'application_method' => array('type' => 'sellist:dolitrace_c_application_method:label:code::active=1', 'label' => 'TreatmentApplicationMethod', 'enabled' => 1, 'position' => 67, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth500 widthcentpercentminusxx', 'help' => 'TreatmentApplicationMethodHelp'),
-		'justification_type' => array('type' => 'sellist:dolitrace_c_justification:label:code::active=1', 'label' => 'TreatmentJustificationType', 'enabled' => 1, 'position' => 68, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth300', 'help' => 'TreatmentJustificationTypeHelp'),
-		'justification_ref' => array('type' => 'varchar(255)', 'label' => 'TreatmentJustificationRef', 'enabled' => 1, 'position' => 69, 'notnull' => 0, 'visible' => -1, 'css' => 'minwidth300', 'help' => 'TreatmentJustificationRefHelp'),
+		'justification_type' => array('type' => 'sellist:dolitrace_c_justification:label:code::active=1', 'label' => 'TreatmentJustificationType', 'enabled' => 1, 'position' => 70, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth300', 'help' => 'TreatmentJustificationTypeHelp'),
+		'justification_ref' => array('type' => 'varchar(255)', 'label' => 'TreatmentJustificationRef', 'enabled' => 1, 'position' => 71, 'notnull' => 0, 'visible' => -1, 'css' => 'minwidth300', 'help' => 'TreatmentJustificationRefHelp'),
 		'version' => array('type' => 'integer', 'label' => 'TreatmentVersion', 'enabled' => 1, 'position' => 80, 'notnull' => 1, 'visible' => 5, 'default' => '1', 'noteditable' => 1, 'csslist' => 'right'),
 		'fk_previous' => array('type' => 'integer:DoliTraceTreatment:dolitrace/class/dolitracetreatment.class.php', 'label' => 'TreatmentPrevious', 'enabled' => 1, 'position' => 81, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'late' => array('type' => 'boolean', 'label' => 'TreatmentLate', 'enabled' => 1, 'position' => 82, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1, 'help' => 'TreatmentLateHelp'),
@@ -480,6 +480,7 @@ class DoliTraceTreatment extends CommonObject
 		if (empty($this->version)) {
 			$this->version = 1;
 		}
+		$this->setContractorMode();
 		if ($this->setFromCropPlan() < 0) {
 			return -1;
 		}
@@ -508,6 +509,38 @@ class DoliTraceTreatment extends CommonObject
 		$this->db->commit();
 
 		return $result;
+	}
+
+	/**
+	 * Contractor: his form is attached to the record (D.Lgs. 150/2012 art. 16); the countersigned annotation is no
+	 * longer asked in the card
+	 *
+	 * @return	void
+	 */
+	public function setContractorMode()
+	{
+		if ((int) $this->fk_soc_contractor > 0) {
+			if (empty($this->contractor_mode)) {
+				$this->contractor_mode = 2;
+			}
+		} else {
+			$this->contractor_mode = null;
+			$this->contractor_signed = 0;
+			$this->date_contractor_signed = null;
+		}
+	}
+
+	/**
+	 * Files attached to the record (documents of the record)
+	 *
+	 * @return	string	Directory
+	 */
+	public function getAttachmentDir()
+	{
+		global $conf;
+
+		$entity = ($this->entity ? $this->entity : $conf->entity);
+		return $conf->dolitrace->multidir_output[$entity].'/dolitracetreatment/'.get_exdir(0, 0, 0, 1, $this);
 	}
 
 	/**
@@ -852,6 +885,7 @@ class DoliTraceTreatment extends CommonObject
 			$this->error = 'ErrorTreatmentValidatedLocked';
 			return -1;
 		}
+		$this->setContractorMode();
 		if ($this->setFromCropPlan() < 0) {
 			return -1;
 		}
@@ -1435,6 +1469,24 @@ class DoliTraceTreatment extends CommonObject
 		}
 		if ($this->kind == self::KIND_PLANTPROTECTION && !empty($licenseend) && $licenseend < $day) {
 			$warnings[] = $langs->transnoentities('WarningTreatmentLicenseExpired', dol_print_date($licenseend, 'day'));
+		}
+		// Operator without license number or expiry: to complete in doliFarm
+		if ($this->kind == self::KIND_PLANTPROTECTION && $this->fk_operator > 0) {
+			$licensenumber = $this->operator_license;
+			if ($this->status == self::STATUS_DRAFT) {
+				$rows = dolitraceTreatmentFetchRows($this->db, "SELECT rowid, license_number, license_end FROM ".$this->db->prefix()."dolifarm_operator WHERE rowid = ".((int) $this->fk_operator));
+				$licensenumber = isset($rows[$this->fk_operator]) ? $rows[$this->fk_operator]->license_number : null;
+			}
+			if ((string) $licensenumber === '' || empty($licenseend)) {
+				$warnings[] = $langs->transnoentities('WarningTreatmentLicenseMissing');
+			}
+		}
+		// Contractor: his form is attached to the record
+		if ((int) $this->fk_soc_contractor > 0 && $this->id > 0) {
+			require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
+			if (!count(dol_dir_list($this->getAttachmentDir(), 'files', 0, '', '(\.meta|_preview.*\.png)$'))) {
+				$warnings[] = $langs->transnoentities('WarningTreatmentContractorForm');
+			}
 		}
 		if (!empty($checkend) && $checkend < $day) {
 			$warnings[] = $langs->transnoentities('WarningTreatmentMachineCheckExpired', dol_print_date($checkend, 'day'));

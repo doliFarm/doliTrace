@@ -101,6 +101,11 @@ class DoliTraceOperation extends CommonObject
 	/**
 	 * @var string[]	Types of the sowing and planting: the reproductive material has an organic status (Reg. EU 2018/848, annex II part I point 1.8)
 	 */
+	/**
+	 * @var array<string,int>	Types of operation recorded in the register of treatments and fertilizations: kind of the record
+	 */
+	public static $registerTypes = array('TT_Pesticide' => 1, 'TT_Fertiliser' => 2);
+
 	public static $seedingTypes = array('PLANTING', 'SOWING_DIRECT', 'TRANSPLANTING', 'OVERSEEDING', 'PLANTATION');
 
 	/**
@@ -163,7 +168,7 @@ class DoliTraceOperation extends CommonObject
         "type" => "varchar(32)",
         "label" => "OperationType",
         "enabled" => "1",
-        "position" => 35,
+        "position" => 22,
         "notnull" => 1,
         "visible" => "1",
         "showoncombobox" => 1,
@@ -173,16 +178,16 @@ class DoliTraceOperation extends CommonObject
     ),
 		
 		"label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 40, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
-		"weather_cond" => array("type" => "varchar(128)", "label" => "Weathercond", "help" => "OperationWeatherHelp", "enabled" => "1", 'position' => 45, 'notnull' => 0, "visible" => "-1",),
+		"weather_cond" => array("type" => "varchar(128)", "label" => "Weathercond", "help" => "OperationWeatherHelp", "enabled" => "1", 'position' => 61, 'notnull' => 0, "visible" => "-1",),
 		// Weather observed in the field (1.5.9)
-		'weather_obs_date' => array('type' => 'datetime', 'label' => 'WeatherObsDate', 'help' => 'WeatherObsHelp', 'enabled' => 1, 'position' => 46, 'notnull' => 0, 'visible' => -1),
-		'weather_obs_temp' => array('type' => 'double(24,8)', 'label' => 'WeatherObsTemp', 'enabled' => 1, 'position' => 47, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
-		'weather_obs_wind' => array('type' => 'double(24,8)', 'label' => 'WeatherObsWind', 'enabled' => 1, 'position' => 48, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
-		'weather_obs_rh' => array('type' => 'double(24,8)', 'label' => 'WeatherObsRh', 'enabled' => 1, 'position' => 49, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
-		"fk_pheno_stage" => array("type" => "varchar(64)", "label" => "OperationBbch", "help" => "OperationBbchHelp", "enabled" => "1", 'position' => 50, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
-		"fk_adversity" => array("type" => "varchar(64)", "label" => "Fkadversity", "enabled" => "1", 'position' => 55, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
+		'weather_obs_date' => array('type' => 'datetime', 'label' => 'WeatherObsDate', 'help' => 'WeatherObsHelp', 'enabled' => 1, 'position' => 62, 'notnull' => 0, 'visible' => -1),
+		'weather_obs_temp' => array('type' => 'double(24,8)', 'label' => 'WeatherObsTemp', 'enabled' => 1, 'position' => 63, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
+		'weather_obs_wind' => array('type' => 'double(24,8)', 'label' => 'WeatherObsWind', 'enabled' => 1, 'position' => 64, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
+		'weather_obs_rh' => array('type' => 'double(24,8)', 'label' => 'WeatherObsRh', 'enabled' => 1, 'position' => 65, 'notnull' => 0, 'visible' => -1, 'css' => 'maxwidth75'),
+		"fk_pheno_stage" => array("type" => "varchar(64)", "label" => "OperationBbch", "help" => "OperationBbchHelp", "enabled" => "1", 'position' => 66, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
+		"fk_adversity" => array("type" => "varchar(64)", "label" => "Fkadversity", "enabled" => "1", 'position' => 67, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
 		"fk_machine" => array("type" => "int", "label" => "Fkmachine", "enabled" => "1", 'position' => 60, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx",),
-		"duration_min" => array("type" => "int", "label" => "Durationmin", "help" => "DurationminHelp", "enabled" => "1", 'position' => 65, 'notnull' => 0, "visible" => "-1",),
+		"duration_min" => array("type" => "int", "label" => "Durationmin", "help" => "DurationminHelp", "enabled" => "1", 'position' => 32, 'notnull' => 0, "visible" => "-1",),
 		"depth_cm" => array("type" => "double(5,2)", "label" => "Depthcm", "enabled" => "1", 'position' => 70, 'notnull' => 0, "visible" => "-1",),
 		"fk_product" => array("type" => "integer:Product:product/class/product.class.php:1", "get_name_url_params" => "1::0:-1:0::1", "label" => "Fkproduct", "picto" => "product", "enabled" => "1", 'position' => 75, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"batch_input" => array("type" => "varchar(128)", "label" => "Batchinput", "help" => "BatchinputHelp", "enabled" => "1", 'position' => 80, 'notnull' => 0, "visible" => "-1",),
@@ -209,7 +214,7 @@ class DoliTraceOperation extends CommonObject
 		"cost_energy" => array("type" => "price", "label" => "Costenergy", "enabled" => "1", 'position' => 105, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
 		"cost_service" => array("type" => "price", "label" => "Costservice", "enabled" => "1", 'position' => 106, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
 		"status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Enabled", "9" => "Disabled"),),
-		"fk_user_operator" => array("type" => "integer:User:user/class/user.class.php", "label" => "Fkuseroperator", "picto" => "user", "enabled" => "1", 'position' => 115, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
+		"fk_user_operator" => array("type" => "integer:User:user/class/user.class.php", "label" => "Fkuseroperator", "picto" => "user", "enabled" => "1", 'position' => 50, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"note_private" => array("type" => "text", "label" => "NotePrivate", "enabled" => "1", 'position' => 120, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
 		"note_public" => array("type" => "text", "label" => "NotePublic", "enabled" => "1", 'position' => 125, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
 		"model_pdf" => array("type" => "varchar(255)", "label" => "Modelpdf", "enabled" => "1", 'position' => 130, 'notnull' => 0, "visible" => "0",),
@@ -508,6 +513,8 @@ class DoliTraceOperation extends CommonObject
 		$result = $this->createCommon($user, $notrigger);
 		if ($result > 0) {
 			$this->setProvisionalRef();
+			// Fertigation: draft of the fertilization record in the register
+			$this->createFertigationDraft($user);
 		}
 
 		// Validation right after the creation (setup of doliTrace, only from the card): if it fails the record stays
@@ -772,6 +779,8 @@ class DoliTraceOperation extends CommonObject
 		if ($result > 0) {
 			// Costs of the plan before and after (operation moved to another plan)
 			dolitraceSyncRecordCosts($this->db, $this->element, (int) $this->id, $plans);
+			// Fertigation: draft of the fertilization record in the register
+			$this->createFertigationDraft($user);
 		}
 		if ($result > 0 && $this->status == self::STATUS_VALIDATED) {
 			if ($old) {
@@ -1118,6 +1127,19 @@ class DoliTraceOperation extends CommonObject
 			$this->error = $langs->trans('ErrorOperationDateEnd');
 			return -1;
 		}
+		// Plant protection treatments and fertilizations go in the register (only the types already saved are kept)
+		if (isset(self::$registerTypes[(string) $this->fk_operation_type])) {
+			$oldtype = '';
+			if ($this->id > 0) {
+				$resql = $this->db->query("SELECT fk_operation_type FROM ".$this->db->prefix().$this->table_element." WHERE rowid = ".((int) $this->id));
+				$obj = ($resql ? $this->db->fetch_object($resql) : null);
+				$oldtype = ($obj ? (string) $obj->fk_operation_type : '');
+			}
+			if ($oldtype !== (string) $this->fk_operation_type) {
+				$this->error = $langs->trans('ErrorOperationUseRegister');
+				return -1;
+			}
+		}
 		// Time spent: from the start and the end when not written
 		if (empty($this->duration_min) && !empty($start) && !empty($end) && $end > $start) {
 			$this->duration_min = (int) round(($end - $start) / 60);
@@ -1204,6 +1226,100 @@ class DoliTraceOperation extends CommonObject
 			}
 		}
 		return 1;
+	}
+
+	/**
+	 * Irrigation with fertigation and no record of the register: a draft fertilization record of the plan is created
+	 * and linked (dates, machine; product, dose and quantity when the product is a fertilizer of doliFarm). The user
+	 * completes and validates it in the register.
+	 *
+	 * @param	User	$user	User
+	 * @return	int				<0 if KO, 0 if nothing to do, id of the record if created
+	 */
+	public function createFertigationDraft(User $user)
+	{
+		global $langs;
+
+		if ($this->fk_operation_type != self::TYPE_IRRIGATION || empty($this->fertigation) || !empty($this->fk_treatment)
+			|| empty($this->fk_cropplan) || empty($this->id) || !$user->hasRight('dolitrace', 'dolitracetreatment', 'write')) {
+			return 0;
+		}
+		dol_include_once('/dolitrace/class/dolitracetreatment.class.php');
+		dol_include_once('/dolitrace/lib/dolitrace_treatment.lib.php');
+		$langs->load('dolitrace@dolitrace');
+		$plan = dolitraceTreatmentCropPlan($this->db, (int) $this->fk_cropplan);
+		if (!$plan) {
+			return 0;
+		}
+		$todate = static function ($value) {
+			return (is_numeric($value) ? (int) $value : (int) dol_stringtotime((string) $value));
+		};
+		$record = new DoliTraceTreatment($this->db);
+		$record->kind = DoliTraceTreatment::KIND_FERTILIZATION;
+		$record->technical_type = DoliTraceTreatmentTarget::TYPE_PLOT;
+		$record->fk_soc = (int) $plan->fk_soc;
+		$record->fk_cropplan = (int) $plan->rowid;
+		$record->date_start = $todate($this->date_op);
+		$record->date_end = (!empty($this->date_op_end) ? $todate($this->date_op_end) : null);
+		$record->fk_machine = ((int) $this->fk_machine > 0 ? (int) $this->fk_machine : null);
+		$record->note_private = $langs->transnoentities('FertigationDraftNote', $this->ref);
+		$record->status = DoliTraceTreatment::STATUS_DRAFT;
+		if ($record->create($user) < 0) {
+			setEventMessages($langs->trans('FertigationDraftFailed', $record->error), $record->errors, 'warnings');
+			return -1;
+		}
+
+		// Product line: the fertilizer of doliFarm with the product of the irrigation, dose in the unit of the product
+		if ((int) $this->fk_product > 0) {
+			$fertilizer = null;
+			$resql = $this->db->query("SELECT rowid, label, registration_number, n_content, p2o5_content, k2o_content FROM ".$this->db->prefix()."dolifarm_fertilizer WHERE fk_product = ".((int) $this->fk_product)." AND entity IN (".getEntity('dolifarmfertilizer').")".$this->db->plimit(1));
+			if ($resql) {
+				$fertilizer = $this->db->fetch_object($resql);
+				$this->db->free($resql);
+			}
+			$unit = null;
+			if ($fertilizer) {
+				require_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
+				$prod = new Product($this->db);
+				$short = ($prod->fetch((int) $this->fk_product) > 0 && $prod->fk_unit > 0 ? strtolower((string) $prod->getLabelOfUnit('short', $langs, 1)) : 'kg');
+				foreach (dolitraceTreatmentDoseUnits($this->db, DoliTraceTreatment::KIND_FERTILIZATION, DoliTraceTreatmentTarget::TYPE_PLOT) as $candidate) {
+					if ($candidate->basis == 'HA' && strtolower((string) $candidate->qty_unit) == $short && (float) $candidate->factor == 1) {
+						$unit = $candidate;
+						break;
+					}
+				}
+			}
+			$area = (float) $this->area_ha;
+			$dose = ((float) $this->water_vol_ha > 0 ? (float) $this->water_vol_ha : ($area > 0 && (float) $this->qty_used > 0 ? (float) $this->qty_used / $area : 0));
+			if ($fertilizer && $unit && $dose > 0) {
+				$line = new DoliTraceTreatmentProduct($this->db);
+				$line->fk_treatment = $record->id;
+				$line->rang = 1;
+				$line->fk_product = (int) $this->fk_product;
+				$line->product_label = $fertilizer->label;
+				$line->fk_fertilizer = (int) $fertilizer->rowid;
+				$line->reg_number = $fertilizer->registration_number;
+				$line->n_content = $fertilizer->n_content;
+				$line->p2o5_content = $fertilizer->p2o5_content;
+				$line->k2o_content = $fertilizer->k2o_content;
+				$line->dose = price2num($dose, 'MS');
+				$line->fk_dose_unit = (int) $unit->rowid;
+				$line->dose_unit_label = $unit->label;
+				$line->qty_unit = $unit->qty_unit;
+				$line->qty_auto = ((float) $this->qty_used > 0 ? 0 : 1);
+				$line->qty_total = ((float) $this->qty_used > 0 ? (float) $this->qty_used : null);
+				$line->batch = (string) $this->batch_input;
+				$line->stock_status = DoliTraceTreatmentProduct::STOCK_NONE;
+				if ($line->create($user) < 0 || $record->fetchLines() < 0 || $record->updateAutoQuantities($user) < 0) {
+					dol_syslog(__METHOD__.' product line: '.$line->error.$record->error, LOG_ERR);
+				}
+			}
+		}
+
+		$this->db->query("UPDATE ".$this->db->prefix().$this->table_element." SET fk_treatment = ".((int) $record->id)." WHERE rowid = ".((int) $this->id));
+		$this->fk_treatment = (int) $record->id;
+		setEventMessages($langs->trans('FertigationDraftCreated', $record->getNomUrl(1)), null, 'mesgs');
+		return (int) $record->id;
 	}
 
 	/**
@@ -1332,16 +1448,6 @@ class DoliTraceOperation extends CommonObject
 		if ($this->status == self::STATUS_VALIDATED) {
 			dol_syslog(get_class($this)."::validate action abandoned: already validated", LOG_WARNING);
 			return 0;
-		}
-
-		// An operation in the future is planned, not done: it stays a draft until it is done
-		$dateop = (is_numeric($this->date_op) ? (int) $this->date_op : (int) dol_stringtotime((string) $this->date_op));
-		if ($dateop > dol_now() + 3600) {
-			global $langs;
-			$langs->load('dolitrace@dolitrace');
-			$this->error = $langs->trans('ErrorOperationFutureValidate', dol_print_date($dateop, 'dayhour'));
-			$this->errors[] = $this->error;
-			return -1;
 		}
 
 		/* if (! ((!getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('dolitrace', 'dolitraceoperation', 'write'))
