@@ -153,7 +153,7 @@ if ($id > 0) {
                 print '<td>';
                 if ($obj->fk_product_out > 0) {
                     $product_static->fetch($obj->fk_product_out);
-                    print $product_static->getNomUrl(1);
+                    print $product_static->getNomUrl(1, "", 0, -1, 0, "", 1);
                 }
                 print '</td>';
 

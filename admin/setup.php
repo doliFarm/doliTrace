@@ -104,6 +104,15 @@ $item->helpText = $langs->transnoentities('DOLITRACE_MOA_MAX_CONSECUTIVEHelp');
 
 // Public traceability page opened by the QR code on the label
 dol_include_once('/dolitrace/class/dolitracetrace.class.php');
+// Validation right after the creation from the card (not for the register of treatments, locked once validated,
+// nor for the field app, which creates drafts)
+$formSetup->newItem('AutoValidateSetup')->setAsTitle();
+foreach (array('DOLITRACE_AUTOVALIDATE_CROPPLAN', 'DOLITRACE_AUTOVALIDATE_OPERATION', 'DOLITRACE_AUTOVALIDATE_HARVEST') as $key) {
+	$item = $formSetup->newItem($key);
+	$item->setAsYesNo();
+	$item->helpText = $langs->transnoentities('AutoValidateHelp');
+}
+
 $formSetup->newItem('TracePublicSetup')->setAsTitle();
 
 $item = $formSetup->newItem('DOLITRACE_PUBLIC_ENABLED');

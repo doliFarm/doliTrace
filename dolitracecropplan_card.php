@@ -225,6 +225,10 @@ if (empty($reshook)) {
     $triggermodname = $object->TRIGGER_PREFIX.'_MODIFY'; // Name of trigger action code to execute when we modify record. Used in actions_addupdatedelete.inc.php
 
     // Actions cancel, add, update, update_extras, confirm_validate, confirm_delete, confirm_deleteline, confirm_clone, confirm_close, confirm_setdraft, confirm_reopen
+    // Validation right after the creation, when chosen in the setup of doliTrace
+    if ($action == 'add') {
+        $object->autovalidate = getDolGlobalInt('DOLITRACE_AUTOVALIDATE_CROPPLAN');
+    }
     include DOL_DOCUMENT_ROOT.'/core/actions_addupdatedelete.inc.php';
 
     // Actions when linking object each other
@@ -376,6 +380,7 @@ if ($action == 'create') {
 
     // Common attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_add.tpl.php';
+    print dolitraceCropNewLink('create', (int) $object->id);
     // Plots of the chosen dossier
     if (dol_include_once('/dolifarm/lib/dolifarm_fields.lib.php') && function_exists('dolifarmPrintThirdpartyFilter')) {
         dolifarmPrintThirdpartyFilter('fk_plot', 'dolifarm_plot', 'dolifarmplot', true, 'fk_dossier', 'fk_dossier');
@@ -478,6 +483,7 @@ if (($id || $ref) && $action == 'edit') {
 
     // Common attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_edit.tpl.php';
+    print dolitraceCropNewLink('edit', (int) $object->id);
     // Plots of the chosen dossier
     if (dol_include_once('/dolifarm/lib/dolifarm_fields.lib.php') && function_exists('dolifarmPrintThirdpartyFilter')) {
         dolifarmPrintThirdpartyFilter('fk_plot', 'dolifarm_plot', 'dolifarmplot', true, 'fk_dossier', 'fk_dossier');

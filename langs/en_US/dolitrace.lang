@@ -343,12 +343,15 @@ Weathercond = Weather conditions
 Fkphenostage = Plant stage
 Fkadversity = Pest or disease
 Fkmachine = Machine used
-Durationmin = Time spent
-Depthcm = Soil depth
+Durationmin = Time spent (min)
+Depthcm = Working depth (cm)
 Fkproduct = Product used
 Batchinput = Lot used
-Qtyused = Quantity
-Watervolha = Qty/ha
+Qtyused = Quantity of product
+Watervolha = Dose per hectare
+QtyusedHelp = Total quantity of the product used, in the unit of the product. When empty and the dose per hectare is set: dose × area.
+WatervolhaHelp = Quantity of the product per hectare. Computed from the quantity and the area when the quantity is set.
+OperationProductUnit = unit of the product
 Fkuseroperator = Operator
 Lastmaindoc = Last document
 WarningTreatmentUseCrop = %s: the crop %s is not among the authorised uses of the product
@@ -866,3 +869,11 @@ WarningWeatherObsTemp = Temperature observed in the field %s °C, over the thres
 
 # Left menu of the suite (24/11/2026)
 MenuFieldNotebook = Field notebook
+
+# Automatic validation (30/11/2026)
+AutoValidateSetup = Automatic validation
+DOLITRACE_AUTOVALIDATE_CROPPLAN = Production plan: validate on creation
+DOLITRACE_AUTOVALIDATE_OPERATION = Operation: validate on creation
+DOLITRACE_AUTOVALIDATE_HARVEST = Harvest: validate on creation
+AutoValidateHelp = The records created from the card are validated at once, without the draft step. Useful for small farms. The register of treatments and the field app always create drafts.
+AutoValidateFailed = Record created but not validated: %s

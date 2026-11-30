@@ -100,7 +100,7 @@ class DoliTraceBioInspection extends CommonObject
 		'last_main_doc' => array('type' => 'varchar(255)', 'label' => 'LastMainDoc', 'enabled' => 1, 'position' => 600, 'notnull' => 0, 'visible' => 0),
 		'model_pdf' => array('type' => 'varchar(255)', 'label' => 'Model pdf', 'enabled' => 1, 'position' => 1010, 'notnull' => 0, 'visible' => 0),
 		'import_key' => array('type' => 'varchar(14)', 'label' => 'ImportId', 'enabled' => 1, 'position' => 1000, 'notnull' => 0, 'visible' => -2),
-		'status' => array('type' => 'smallint', 'label' => 'Status', 'enabled' => 1, 'position' => 1000, 'notnull' => 1, 'visible' => 5, 'default' => '0', 'index' => 1, 'noteditable' => 1,
+		'status' => array('type' => 'smallint', 'label' => 'Status', 'enabled' => 1, 'position' => 1000, 'notnull' => 1, 'visible' => 5, 'default' => '0', 'index' => 1, 'noteditable' => 1, 'arrayofkeyval' => array('0' => 'BioInspectionStatusDraft', '1' => 'BioInspectionStatusClosed'),
 			'arrayofkeyval' => array('0' => 'BioInspectionStatusDraft', '1' => 'BioInspectionStatusClosed')),
 	);
 

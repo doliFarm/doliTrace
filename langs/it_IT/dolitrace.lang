@@ -93,12 +93,15 @@ Weathercond = Condizioni Meteo
 Fkphenostage = Stadio della pianta
 Fkadversity = Avversità
 Fkmachine = Mezzo utilizzato
-Durationmin = Tempo impiegato
-Depthcm = Profondità suolo
+Durationmin = Tempo impiegato (min)
+Depthcm = Profondità di lavorazione (cm)
 Fkproduct = Prodotto utilizzato
 Batchinput = Lotto utilizzato
-Qtyused = Quantità
-Watervolha = Q.tà/Ha
+Qtyused = Quantità di prodotto
+Watervolha = Dose per ettaro
+QtyusedHelp = Quantità totale del prodotto usata, nell'unità di misura del prodotto. Se vuota e c'è la dose per ettaro: dose × superficie.
+WatervolhaHelp = Quantità del prodotto per ettaro. Calcolata dalla quantità e dalla superficie quando la quantità è indicata.
+OperationProductUnit = unità del prodotto
 Fkuseroperator = Operatore
 Lastmaindoc = Ultima modifica
 
@@ -877,3 +880,11 @@ WarningWeatherObsTemp = Temperatura rilevata in campo %s °C, oltre la soglia di
 
 # Left menu of the suite (24/11/2026)
 MenuFieldNotebook = Quaderno di campagna
+
+# Automatic validation (30/11/2026)
+AutoValidateSetup = Convalida automatica
+DOLITRACE_AUTOVALIDATE_CROPPLAN = Piano di produzione: convalida alla creazione
+DOLITRACE_AUTOVALIDATE_OPERATION = Operazione: convalida alla creazione
+DOLITRACE_AUTOVALIDATE_HARVEST = Raccolta: convalida alla creazione
+AutoValidateHelp = Le registrazioni create dalla scheda vengono convalidate subito, senza passare dalla bozza. Utile per le piccole aziende. Il registro trattamenti e l'app di campo creano sempre bozze.
+AutoValidateFailed = Registrazione creata ma non convalidata: %s

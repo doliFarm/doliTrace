@@ -163,3 +163,25 @@ function dolitracecropplanPrepareHead($object)
 
 	return $head;
 }
+
+/**
+ * "+" next to the crop of a production plan (the list of the crops is not a linked field of Dolibarr): creates the
+ * crop in doliFarm and comes back to the form with the new crop (dolifarm/js/dolifarm_newlink.js keeps the form)
+ *
+ * @param	string	$action		'create' or 'edit'
+ * @param	int		$id			Id of the plan being edited
+ * @return	string				JavaScript, '' without the right to create the crops
+ */
+function dolitraceCropNewLink($action, $id)
+{
+	global $user, $langs;
+
+	if (!isModEnabled('dolifarm') || !$user->hasRight('dolifarm', 'dolifarmcrops', 'write')) {
+		return '';
+	}
+	$back = $_SERVER['PHP_SELF'].'?action='.($action == 'edit' ? 'edit&id='.((int) $id) : 'create').'&fk_crop=--IDFORBACKTOPAGE--';
+	$url = dol_buildpath('/dolifarm/dolifarmcrops_card.php', 1).'?action=create&backtopage='.urlencode($back);
+	$link = '<a class="butActionNew" title="'.dol_escape_htmltag($langs->trans('New')).'" href="'.dol_escape_htmltag($url).'"><span class="fa fa-plus-circle valignmiddle"></span></a>';
+	return '<script>jQuery(function() { var s = jQuery("#fk_crop"); if (s.length && !s.closest("td").find("a.butActionNew").length) { s.closest("td").append('.json_encode(' '.$link).'); } });</script>'."
+";
+}

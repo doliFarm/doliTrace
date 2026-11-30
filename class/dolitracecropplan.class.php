@@ -137,7 +137,7 @@ class DoliTraceCropplan extends CommonObject
         "ref" => array("type" => "varchar(128)", "label" => "Ref", 'searchall' => 1, "enabled" => "1", 'position' => 15, 'notnull' => 0, "visible" => "5", "csslist" => "tdoverflowmax150", "showoncombobox" => "1",),
         "entity" => array("type" => "integer", "label" => "Entity", "enabled" => "1", 'position' => 16, 'notnull' => 1, "visible" => 0, 'default' => 1),
         "uuid" => array("type" => "varchar(36)", "label" => "Uuid", "enabled" => "1", 'position' => 20, 'notnull' => 0, "visible" => "5",),
-        "label" => array("type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 25, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
+        "label" => array("showoncombobox" => 2, "type" => "varchar(255)", "label" => "Label", 'searchall' => 1, "enabled" => "1", 'position' => 25, 'notnull' => 0, "visible" => "1", "alwayseditable" => "1", "css" => "minwidth300", "cssview" => "wordbreak", "csslist" => "tdoverflowmax150",),
         
         "fk_soc" => array("type" => "integer:Societe:societe/class/societe.class.php:1", "label" => "ThirdParty", "picto" => "company", "enabled" => "1", 'position' => 30, 'notnull' => 1, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
         "fk_dossier" => array("type" => "integer:DoliFarmFarmDossier:dolifarm/class/dolifarmfarmdossier.class.php:1", "label" => "FarmDossier", "enabled" => "1", "position" => 32, "notnull" => 1, "visible" => "1", "index" => 1,),
@@ -145,7 +145,7 @@ class DoliTraceCropplan extends CommonObject
         "pcg_ref" => array("type" => "varchar(64)", "label" => "CropPlanPcgRef", "enabled" => "1", 'position' => 36, 'notnull' => 0, "visible" => "-1", "alwayseditable" => "1", "help" => "CropPlanPcgRefHelp", "css" => "maxwidth200",),
 
         // Link to Crop (DoliTrace) - Note: Assuming you will create this class
-        "fk_output_product" => array("type" => "integer:Product:product/class/product.class.php","label" => "ProductOut","picto" => "product","enabled" => "1","position" => 38,"notnull" => 0,"visible" => "-2","index" => 1,),
+        "fk_output_product" => array("type" => "integer:Product:product/class/product.class.php","get_name_url_params" => "1::0:-1:0::1","label" => "ProductOut","picto" => "product","enabled" => "1","position" => 38,"notnull" => 0,"visible" => "-2","index" => 1,),
         "fk_crop" => array("type" => "sellist:dolifarm_crops:label:rowid::status=1","label" => "CropPlanCrop","enabled" => "1","position" => 40,"notnull" => 1,"visible" => "-1", "css" => "minwidth300",),        
         "fk_project" => array("type" => "integer:Project:projet/class/project.class.php", "label" => "Fkproject", "picto" => "project", "enabled" => "1", 'position' => 45, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
         "season" => array("type" => "int", "label" => "Season", "enabled" => "1", 'position' => 50, 'notnull' => 1, "visible" => "0",),
@@ -159,7 +159,7 @@ class DoliTraceCropplan extends CommonObject
         "cost_service" => array("type" => "double(24,8)", "label" => "Costservice", "enabled" => "1", 'position' => 82, 'notnull' => 0, "visible" => "-1", "noteditable" => "1",),
         "actual_cost" => array("type" => "double(24,8)", "label" => "Actualcost", "enabled" => "1", 'position' => 85, 'notnull' => 0, "visible" => "-1", "noteditable" => "1",),
         
-        "status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "-1",),
+        "status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Enabled", "2" => "Closed", "9" => "Disabled"),),
         "note_public" => array("type" => "text", "label" => "NotePublic", "enabled" => "1", 'position' => 95, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
         
         "datec" => array("type" => "datetime", "label" => "DateCreation", "enabled" => "1", 'position' => 125, 'notnull' => 0, "visible" => "-2",),
@@ -245,6 +245,11 @@ class DoliTraceCropplan extends CommonObject
     // public $lines = array();
 
 
+
+    /**
+     * @var int<0,1>	1 to validate the record right after its creation (card, setup DOLITRACE_AUTOVALIDATE_CROPPLAN)
+     */
+    public $autovalidate = 0;
 
     /**
      * Constructor
@@ -372,12 +377,15 @@ class DoliTraceCropplan extends CommonObject
             }
         }
 
-        // uncomment lines below if you want to validate object after creation
-        // if ($result > 0) {
-        // $this->fetch($this->id); // needed to retrieve some fields (ie date_creation for masked ref)
-        // $resultupdate = $this->validate($user, $notrigger);
-        // if ($resultupdate < 0) { return $resultupdate; }
-        // }
+        // Validation right after the creation (setup of doliTrace, only from the card): if it fails the record stays
+        // a draft and the user sees why
+        if ($result > 0 && !empty($this->autovalidate)) {
+            global $langs;
+            $this->fetch($this->id);
+            if ($this->validate($user, $notrigger) < 0) {
+                setEventMessages($langs->trans('AutoValidateFailed', $this->error), $this->errors, 'warnings');
+            }
+        }
 
         return $result;
     }
@@ -1020,6 +1028,10 @@ class DoliTraceCropplan extends CommonObject
         }
 
         $result .= $linkend;
+		// Link shown in the cards (showOutputField() uses 3): the label after the reference
+		if ($withpicto == 3 && !empty($this->label) && $this->label != $this->ref) {
+			$result .= ' - '.dol_escape_htmltag((string) $this->label);
+		}
         //if ($withpicto != 2) $result.=(($addlabel && $this->label) ? $sep . dol_trunc($this->label, ($addlabel > 1 ? $addlabel : 0)) : '');
 
         global $action, $hookmanager;
