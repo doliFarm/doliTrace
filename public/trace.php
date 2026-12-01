@@ -182,7 +182,15 @@ if ($history === null) {
 	} elseif (count($choices) > 1 || ($choices && !empty($trace->processedLot))) {
 		if (!empty($trace->processedLot)) {
 			// Finished product (for example the oil of a bottle): the harvests it comes from
-			print '<p>'.$esc($langs->transnoentities('TracePublicProcessed', $trace->processedLot['lot'], $trace->processedLot['product'])).'</p><ul class="choices">';
+			print '<p>'.$esc($langs->transnoentities('TracePublicProcessed', $trace->processedLot['lot'], $trace->processedLot['product'])).'</p>';
+			if (!empty($trace->processedLot['intermediate'])) {
+				$intermediate = array();
+				foreach ($trace->processedLot['intermediate'] as $lot) {
+					$intermediate[] = $lot['product'].' '.$lot['batch'];
+				}
+				print '<p class="muted">'.$esc($langs->transnoentities('TracePublicIntermediate', implode(', ', $intermediate))).'</p>';
+			}
+			print '<ul class="choices">';
 		} else {
 			print '<p>'.$esc($langs->transnoentities('TracePublicChoose')).'</p><ul class="choices">';
 		}

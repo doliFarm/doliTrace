@@ -148,7 +148,16 @@ if (!$history && $search !== '') {
 		foreach ($trace->processedLot['mos'] as $mo) {
 			$molinks[] = '<a href="'.DOL_URL_ROOT.'/mrp/mo_card.php?id='.((int) $mo['id']).'">'.img_picto('', 'mrp', 'class="pictofixedwidth"').dol_escape_htmltag($mo['ref']).'</a>';
 		}
-		print '<div class="info" id="dolitrace-trace-processed">'.$langs->trans('TraceProcessedLot', dol_escape_htmltag($trace->processedLot['lot']), dol_escape_htmltag($trace->processedLot['product'])).' '.implode(', ', $molinks).'</div>';
+		$intermediate = array();
+		foreach ($trace->processedLot['intermediate'] as $lot) {
+			$intermediate[] = dol_escape_htmltag($lot['product']).' <a href="'.$_SERVER['PHP_SELF'].'?search='.urlencode($lot['batch']).'">'.dol_escape_htmltag($lot['batch']).'</a>';
+		}
+		print '<div class="info" id="dolitrace-trace-processed">'.$langs->trans('TraceProcessedLot', dol_escape_htmltag($trace->processedLot['lot']), dol_escape_htmltag($trace->processedLot['product'])).' '.implode(', ', $molinks);
+		if (count($intermediate)) {
+			// Several levels (for example a blend of oils): the lots made by other orders and used for this one
+			print '<br>'.$langs->trans('TraceProcessedLevels', (int) $trace->processedLot['levels']).' '.implode(', ', $intermediate);
+		}
+		print '</div>';
 	}
 	print '<div class="div-table-responsive"><table class="noborder centpercent" id="dolitrace-trace-found">';
 	print '<tr class="liste_titre"><th>'.$langs->trans('Ref').'</th><th>'.$langs->trans('HarvestDate').'</th><th>'.$langs->trans('HarvestProduct').'</th>';
@@ -314,7 +323,9 @@ if ($history) {
 	if (!empty($history['processing'])) {
 		print load_fiche_titre($langs->trans('TraceSectionProcessing'), '', 'fa-industry');
 		print '<div class="div-table-responsive"><table class="noborder centpercent" id="dolitrace-trace-processing">';
-		print '<tr class="liste_titre"><th>'.$langs->trans('Date').'</th><th>'.$langs->trans('TraceManufacturingOrder').'</th><th class="right">'.$langs->trans('TraceQtyConsumed').'</th>';
+		$multilevel = (max(array_column($history['processing'], 'level')) > 1);
+		print '<tr class="liste_titre">'.($multilevel ? '<th class="center">'.$langs->trans('TraceLevel').'</th>' : '').'<th>'.$langs->trans('Date').'</th><th>'.$langs->trans('TraceManufacturingOrder').'</th>';
+		print ($multilevel ? '<th>'.$langs->trans('TraceLotConsumed').'</th>' : '').'<th class="right">'.$langs->trans('TraceQtyConsumed').'</th>';
 		print '<th>'.$langs->trans('TraceProducedLots').'</th></tr>';
 		foreach ($history['processing'] as $line) {
 			$produced = array();
@@ -322,8 +333,9 @@ if ($history) {
 				$lotlink = ($lot['batch'] !== '' ? ' <a href="'.$_SERVER['PHP_SELF'].'?search='.urlencode($lot['batch']).'">'.dol_escape_htmltag($lot['batch']).'</a>' : '');
 				$produced[] = dol_escape_htmltag($lot['product']).$lotlink.' ('.$qty($lot['qty']).')';
 			}
-			print '<tr class="oddeven"><td class="nowraponall">'.$day($line['date']).'</td>';
+			print '<tr class="oddeven">'.($multilevel ? '<td class="center">'.((int) $line['level']).'</td>' : '').'<td class="nowraponall">'.$day($line['date']).'</td>';
 			print '<td><a href="'.DOL_URL_ROOT.'/mrp/mo_card.php?id='.((int) $line['id']).'">'.img_picto('', 'mrp', 'class="pictofixedwidth"').dol_escape_htmltag($line['ref']).'</a></td>';
+			print ($multilevel ? '<td>'.dol_escape_htmltag($line['consumed']).'</td>' : '');
 			print '<td class="right nowraponall">'.$qty($line['qty']).'</td><td>'.(count($produced) ? implode('<br>', $produced) : '<span class="opacitymedium">'.$langs->trans('TraceNothingProduced').'</span>').'</td></tr>';
 		}
 		print '</table></div>';

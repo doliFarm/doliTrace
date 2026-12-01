@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.6.0';
+		$this->version = '1.7.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -950,6 +950,7 @@ class modDolitrace extends DolibarrModules
 		$this->initProductionWarehouse();
 		$this->initContractorCategory();
 		$this->initHarvestUuids();
+		$this->initTreatmentWarnings();
 		// Growth stages: general BBCH scale (the codes changed or disabled in the dictionary are kept)
 		dol_include_once('/dolitrace/lib/dolitrace_bbch.lib.php');
 		if (dolitraceBbchInitDictionary($this->db, $langs) < 0) {
@@ -990,6 +991,38 @@ class modDolitrace extends DolibarrModules
 			dol_syslog(__METHOD__.' '.count($ids).' harvests with a new UUID', LOG_INFO);
 		}
 		return count($ids);
+	}
+
+	/**
+	 *	Number of the warnings of the treatments validated before 1.6.1, for the portfolio of the dashboard of doliFarm
+	 *
+	 *	@return	int		Number of treatments updated, <0 if KO
+	 */
+	public function initTreatmentWarnings()
+	{
+		dol_include_once('/dolitrace/class/dolitracetreatment.class.php');
+		$sql = "SELECT t.rowid FROM ".$this->db->prefix()."dolitrace_treatment as t WHERE t.status = 1 AND t.warnings_count IS NULL";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			dol_syslog(__METHOD__.' '.$this->db->lasterror(), LOG_ERR);
+			return -1;
+		}
+		$ids = array();
+		while ($obj = $this->db->fetch_object($resql)) {
+			$ids[] = (int) $obj->rowid;
+		}
+		$this->db->free($resql);
+		$nb = 0;
+		foreach ($ids as $id) {
+			$treatment = new DoliTraceTreatment($this->db);
+			if ($treatment->fetch($id) > 0 && $treatment->saveWarningsCount() >= 0) {
+				$nb++;
+			}
+		}
+		if ($nb) {
+			dol_syslog(__METHOD__.' '.$nb.' treatments with the number of warnings', LOG_INFO);
+		}
+		return $nb;
 	}
 
 	/**
