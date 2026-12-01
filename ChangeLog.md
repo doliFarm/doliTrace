@@ -2,6 +2,8 @@
 
 ## Non rilasciato
 
+- **Data di creazione di operazioni e raccolte**: ora viene salvata (colonna `datec`, prima sempre vuota) alla creazione e nella copia; si vede nella scheda Informazioni e serve al portafoglio della dashboard per le bozze vecchie. Le registrazioni già esistenti restano senza.
+
 Audit 01 della dashboard, fase 1: lingua e formati (DASH-06).
 
 - **Stato del piano di produzione convalidato**: "In corso" (prima "Attivo"), come nella situazione dell'azienda.
