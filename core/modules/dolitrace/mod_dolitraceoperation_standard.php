@@ -41,7 +41,7 @@ class mod_dolitraceoperation_standard extends ModeleNumRefDoliTraceOperation
 	/**
 	 * @var string
 	 */
-	public $prefix = 'OPERATION';
+	public $prefix = 'OP';
 
 	/**
 	 * @var string Error code (or message)

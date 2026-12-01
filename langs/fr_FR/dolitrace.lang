@@ -921,3 +921,6 @@ SheetScanToOpen = Scannez le code pour ouvrir la fiche
 SheetScanTrace = Scannez le code pour la traçabilité du lot
 TracePublicQr = QR code de ce lot
 TracePublicQrLink = Adresse de cette page
+
+# Status of a validated production plan
+CropPlanStatusInProgress = En cours

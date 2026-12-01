@@ -1,5 +1,13 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciato
+
+Audit 01 della dashboard, fase 1: lingua e formati (DASH-06).
+
+- **Stato del piano di produzione convalidato**: "In corso" (prima "Attivo"), come nella situazione dell'azienda.
+- **Riferimenti in italiano**: le nuove operazioni sono numerate `OP` + anno e mese (es. `OP2612-0001`), le nuove raccolte `RAC` (prima `OPERATION` e `HARVEST`); i riferimenti esistenti non cambiano.
+- **Testi**: maiuscole all'italiana ("Nuova raccolta", "Registra operazione"), corretto "Lista delle Raccote" in "Elenco delle raccolte", "processo pianificato" come nel menu di Dolibarr.
+
 ## 1.5.17 (2026-11-30)
 
 Raccolte, documenti e tracciabilità, dai test del 28/11/2026 (fase 5). Dopo l'aggiornamento **riattivare doliTrace** (nuovi modelli di documento).

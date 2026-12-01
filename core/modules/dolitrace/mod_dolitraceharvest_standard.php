@@ -41,7 +41,7 @@ class mod_dolitraceharvest_standard extends ModeleNumRefDoliTraceHarvest
 	/**
 	 * @var string
 	 */
-	public $prefix = 'HARVEST';
+	public $prefix = 'RAC';
 
 	/**
 	 * @var string Error code (or message)

@@ -945,3 +945,6 @@ SheetScanToOpen = Scan the code to open the card
 SheetScanTrace = Scan the code for the traceability of the lot
 TracePublicQr = QR code of this lot
 TracePublicQrLink = Address of this page
+
+# Status of a validated production plan
+CropPlanStatusInProgress = In progress
