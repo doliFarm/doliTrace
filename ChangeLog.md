@@ -1,6 +1,8 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciato
+## 1.6.0 (2026-12-01)
+
+Trasformazione con gli ordini di produzione di Dolibarr e testi dell'audit 01. Dopo l'aggiornamento **riattivare doliTrace** (hook degli ordini di produzione, campo prodotto Resa attesa); per la trasformazione attivare prima i moduli Distinte base e MRP. Da installare con doliFarm 1.9.0.
 
 Audit 01 della dashboard, fase 5: trasformazione con gli ordini di produzione di Dolibarr (moduli Distinte base e MRP).
 
