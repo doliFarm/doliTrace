@@ -346,6 +346,8 @@ class DoliTraceHarvest extends CommonObject
         dol_include_once('/dolitrace/class/dolitracetrace.class.php');
         $this->uuid = DoliTraceTrace::newUuid();
 
+        // Date of creation: the column is datec, which createCommon() does not fill by itself (it fills only date_creation)
+        $this->datec = dol_now();
         $result = $this->createCommon($user, $notrigger);
         if ($result > 0) {
             $this->setProvisionalRef();
@@ -454,6 +456,7 @@ class DoliTraceHarvest extends CommonObject
 
         // Create clone
         $object->context['createfromclone'] = 'createfromclone';
+        $object->datec = dol_now();
         $result = $object->createCommon($user);
         if ($result < 0) {
             $error++;

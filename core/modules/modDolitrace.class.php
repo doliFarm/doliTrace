@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.5.17';
+		$this->version = '1.6.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -125,6 +125,8 @@ class modDolitrace extends DolibarrModules
 			'hooks' => array(
 				'data' => array(
 					'index',	// Home page: group of the field register in the dashboard of open elements
+					'mocard',	// Manufacturing order: yield on the raw material of harvest
+					'moproduction',	// Production of the order: yield, lot of the finished product proposed
 				),
 				'entity' => '0',
 			),
@@ -883,6 +885,12 @@ class modDolitrace extends DolibarrModules
 				$this->error = $extrafields->error;
 				return -1;
 			}
+		}
+		// Expected yield of a finished product: units for 100 units of raw material of harvest (manufacturing orders)
+		$result = $extrafields->addExtraField('dolitrace_yield_expected', 'DolitraceYieldExpected', 'double', 1110, '24,4', 'product', 0, 0, '', '', 1, '', '1', 'DolitraceYieldExpectedHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("mrp")');
+		if ($result < 0) {
+			$this->error = $extrafields->error;
+			return -1;
 		}
 
 		// Create extrafields during init

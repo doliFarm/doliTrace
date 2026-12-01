@@ -29,12 +29,18 @@ dol_include_once('/dolifarm/lib/dolifarm_access.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
 dol_include_once('/dolitrace/class/dolitracebioregister.class.php');
 dol_include_once('/dolitrace/class/dolitracecropplan.class.php');
+dol_include_once('/dolitrace/class/dolitraceharvest.class.php');
 
 /**
  * Traceability of a harvested product
  */
 class DoliTraceTrace
 {
+	/**
+	 * @var array<string,mixed> Lot of a finished product found by the last search (find, findPublic): its harvests of origin were returned
+	 */
+	public $processedLot = array();
+
 	/**
 	 * @var DoliDB Database handler
 	 */
@@ -116,6 +122,13 @@ class DoliTraceTrace
 		$sql .= " LEFT JOIN ".$prefix."societe as s ON s.rowid = cp.fk_soc";
 		$sql .= " LEFT JOIN ".$prefix."product as p ON p.rowid = h.fk_product_out";
 		$sql .= " WHERE h.entity IN (".getEntity('dolitraceharvest').") AND (h.status IS NULL OR h.status <> 9)";
+		$this->processedLot = array();
+		$processed = $this->getProcessedLot($search);
+		if (!empty($processed) && $this->originCondition($processed['origins']) !== '') {
+			// Lot of a finished product: also its harvests of origin
+			$this->processedLot = $processed;
+			$conditions[] = $this->originCondition($processed['origins']);
+		}
 		$sql .= " AND (".implode(' OR ', $conditions).")";
 		$sql .= dolifarmSqlSocFilter($user, 'cp.fk_soc');
 		$sql .= " ORDER BY h.date_harvest DESC, h.rowid DESC";
@@ -252,6 +265,9 @@ class DoliTraceTrace
 				}
 			}
 			$history['customers'] = $customers;
+		}
+		if (isModEnabled('mrp') && $user->hasRight('mrp', 'read') && (int) $obj->fk_product_out > 0 && (string) $obj->batch_number !== '') {
+			$history['processing'] = $this->getProcessing((int) $obj->fk_product_out, (string) $obj->batch_number);
 		}
 		if ($history['harvest']['status'] != 1) {
 			$history['warnings'][] = $outputlangs->transnoentities('TraceWarningNotValidated');
@@ -555,6 +571,109 @@ class DoliTraceTrace
 		$resql = $this->db->query($sql);
 		$obj = $resql ? $this->db->fetch_object($resql) : null;
 		return $obj ? (int) $obj->nb : 0;
+	}
+
+	/**
+	 * Lot of a finished product made by manufacturing orders (module MRP): the orders, and the lots they consumed
+	 * that are lots of harvest (lot without the suffix of the organic status). One level: a lot made from a lot made
+	 * by another order is not followed further.
+	 *
+	 * @param	string	$lot	Lot of the finished product
+	 * @return	array{lot:string,product:string,mos:array<int,array{id:int,ref:string}>,origins:array<int,array{product:int,batch:string}>}|array{}
+	 */
+	public function getProcessedLot(string $lot): array
+	{
+		$lot = trim($lot);
+		if ($lot === '' || !isModEnabled('mrp')) {
+			return array();
+		}
+		$prefix = $this->db->prefix();
+		$sql = "SELECT m.rowid, m.ref, pr.label as product_label FROM ".$prefix."mrp_production as mp";
+		$sql .= " INNER JOIN ".$prefix."mrp_mo as m ON m.rowid = mp.fk_mo";
+		$sql .= " LEFT JOIN ".$prefix."product as pr ON pr.rowid = mp.fk_product";
+		$sql .= " WHERE mp.role = 'produced' AND mp.batch = '".$this->db->escape($lot)."' AND m.entity IN (".getEntity('mo').") AND m.status <> 9";
+		$sql .= " ORDER BY m.rowid";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			dol_syslog(__METHOD__.' '.$this->db->lasterror(), LOG_ERR);
+			return array();
+		}
+		$mos = array();
+		$product = '';
+		while ($obj = $this->db->fetch_object($resql)) {
+			$mos[(int) $obj->rowid] = array('id' => (int) $obj->rowid, 'ref' => (string) $obj->ref);
+			$product = ($product !== '' ? $product : (string) $obj->product_label);
+		}
+		$this->db->free($resql);
+		if (empty($mos)) {
+			return array();
+		}
+		$origins = array();
+		$sql = "SELECT DISTINCT mp.fk_product, mp.batch FROM ".$prefix."mrp_production as mp";
+		$sql .= " WHERE mp.role = 'consumed' AND mp.fk_mo IN (".implode(',', array_keys($mos)).") AND mp.batch IS NOT NULL AND mp.batch <> ''";
+		$resql = $this->db->query($sql);
+		while ($resql && ($obj = $this->db->fetch_object($resql))) {
+			$origins[] = array('product' => (int) $obj->fk_product, 'batch' => DoliTraceHarvest::lotBase((string) $obj->batch));
+		}
+		return array('lot' => $lot, 'product' => $product, 'mos' => array_values($mos), 'origins' => $origins);
+	}
+
+	/**
+	 * SQL condition on the harvests of the lots of origin of a processed lot
+	 *
+	 * @param	array<int,array{product:int,batch:string}>	$origins	Origins (getProcessedLot)
+	 * @return	string											Condition, empty if no origin
+	 */
+	private function originCondition(array $origins): string
+	{
+		$or = array();
+		foreach ($origins as $origin) {
+			$or[] = "(h.fk_product_out = ".((int) $origin['product'])." AND h.batch_number = '".$this->db->escape($origin['batch'])."')";
+		}
+		return (empty($or) ? '' : '('.implode(' OR ', $or).')');
+	}
+
+	/**
+	 * Processing of the lot of a harvest: manufacturing orders that consumed it and lots they produced
+	 *
+	 * @param	int		$productid	Product of the harvest
+	 * @param	string	$batch		Lot of the harvest (with or without the suffix of the organic status)
+	 * @return	array<int,array{id:int,ref:string,date:int|string,qty:float,produced:array<int,array{product:string,batch:string,qty:float}>}>
+	 */
+	private function getProcessing($productid, $batch)
+	{
+		$lines = array();
+		$base = DoliTraceHarvest::lotBase((string) $batch);
+		if (!isModEnabled('mrp') || $base === '' || $productid <= 0) {
+			return $lines;
+		}
+		$prefix = $this->db->prefix();
+		$sql = "SELECT m.rowid, m.ref, MIN(mp.date_creation) as date_consumed, SUM(mp.qty) as qty FROM ".$prefix."mrp_production as mp";
+		$sql .= " INNER JOIN ".$prefix."mrp_mo as m ON m.rowid = mp.fk_mo";
+		$sql .= " WHERE mp.role = 'consumed' AND mp.fk_product = ".((int) $productid)." AND m.entity IN (".getEntity('mo').")";
+		$sql .= " AND (mp.batch = '".$this->db->escape($base)."' OR mp.batch LIKE '".$this->db->escape($this->db->escapeforlike($base))."-%')";
+		$sql .= " GROUP BY m.rowid, m.ref ORDER BY MIN(mp.date_creation)";
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			dol_syslog(__METHOD__.' '.$this->db->lasterror(), LOG_ERR);
+			return $lines;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			$lines[(int) $obj->rowid] = array('id' => (int) $obj->rowid, 'ref' => (string) $obj->ref, 'date' => $this->db->jdate($obj->date_consumed), 'qty' => (float) $obj->qty, 'produced' => array());
+		}
+		$this->db->free($resql);
+		if (empty($lines)) {
+			return array();
+		}
+		$sql = "SELECT mp.fk_mo, pr.ref, pr.label, mp.batch, SUM(mp.qty) as qty FROM ".$prefix."mrp_production as mp";
+		$sql .= " LEFT JOIN ".$prefix."product as pr ON pr.rowid = mp.fk_product";
+		$sql .= " WHERE mp.role = 'produced' AND mp.fk_mo IN (".implode(',', array_keys($lines)).")";
+		$sql .= " GROUP BY mp.fk_mo, pr.ref, pr.label, mp.batch ORDER BY pr.ref, mp.batch";
+		$resql = $this->db->query($sql);
+		while ($resql && ($obj = $this->db->fetch_object($resql))) {
+			$lines[(int) $obj->fk_mo]['produced'][] = array('product' => trim($obj->ref.' - '.$obj->label, ' -'), 'batch' => (string) $obj->batch, 'qty' => (float) $obj->qty);
+		}
+		return array_values($lines);
 	}
 
 	/**
@@ -1267,6 +1386,13 @@ class DoliTraceTrace
 			$conditions[] = "h.uuid = '".$this->db->escape(strtolower($code))."'";
 		}
 		$outputlangs->loadLangs(array('dolifarm@dolifarm', 'dolitrace@dolitrace'));
+		$this->processedLot = array();
+		$processed = $this->getProcessedLot($code);
+		if (!empty($processed) && $this->originCondition($processed['origins']) !== '') {
+			// Lot of a finished product (for example the oil of a bottle): its harvests of origin
+			$this->processedLot = $processed;
+			$conditions = array($this->originCondition($processed['origins']));
+		}
 		$where = "(".implode(' OR ', $conditions).")".($farmid > 0 ? " AND cp.fk_soc = ".((int) $farmid) : '');
 		$lines = array();
 		foreach ($this->getPublicHarvests($where) as $obj) {

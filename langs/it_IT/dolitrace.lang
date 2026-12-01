@@ -12,22 +12,22 @@ ModuleDolitraceDesc = Tracciabilità e quaderno di campagna
 #
 # Admin page
 #
-DolitraceSetup = Configurazione Dolitrace
+DolitraceSetup = Configurazione di doliTrace
 Settings = Impostazioni
-DolitraceSetupPage = Pagina di configurazione di Dolitrace
+DolitraceSetupPage = Pagina di configurazione di doliTrace
 NewSection = Nuova sezione
 
 #
 # About page
 #
 About = Informazioni
-DolitraceAbout = Informazioni su Dolitrace
-DolitraceAboutPage = Pagina informativa di Dolitrace
+DolitraceAbout = Informazioni su doliTrace
+DolitraceAboutPage = Pagina informativa di doliTrace
 
 #
 # Sample page
 #
-DolitraceArea = Quaderni di Campagna (QdC)
+DolitraceArea = Quaderni di campagna (QdC)
 MyPageName = Nome della mia pagina
 
 #
@@ -42,8 +42,8 @@ MyWidgetDescription = Descrizione del mio widget
 Dolitrace = QdC
 DoliTraceHarvest=Raccolta
 DoliTraceHarvests=Raccolte
-ListDoliTraceHarvest=Lista delle Raccote
-NewDoliTraceHarvest=Nuova Raccolta
+ListDoliTraceHarvest=Elenco delle raccolte
+NewDoliTraceHarvest=Nuova raccolta
 DoliTraceOperations=Operazioni colturali
 DoliTraceOperation=Operazione colturale
 ListDoliTraceOperation=Lista delle Op.Colturali
@@ -51,7 +51,7 @@ NewDoliTraceOperation=Nuova Op.Colturale
 DoliTraceCropplans=Piani di produzione
 DoliTraceCropplan=Piano di produzione
 ListDoliTraceCropplan=Lista dei piani di produzione
-NewDoliTraceCropplan=Nuovo Piano di produzione
+NewDoliTraceCropplan=Nuovo piano di produzione
 
 
 ##############################################
@@ -78,8 +78,8 @@ HarvestUnit = Unità
 HarvestBatch = Lotto
 HarvestConfirmValidate = Convalidare la raccolta? Il prodotto raccolto viene caricato nel magazzino di produzione.
 HarvestConfirmSetDraft = Riportare la raccolta in bozza? Il prodotto raccolto viene scaricato dal magazzino di produzione.
-AddOperation = Registra Operazione
-AddHarvest = Registra Raccolta
+AddOperation = Registra operazione
+AddHarvest = Registra raccolta
 
 
 
@@ -956,3 +956,23 @@ SheetScanToOpen = Inquadra il codice per aprire la scheda
 SheetScanTrace = Inquadra il codice per la tracciabilità del lotto
 TracePublicQr = Codice QR di questo lotto
 TracePublicQrLink = Indirizzo di questa pagina
+
+# Status of a validated production plan
+CropPlanStatusInProgress = In corso
+
+# Processing with the manufacturing orders (audit 01 of the dashboard, phase 5)
+TraceProcessedLot = Lotto %s di %s: prodotto trasformato. Sotto le raccolte di origine; ordini di produzione:
+TraceSectionProcessing = Trasformazione
+TraceManufacturingOrder = Ordine di produzione
+TraceQtyConsumed = Quantità consumata
+TraceProducedLots = Prodotti e lotti ottenuti
+TraceNothingProduced = Nessun prodotto registrato
+TracePublicProcessed = Lotto %s di %s: è ottenuto da queste raccolte.
+YieldOfOrder = Resa sulla materia prima di raccolta
+YieldPer100 = ogni 100 %s
+YieldNotYet = Nessun prodotto finito registrato
+YieldExpected = attesa %s
+YieldDeviation = scostamento %s%%
+YieldWarning = Resa fuori di più del %s%% da quella attesa
+DolitraceYieldExpected = Resa attesa
+DolitraceYieldExpectedHelp = Prodotto finito ottenuto da 100 unità di materia prima di raccolta, nelle unità dei due prodotti (es. 15 litri di olio ogni 100 kg di olive). Negli ordini di produzione la resa reale si confronta con questa: avviso oltre il 20%%.

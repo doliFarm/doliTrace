@@ -166,4 +166,35 @@ class ActionsDolitrace extends CommonHookActions
 		}
 		$this->db->free($resql);
 	}
+
+	/**
+	 * Manufacturing order (module MRP): yield on the raw material of harvest in the card and in the page of the
+	 * production; on the page of the production, lot of the finished product proposed from the lots of harvest
+	 *
+	 * @param	array<string,mixed>	$parameters		Parameters (context)
+	 * @param	CommonObject		$object			Manufacturing order
+	 * @param	string				$action			Action
+	 * @param	HookManager			$hookmanager	Hook manager
+	 * @return	int										0
+	 */
+	public function formObjectOptions($parameters, &$object, &$action, $hookmanager)
+	{
+		global $langs, $user;
+
+		$contexts = explode(':', (string) ($parameters['context'] ?? ''));
+		if (!array_intersect(array('mocard', 'moproduction'), $contexts) || !is_object($object) || ($object->element ?? '') != 'mo' || empty($object->id)
+			|| !isModEnabled('dolitrace') || !$user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
+			return 0;
+		}
+		dol_include_once('/dolitrace/lib/dolitrace_processing.lib.php');
+		$langs->load('dolitrace@dolitrace');
+		$yield = dolitraceMoYield($this->db, $object);
+		if ($yield !== null) {
+			print '<tr id="dolitrace-mo-yield"><td class="titlefield">'.$langs->trans('YieldOfOrder').'</td><td>'.dolitraceMoYieldHtml($yield, $langs).'</td></tr>';
+		}
+		if (in_array('moproduction', $contexts) && isModEnabled('productbatch')) {
+			print dolitraceMoLotScript(dolitraceMoLotData($this->db, $object));
+		}
+		return 0;
+	}
 }

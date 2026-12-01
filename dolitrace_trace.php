@@ -85,7 +85,7 @@ if ($id <= 0 && $search !== '') {
 	if (!is_array($found)) {
 		setEventMessages($trace->error, null, 'errors');
 		$found = array();
-	} elseif (count($found) == 1) {
+	} elseif (count($found) == 1 && empty($trace->processedLot)) {
 		$id = $found[0]['id'];
 	}
 }
@@ -142,6 +142,14 @@ print '</form><br>';
 
 // More harvests found
 if (!$history && $search !== '') {
+	// Lot of a finished product: manufacturing orders that made it, harvests of origin below
+	if (!empty($trace->processedLot)) {
+		$molinks = array();
+		foreach ($trace->processedLot['mos'] as $mo) {
+			$molinks[] = '<a href="'.DOL_URL_ROOT.'/mrp/mo_card.php?id='.((int) $mo['id']).'">'.img_picto('', 'mrp', 'class="pictofixedwidth"').dol_escape_htmltag($mo['ref']).'</a>';
+		}
+		print '<div class="info" id="dolitrace-trace-processed">'.$langs->trans('TraceProcessedLot', dol_escape_htmltag($trace->processedLot['lot']), dol_escape_htmltag($trace->processedLot['product'])).' '.implode(', ', $molinks).'</div>';
+	}
 	print '<div class="div-table-responsive"><table class="noborder centpercent" id="dolitrace-trace-found">';
 	print '<tr class="liste_titre"><th>'.$langs->trans('Ref').'</th><th>'.$langs->trans('HarvestDate').'</th><th>'.$langs->trans('HarvestProduct').'</th>';
 	print '<th>'.$langs->trans('HarvestBatch').'</th><th>'.$langs->trans('BioRegisterPlot').'</th><th>'.$langs->trans('TreatmentFarm').'</th><th class="right">'.$langs->trans('HarvestQty').'</th><th></th></tr>';
@@ -298,6 +306,25 @@ if ($history) {
 			print '<tr class="oddeven"><td class="nowraponall">'.$day($line['date']).'</td><td>'.$langs->trans('BioRegisterOrigin'.ucfirst(strtolower($line['origin']))).'</td>';
 			print '<td>'.dol_escape_htmltag($line['document']).'</td><td>'.dol_escape_htmltag($line['thirdparty']).'</td><td>'.dol_escape_htmltag($line['warehouse']).'</td>';
 			print '<td class="right nowraponall">'.$qty($line['qty_in']).'</td><td class="right nowraponall">'.$qty($line['qty_out']).'</td><td class="right nowraponall">'.$qty($line['balance']).'</td></tr>';
+		}
+		print '</table></div>';
+	}
+
+	// Processing: manufacturing orders that consumed the lot, lots of finished product (open their traceability)
+	if (!empty($history['processing'])) {
+		print load_fiche_titre($langs->trans('TraceSectionProcessing'), '', 'fa-industry');
+		print '<div class="div-table-responsive"><table class="noborder centpercent" id="dolitrace-trace-processing">';
+		print '<tr class="liste_titre"><th>'.$langs->trans('Date').'</th><th>'.$langs->trans('TraceManufacturingOrder').'</th><th class="right">'.$langs->trans('TraceQtyConsumed').'</th>';
+		print '<th>'.$langs->trans('TraceProducedLots').'</th></tr>';
+		foreach ($history['processing'] as $line) {
+			$produced = array();
+			foreach ($line['produced'] as $lot) {
+				$lotlink = ($lot['batch'] !== '' ? ' <a href="'.$_SERVER['PHP_SELF'].'?search='.urlencode($lot['batch']).'">'.dol_escape_htmltag($lot['batch']).'</a>' : '');
+				$produced[] = dol_escape_htmltag($lot['product']).$lotlink.' ('.$qty($lot['qty']).')';
+			}
+			print '<tr class="oddeven"><td class="nowraponall">'.$day($line['date']).'</td>';
+			print '<td><a href="'.DOL_URL_ROOT.'/mrp/mo_card.php?id='.((int) $line['id']).'">'.img_picto('', 'mrp', 'class="pictofixedwidth"').dol_escape_htmltag($line['ref']).'</a></td>';
+			print '<td class="right nowraponall">'.$qty($line['qty']).'</td><td>'.(count($produced) ? implode('<br>', $produced) : '<span class="opacitymedium">'.$langs->trans('TraceNothingProduced').'</span>').'</td></tr>';
 		}
 		print '</table></div>';
 	}

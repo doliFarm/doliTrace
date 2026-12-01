@@ -1202,7 +1202,7 @@ class DoliTraceCropplan extends CommonObject
             global $langs;
             //$langs->load("dolitrace@dolitrace");
             $this->labelStatus[self::STATUS_DRAFT] = $langs->transnoentitiesnoconv('Draft');
-            $this->labelStatus[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('Enabled');
+            $this->labelStatus[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('CropPlanStatusInProgress');
             
             // [FIX] Aggiunta gestione Stato 2 (Closed/Archived)
             $this->labelStatus[self::STATUS_CLOSED] = $langs->transnoentitiesnoconv('Closed');
@@ -1210,7 +1210,7 @@ class DoliTraceCropplan extends CommonObject
             $this->labelStatus[self::STATUS_CANCELED] = $langs->transnoentitiesnoconv('Disabled');
             
             $this->labelStatusShort[self::STATUS_DRAFT] = $langs->transnoentitiesnoconv('Draft');
-            $this->labelStatusShort[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('Enabled');
+            $this->labelStatusShort[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('CropPlanStatusInProgress');
             
             // [FIX] Aggiunta gestione Stato 2 Short
             $this->labelStatusShort[self::STATUS_CLOSED] = $langs->transnoentitiesnoconv('Closed');
