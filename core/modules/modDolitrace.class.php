@@ -125,6 +125,8 @@ class modDolitrace extends DolibarrModules
 			'hooks' => array(
 				'data' => array(
 					'index',	// Home page: group of the field register in the dashboard of open elements
+					'mocard',	// Manufacturing order: yield on the raw material of harvest
+					'moproduction',	// Production of the order: yield, lot of the finished product proposed
 				),
 				'entity' => '0',
 			),
@@ -883,6 +885,12 @@ class modDolitrace extends DolibarrModules
 				$this->error = $extrafields->error;
 				return -1;
 			}
+		}
+		// Expected yield of a finished product: units for 100 units of raw material of harvest (manufacturing orders)
+		$result = $extrafields->addExtraField('dolitrace_yield_expected', 'DolitraceYieldExpected', 'double', 1110, '24,4', 'product', 0, 0, '', '', 1, '', '1', 'DolitraceYieldExpectedHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("mrp")');
+		if ($result < 0) {
+			$this->error = $extrafields->error;
+			return -1;
 		}
 
 		// Create extrafields during init

@@ -2,6 +2,13 @@
 
 ## Non rilasciato
 
+Audit 01 della dashboard, fase 5: trasformazione con gli ordini di produzione di Dolibarr (moduli Distinte base e MRP).
+
+- **Resa** nella scheda dell'ordine di produzione e nella pagina della produzione: prodotto finito sulla materia prima di raccolta consumata (es. "15,20 l ogni 100 kg"). Nuovo campo del prodotto **Resa attesa** (unità di prodotto finito ogni 100 unità di materia prima): con la resa attesa compare lo scostamento, con avviso oltre il 20%.
+- **Lotto del prodotto finito proposto** nella pagina della produzione: lotto della raccolta consumata + riferimento del prodotto, con il suffisso `-BIO` o `-INCONV` quando tutti i lotti di raccolta usati hanno lo stesso stato. Si aggiorna mentre si scelgono i lotti da consumare e si può sempre cambiare. Vale anche per i sottoprodotti (righe da produrre aggiunte all'ordine).
+- **Tracciabilità attraverso la trasformazione**: la pagina di tracciabilità di una raccolta mostra gli ordini di produzione che hanno consumato il lotto e i lotti ottenuti (link alla loro tracciabilità); cercando il lotto di un prodotto finito compaiono gli ordini di produzione e le raccolte di origine. Anche la pagina pubblica: il codice del lotto di un prodotto finito (es. olio) elenca le raccolte da cui è ottenuto. Un solo livello di trasformazione; la scheda PDF non include ancora la trasformazione.
+- **Da fare dopo l'aggiornamento**: disattivare e riattivare doliTrace (nuovi hook `mocard`/`moproduction` e campo Resa attesa).
+
 - **Data di creazione di operazioni e raccolte**: ora viene salvata (colonna `datec`, prima sempre vuota) alla creazione e nella copia; si vede nella scheda Informazioni e serve al portafoglio della dashboard per le bozze vecchie. Le registrazioni già esistenti restano senza.
 
 Audit 01 della dashboard, fase 1: lingua e formati (DASH-06).

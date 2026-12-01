@@ -948,3 +948,20 @@ TracePublicQrLink = Address of this page
 
 # Status of a validated production plan
 CropPlanStatusInProgress = In progress
+
+# Processing with the manufacturing orders (audit 01 of the dashboard, phase 5)
+TraceProcessedLot = Lot %s of %s: processed product. Harvests of origin below; manufacturing orders:
+TraceSectionProcessing = Processing
+TraceManufacturingOrder = Manufacturing order
+TraceQtyConsumed = Quantity consumed
+TraceProducedLots = Products and lots obtained
+TraceNothingProduced = No product recorded
+TracePublicProcessed = Lot %s of %s: it comes from these harvests.
+YieldOfOrder = Yield on the raw material of harvest
+YieldPer100 = per 100 %s
+YieldNotYet = No finished product recorded
+YieldExpected = expected %s
+YieldDeviation = deviation %s%%
+YieldWarning = Yield off by more than %s%% from the expected one
+DolitraceYieldExpected = Expected yield
+DolitraceYieldExpectedHelp = Finished product obtained from 100 units of raw material of harvest, in the units of the two products (e.g. 15 litres of oil per 100 kg of olives). In the manufacturing orders the real yield is compared with it: warning beyond 20%%.

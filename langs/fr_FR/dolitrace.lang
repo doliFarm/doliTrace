@@ -924,3 +924,20 @@ TracePublicQrLink = Adresse de cette page
 
 # Status of a validated production plan
 CropPlanStatusInProgress = En cours
+
+# Processing with the manufacturing orders (audit 01 of the dashboard, phase 5)
+TraceProcessedLot = Lot %s de %s : produit transformé. Récoltes d'origine ci-dessous ; ordres de fabrication :
+TraceSectionProcessing = Transformation
+TraceManufacturingOrder = Ordre de fabrication
+TraceQtyConsumed = Quantité consommée
+TraceProducedLots = Produits et lots obtenus
+TraceNothingProduced = Aucun produit enregistré
+TracePublicProcessed = Lot %s de %s : il provient de ces récoltes.
+YieldOfOrder = Rendement sur la matière première de récolte
+YieldPer100 = pour 100 %s
+YieldNotYet = Aucun produit fini enregistré
+YieldExpected = attendu %s
+YieldDeviation = écart %s%%
+YieldWarning = Rendement éloigné de plus de %s%% du rendement attendu
+DolitraceYieldExpected = Rendement attendu
+DolitraceYieldExpectedHelp = Produit fini obtenu à partir de 100 unités de matière première de récolte, dans les unités des deux produits (ex. 15 litres d'huile pour 100 kg d'olives). Dans les ordres de fabrication le rendement réel est comparé à celui-ci : avertissement au-delà de 20 %%.

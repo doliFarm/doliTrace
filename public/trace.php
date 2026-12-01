@@ -96,7 +96,7 @@ if ($enabled) {
 	// Code typed in the form: one lot opens its page, more lots are listed
 	if ($uuid === '' && $code !== '') {
 		$choices = $trace->findPublic($code, $farmid, $langs);
-		if (count($choices) == 1) {
+		if (count($choices) == 1 && empty($trace->processedLot)) {
 			$uuid = $choices[0]['uuid'];
 			$choices = array();
 		}
@@ -179,8 +179,13 @@ if ($history === null) {
 	print '<section><h1>'.$esc($langs->transnoentities('TracePublicTitle')).'</h1>';
 	if (!$enabled) {
 		print '<p>'.$esc($langs->transnoentities('TracePublicNotFound')).'</p>';
-	} elseif (count($choices) > 1) {
-		print '<p>'.$esc($langs->transnoentities('TracePublicChoose')).'</p><ul class="choices">';
+	} elseif (count($choices) > 1 || ($choices && !empty($trace->processedLot))) {
+		if (!empty($trace->processedLot)) {
+			// Finished product (for example the oil of a bottle): the harvests it comes from
+			print '<p>'.$esc($langs->transnoentities('TracePublicProcessed', $trace->processedLot['lot'], $trace->processedLot['product'])).'</p><ul class="choices">';
+		} else {
+			print '<p>'.$esc($langs->transnoentities('TracePublicChoose')).'</p><ul class="choices">';
+		}
 		foreach ($choices as $line) {
 			print '<li><a href="'.$esc(DoliTraceTrace::publicUrl($line['uuid']).($lang !== '' ? '&lang='.urlencode($lang) : '')).'">'.$esc($line['product']).'</a>';
 			print '<div class="muted">'.$esc($day($line['date'])).($line['batch'] !== '' ? ' &middot; '.$esc($langs->transnoentities('TracePublicLot')).' '.$esc($line['batch']) : '').'</div></li>';
