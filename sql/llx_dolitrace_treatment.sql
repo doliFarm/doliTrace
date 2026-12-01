@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS llx_dolitrace_treatment(
 	fk_previous				integer,
 	late					smallint DEFAULT 0,
 	content_hash			varchar(64),
+	warnings_count			integer DEFAULT NULL,
 	cancel_reason			text,
 	note_public				text,
 	note_private			text,

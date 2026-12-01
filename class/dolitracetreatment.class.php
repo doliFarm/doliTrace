@@ -188,6 +188,7 @@ class DoliTraceTreatment extends CommonObject
 		'fk_previous' => array('type' => 'integer:DoliTraceTreatment:dolitrace/class/dolitracetreatment.class.php', 'label' => 'TreatmentPrevious', 'enabled' => 1, 'position' => 81, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'late' => array('type' => 'boolean', 'label' => 'TreatmentLate', 'enabled' => 1, 'position' => 82, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1, 'help' => 'TreatmentLateHelp'),
 		'content_hash' => array('type' => 'varchar(64)', 'label' => 'TreatmentContentHash', 'enabled' => 1, 'position' => 83, 'notnull' => 0, 'visible' => 0, 'noteditable' => 1),
+		'warnings_count' => array('type' => 'integer', 'label' => 'TreatmentWarningsCount', 'enabled' => 1, 'position' => 84, 'notnull' => 0, 'visible' => 0, 'noteditable' => 1),
 		'cancel_reason' => array('type' => 'text', 'label' => 'TreatmentCancelReason', 'enabled' => 1, 'position' => 84, 'notnull' => 0, 'visible' => -5, 'noteditable' => 1),
 		'note_public' => array('type' => 'html', 'label' => 'NotePublic', 'enabled' => 1, 'position' => 90, 'notnull' => 0, 'visible' => 0, 'cssview' => 'wordbreak'),
 		'note_private' => array('type' => 'html', 'label' => 'NotePrivate', 'enabled' => 1, 'position' => 91, 'notnull' => 0, 'visible' => 0, 'cssview' => 'wordbreak'),
@@ -370,6 +371,11 @@ class DoliTraceTreatment extends CommonObject
 	 * @var ?string
 	 */
 	public $content_hash;
+
+	/**
+	 * @var ?int	Number of warnings when the record was validated (not part of the fingerprint)
+	 */
+	public $warnings_count;
 
 	/**
 	 * @var ?string
@@ -1043,6 +1049,11 @@ class DoliTraceTreatment extends CommonObject
 			}
 		}
 
+		// Number of the warnings of the record as validated, for the portfolio of the dashboard (not in the fingerprint)
+		if (!$error && $this->saveWarningsCount() < 0) {
+			$error++;
+		}
+
 		// The previous version is replaced by this one
 		if (!$error && $previous) {
 			$sql = "UPDATE ".$this->db->prefix().$this->table_element." SET status = ".self::STATUS_REPLACED;
@@ -1439,6 +1450,38 @@ class DoliTraceTreatment extends CommonObject
 	 * @return	string[]	Warnings, translated
 	 */
 	public function getWarnings()
+	{
+		return $this->computeWarnings();
+	}
+
+	/**
+	 * Save the number of the warnings of the record, computed as for a validated record
+	 *
+	 * Called at the validation, and at the activation of the module for the records validated before 1.6.1.
+	 *
+	 * @return	int		Number of warnings, <0 if KO
+	 */
+	public function saveWarningsCount()
+	{
+		$status = $this->status;
+		$this->status = self::STATUS_VALIDATED;
+		$nb = count($this->computeWarnings());
+		$this->status = $status;
+		$sql = "UPDATE ".$this->db->prefix().$this->table_element." SET warnings_count = ".((int) $nb)." WHERE rowid = ".((int) $this->id);
+		if (!$this->db->query($sql)) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$this->warnings_count = $nb;
+		return $nb;
+	}
+
+	/**
+	 * Warnings of the record (see getWarnings())
+	 *
+	 * @return	string[]
+	 */
+	private function computeWarnings()
 	{
 		global $langs;
 

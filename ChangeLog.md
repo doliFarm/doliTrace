@@ -1,5 +1,15 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.7.0 (2026-12-01)
+
+Avvisi dei trattamenti per la panoramica di doliFarm, trasformazione nel PDF, resa con unità diverse, tracciabilità su più livelli (sezione 6 del piano dell'audit 01). Dopo l'aggiornamento **riattivare doliTrace** (nuova colonna dei trattamenti e calcolo degli avvisi di quelli già convalidati). Da installare con doliFarm 1.12.0.
+
+- **Numero di avvisi del trattamento salvato alla convalida** (nuova colonna `warnings_count`, fuori dall'impronta di integrità): la panoramica PROFESSIONAL di doliFarm conta le aziende con trattamenti convalidati con avvisi senza ricalcolarli uno per uno. All'attivazione del modulo si calcola per i trattamenti già convalidati. **Riattivare doliTrace** dopo l'aggiornamento.
+- **Sezione Trasformazione nella scheda PDF di tracciabilità** della raccolta, come nella pagina: ordini di produzione che hanno consumato il lotto (data, quantità consumata) e prodotti e lotti ottenuti. Compare solo se il lotto è stato trasformato (modulo MRP).
+- **Tracciabilità su più livelli di trasformazione** (per esempio un olio ottenuto da una miscela di oli): cercando il lotto di un prodotto finito si risale attraverso gli ordini di produzione fino ai lotti di raccolta, anche quando un lotto consumato è stato prodotto da un altro ordine; la pagina interna mostra il numero di livelli e i lotti intermedi (con il collegamento alla loro ricerca), la pagina pubblica i lotti intermedi. Nella tracciabilità di una raccolta la sezione Trasformazione (pagina e PDF) segue il lotto a valle: ordini che lo hanno consumato, poi ordini che hanno consumato i lotti ottenuti, con le colonne Livello e Lotto consumato quando i livelli sono più di uno. Al massimo 10 livelli; un lotto già visto non si segue di nuovo, così i giri chiusi non bloccano la ricerca.
+- **Resa con materie prime in unità diverse**: le materie prime di raccolta consumate si sommano nell'unità della prima prevista nell'ordine di produzione (quella della resa attesa), convertendo pesi tra loro (kg, q, t) e volumi tra loro (L, hl); prima le quantità si sommavano così come erano. Ogni riga usa la sua unità, altrimenti quella del prodotto. Le righe in unità non convertibili (per esempio litri con kg, o cassette) sono escluse dalla resa e indicate con un avviso.
+- Scheda PDF: intestazione "Soggetto terzo" della tabella a valle tradotta (prima "ThirdParty").
+
 ## 1.6.0 (2026-12-01)
 
 Trasformazione con gli ordini di produzione di Dolibarr e testi dell'audit 01. Dopo l'aggiornamento **riattivare doliTrace** (hook degli ordini di produzione, campo prodotto Resa attesa); per la trasformazione attivare prima i moduli Distinte base e MRP. Da installare con doliFarm 1.9.0.

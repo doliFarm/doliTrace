@@ -57,17 +57,25 @@ function dolitraceHarvestedProducts($db, array $productids)
 /**
  * Yield of a manufacturing order: finished product (product of the order) on the raw material of harvest consumed
  *
+ * The raw materials of harvest are summed in the unit of the first one planned in the order (the unit of the expected
+ * yield): each consumed line in the unit of the line, otherwise of its product, converted between weights or between
+ * volumes (kg, q, t; L, hl). The lines in a unit that cannot be converted (kg and L, crates...) are left out of the
+ * yield and listed. A line without unit is taken in the reference unit.
+ *
  * @param	DoliDB		$db		Database handler
  * @param	Mo			$mo		Manufacturing order
- * @return	?array{raw:float,produced:float,real:?float,expected:?float,deviation:?float,warning:bool,rawunit:string,unit:string}	Null when no raw material of harvest is in the order
+ * @return	?array{raw:float,produced:float,real:?float,expected:?float,deviation:?float,warning:bool,rawunit:string,unit:string,excluded:array<string,float>}	Null when no raw material of harvest is in the order
  */
 function dolitraceMoYield($db, $mo)
 {
+	require_once __DIR__.'/dolitrace_units.lib.php';
 	$lines = array();
-	$sql = "SELECT mp.fk_product, mp.role, SUM(mp.qty) as qty FROM ".$db->prefix()."mrp_production as mp";
-	$sql .= " WHERE mp.fk_mo = ".((int) $mo->id)." AND mp.role IN ('toconsume', 'consumed', 'produced') GROUP BY mp.fk_product, mp.role";
+	$sql = "SELECT mp.fk_product, mp.role, mp.position, mp.qty, mp.fk_unit, p.fk_unit as product_unit FROM ".$db->prefix()."mrp_production as mp";
+	$sql .= " LEFT JOIN ".$db->prefix()."product as p ON p.rowid = mp.fk_product";
+	$sql .= " WHERE mp.fk_mo = ".((int) $mo->id)." AND mp.role IN ('toconsume', 'consumed', 'produced') ORDER BY mp.position, mp.rowid";
 	$resql = $db->query($sql);
 	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$obj->unit = dolitraceUnitFromId($db, (int) ($obj->fk_unit > 0 ? $obj->fk_unit : $obj->product_unit));
 		$lines[] = $obj;
 	}
 	$harvested = dolitraceHarvestedProducts($db, array_map(function ($obj) {
@@ -76,20 +84,31 @@ function dolitraceMoYield($db, $mo)
 	if (empty($harvested)) {
 		return null;
 	}
+	// Reference: first raw material of harvest planned, otherwise first consumed
+	$ref = null;
+	foreach (array('toconsume', 'consumed') as $role) {
+		foreach ($lines as $obj) {
+			if ($ref === null && $obj->role == $role && isset($harvested[(int) $obj->fk_product])) {
+				$ref = $obj;
+			}
+		}
+	}
+	$rawunit = ($ref !== null ? $ref->unit : dolitraceProductUnit($db, (int) reset($harvested)));
 	$raw = 0.0;
 	$produced = 0.0;
-	$rawproduct = 0;
+	$excluded = array();
 	foreach ($lines as $obj) {
 		if ($obj->role == 'consumed' && isset($harvested[(int) $obj->fk_product])) {
-			$raw += (float) $obj->qty;
-			$rawproduct = (int) $obj->fk_product;
+			$qty = ($obj->unit === '' || $rawunit === '' ? (float) $obj->qty : dolitraceUnitConvert($db, (float) $obj->qty, $obj->unit, $rawunit));
+			if ($qty === null) {
+				$excluded[$obj->unit] = ($excluded[$obj->unit] ?? 0.0) + (float) $obj->qty;
+			} else {
+				$raw += $qty;
+			}
 		}
 		if ($obj->role == 'produced' && (int) $obj->fk_product == (int) $mo->fk_product) {
 			$produced += (float) $obj->qty;
 		}
-	}
-	if (!$rawproduct) {
-		$rawproduct = (int) reset($harvested);
 	}
 	$expected = null;
 	$resql = $db->query("SELECT ".DOLITRACE_YIELD_FIELD." as y FROM ".$db->prefix()."product_extrafields WHERE fk_object = ".((int) $mo->fk_product));
@@ -101,7 +120,7 @@ function dolitraceMoYield($db, $mo)
 	return array(
 		'raw' => $raw, 'produced' => $produced, 'real' => $real, 'expected' => $expected, 'deviation' => $deviation,
 		'warning' => ($deviation !== null && abs($deviation) > DOLITRACE_YIELD_TOLERANCE),
-		'rawunit' => dolitraceProductUnit($db, $rawproduct), 'unit' => dolitraceProductUnit($db, (int) $mo->fk_product),
+		'rawunit' => $rawunit, 'unit' => dolitraceProductUnit($db, (int) $mo->fk_product), 'excluded' => $excluded,
 	);
 }
 
@@ -123,6 +142,13 @@ function dolitraceMoYieldHtml(array $yield, $langs)
 	} else {
 		$html = '<strong>'.$num($yield['real']).'</strong> '.dol_escape_htmltag($units);
 		$html .= ' <span class="opacitymedium">('.$num($yield['produced']).' / '.$num($yield['raw']).')</span>';
+	}
+	if (!empty($yield['excluded'])) {
+		$left = array();
+		foreach ($yield['excluded'] as $unit => $qty) {
+			$left[] = $num($qty).($unit !== '' ? ' '.$unit : '');
+		}
+		$html .= ' '.img_warning('').' <span class="warning">'.dol_escape_htmltag($langs->trans('YieldUnitsExcluded', $yield['rawunit'], implode(', ', $left))).'</span>';
 	}
 	if ($yield['expected'] !== null) {
 		$html .= ' &middot; '.$langs->trans('YieldExpected', $num($yield['expected']));

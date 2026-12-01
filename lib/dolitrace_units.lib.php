@@ -132,6 +132,29 @@ function dolitraceProductUnit($db, $productid)
 }
 
 /**
+ * Unit of the list from the id of the dictionary of the units (field fk_unit of products and lines)
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	int		$unitid	Id in llx_c_units
+ * @return	string			Short label, '' when no unit or one not in the list
+ */
+function dolitraceUnitFromId($db, $unitid)
+{
+	static $cache = array();
+	if ($unitid <= 0) {
+		return '';
+	}
+	if (!isset($cache[$unitid])) {
+		$cache[$unitid] = '';
+		$resql = $db->query("SELECT code FROM ".$db->prefix()."c_units WHERE rowid = ".((int) $unitid));
+		if ($resql && ($obj = $db->fetch_object($resql))) {
+			$cache[$unitid] = dolitraceUnitFind($db, (string) $obj->code);
+		}
+	}
+	return $cache[$unitid];
+}
+
+/**
  * Convert a quantity between two units of the list: same unit, or weights, or volumes
  *
  * @param	DoliDB	$db		Database handler
