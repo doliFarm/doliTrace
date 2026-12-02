@@ -212,11 +212,17 @@ function dolitraceListStateBadge($db, $object)
 	if (!in_array((int) $object->status, array(0, 1))) {
 		return $object->getLibStatut(5);
 	}
+	static $protos = array();
+
 	$record = $object;
-	// Draft treatment record: the areas and the products are needed for the checks
+	// Draft treatment record: the areas and the products are needed for the checks; the constructor loads the
+	// dictionaries (some ms), so one object is cloned for each row
 	if ($object->element == 'dolitracetreatment' && (int) $object->status == 0) {
 		$class = get_class($object);
-		$record = new $class($db);
+		if (!isset($protos[$class])) {
+			$protos[$class] = new $class($db);
+		}
+		$record = clone $protos[$class];
 		if ($record->fetch((int) $object->id) <= 0) {
 			return $object->getLibStatut(5);
 		}

@@ -161,6 +161,63 @@ if (count(dolifarmManagedFarmIds()) == 0) {
 	print '<div class="marginbottomonly">'.dolifarmNoManagedFarmWarning().'</div>';
 }
 
+// To do (audit 02, CAMPO-12): records to complete, to check or ready to validate, scheduled in the next 7 days,
+// treatments validated with warnings; one click opens the page of the records to check with the same filter
+dol_include_once('/dolitrace/lib/dolitrace_review.lib.php');
+if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRight('dolitrace', 'dolitraceharvest', 'read') || $user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
+	$review = dolitraceReviewRecords($db, $user, array('socid' => $socid, 'state' => 'all'), 300);
+	$week = dol_time_plus_duree($now, 7, 'd');
+	$todo = array_values(array_filter($review['rows'], static function ($row) {
+		return dolitraceReviewStateMatch($row['state']['code'], 'tocheck');
+	}));
+	$planned = count(array_filter($review['rows'], static function ($row) use ($week) {
+		return $row['state']['code'] == 'planned' && $row['date'] <= $week;
+	}));
+	$reviewparams = array('socid' => $socid);
+	print '<div class="box" style="border: 1px solid #ddd; border-radius: 5px; padding: 15px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 20px;">';
+	print '<div class="box-header" style="border-bottom: 2px solid #c0392b; padding-bottom: 10px; margin-bottom: 15px;">';
+	print '<h3 style="margin: 0; color: #222;"><i class="fa fa-clipboard-check" style="padding-right: 8px; color: #c0392b;"></i>'.$langs->trans('ReviewIndexTitle').'</h3></div>';
+	print '<p class="opacitymedium" style="font-size: 0.9em;">'.$langs->trans('ReviewIndexHelp').'</p>';
+	print '<div class="marginbottomonly">';
+	foreach (array('incomplete' => 'status8', 'toverify' => 'status1', 'ready' => 'status3', 'planned' => 'status0', 'validatedwarn' => 'status1') as $code => $badge) {
+		$nb = ($code == 'planned' ? $planned : (int) ($review['counts'][$code] ?? 0));
+		if (!$nb) {
+			continue;
+		}
+		$label = $langs->trans($code == 'planned' ? 'ReviewIndexPlanned' : dolitraceReviewStateFilters()[$code]).': '.$nb;
+		print '<a class="marginrightonly" href="'.dol_escape_htmltag(dolitraceReviewUrl(array_merge($reviewparams, array('state' => $code)))).'">'.dolGetBadge($label, '', $badge).'</a> ';
+	}
+	print '</div>';
+	if (count($todo)) {
+		print '<table class="noborder centpercent">';
+		print '<tr class="liste_titre"><th>'.$langs->trans('ReviewKind').'</th><th>'.$langs->trans('Ref').'</th>'.($socid > 0 ? '' : '<th>'.$langs->trans('ReviewFarm').'</th>').'<th class="center">'.$langs->trans('Date').'</th><th>'.$langs->trans('Description').'</th><th class="center">'.$langs->trans('RecordState').'</th><th class="center">'.$langs->trans('ReviewAction').'</th></tr>';
+		$kinds = dolitraceReviewKinds();
+		foreach (array_slice($todo, 0, $max) as $row) {
+			print '<tr class="oddeven"><td class="nowraponall">'.dol_escape_htmltag($langs->trans($kinds[$row['kind']]['label'])).'</td>';
+			print '<td class="nowraponall">'.dolitraceReviewNomUrl($db, $row).'</td>';
+			print ($socid > 0 ? '' : '<td class="tdoverflowmax150">'.dol_escape_htmltag($row['farm']).'</td>');
+			print '<td class="center nowraponall">'.dol_print_date($row['date'], 'day').'</td>';
+			print '<td class="tdoverflowmax200">'.dol_escape_htmltag($row['description'] ?: $row['label']).'</td>';
+			print '<td class="center nowraponall">'.dolitraceRecordStateBadge($row['state']).'</td>';
+			// Ready: validated by the page of the records to check, which shows the result; otherwise the card
+			print '<td class="center">';
+			if ($row['state']['code'] == 'ready' && dolitraceReviewCanValidate($user, $row['kind'])) {
+				print '<form method="POST" action="'.dol_escape_htmltag(dolitraceReviewUrl()).'" class="inline-block">';
+				print '<input type="hidden" name="token" value="'.newToken().'"><input type="hidden" name="action" value="validate">';
+				print '<button type="submit" class="button smallpaddingimp" name="validateone" value="'.dol_escape_htmltag($row['kind'].'_'.$row['id']).'">'.$langs->trans('Validate').'</button></form>';
+			} else {
+				print '<a class="button smallpaddingimp" href="'.dol_escape_htmltag(dol_buildpath('/dolitrace/dolitrace'.$row['kind'].'_card.php', 1).'?id='.$row['id']).'">'.$langs->trans('ReviewOpen').'</a>';
+			}
+			print '</td></tr>';
+		}
+		print '</table>';
+	} else {
+		print '<div class="opacitymedium">'.$langs->trans('ReviewIndexNothing').'</div>';
+	}
+	print '<div style="margin-top: 15px; text-align: right;"><a class="butAction" href="'.dol_escape_htmltag(dolitraceReviewUrl($reviewparams)).'">'.$langs->trans('ReviewIndexSeeAll').' ('.count($todo).')</a></div>';
+	print '</div>';
+}
+
 print '<div class="div-table-responsive-no-minify">';
 print '<div class="grid-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">';
 
