@@ -944,6 +944,16 @@ SheetTrace = Traceability
 SheetPublicPage = Public page
 SheetScanToOpen = Scan the code to open the card
 SheetScanTrace = Scan the code for the traceability of the lot
+SheetModelCropPlan = Sheet of the production plan with plot, crop, expected production, records and costs
+SheetCropPlanTitle = Production plan sheet
+SheetCropPlan = Production plan
+SheetProduction = Expected production
+SheetRecords = Records
+SheetNbOperations = Operations
+SheetNbTreatments = Treatments
+SheetNbHarvests = Harvests
+SheetNbValidated = %s (%s validated)
+SheetValidatedOn = on %s
 TracePublicQr = QR code of this lot
 TracePublicQrLink = Address of this page
 

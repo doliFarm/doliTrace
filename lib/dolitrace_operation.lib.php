@@ -382,7 +382,7 @@ function dolitraceOperationCostSource($db, $object)
 	if (!((float) $object->area_ha > 0)) {
 		return array($langs->trans('OperationCostsNoArea'), 'warnings');
 	}
-	$types = $object->fields['fk_operation_type']['arrayofkeyval'] ?? array();
+	$types = DoliTraceOperation::typeLabels($db);
 	$typelabel = $types[(string) $object->fk_operation_type] ?? (string) $object->fk_operation_type;
 	dol_include_once('/dolitrace/lib/dolitrace_treatment.lib.php');
 	$plan = dolitraceTreatmentCropPlan($db, (int) $object->fk_cropplan);

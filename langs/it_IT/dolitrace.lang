@@ -955,6 +955,16 @@ SheetTrace = Tracciabilità
 SheetPublicPage = Pagina pubblica
 SheetScanToOpen = Inquadra il codice per aprire la scheda
 SheetScanTrace = Inquadra il codice per la tracciabilità del lotto
+SheetModelCropPlan = Scheda del piano di produzione con appezzamento, coltura, produzione attesa, registrazioni e costi
+SheetCropPlanTitle = Scheda piano di produzione
+SheetCropPlan = Piano di produzione
+SheetProduction = Produzione attesa
+SheetRecords = Registrazioni
+SheetNbOperations = Operazioni
+SheetNbTreatments = Trattamenti
+SheetNbHarvests = Raccolte
+SheetNbValidated = %s (%s convalidate)
+SheetValidatedOn = il %s
 TracePublicQr = Codice QR di questo lotto
 TracePublicQrLink = Indirizzo di questa pagina
 

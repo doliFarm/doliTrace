@@ -167,8 +167,7 @@ function dolitracePwaData($db, $user, $langs)
 	if (!empty($plans)) {
 		$ids = implode(',', array_keys($plans));
 		// Last operations of each plan
-		$operation = new DoliTraceOperation($db);
-		$types = (array) ($operation->fields['fk_operation_type']['arrayofkeyval'] ?? array());
+		$types = DoliTraceOperation::typeLabels($db);
 		$count = array();
 		$sql = "SELECT o.rowid, o.ref, o.fk_cropplan, o.fk_operation_type, o.date_op, o.date_op_end, o.label, o.status";
 		$sql .= " FROM ".$prefix."dolitrace_operation as o";

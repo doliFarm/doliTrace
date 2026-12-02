@@ -1382,7 +1382,7 @@ class DoliTraceCropplan extends CommonObject
             if (!empty($this->model_pdf)) {
                 $modele = $this->model_pdf;
             } else {
-                $modele = getDolGlobalString('CROPPLAN_ADDON_PDF', 'standard_dolitracecropplan');
+                $modele = getDolGlobalString('CROPPLAN_ADDON_PDF', 'scheda_dolitracecropplan');
             }
         }
 

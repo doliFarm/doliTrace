@@ -361,8 +361,7 @@ class DoliTraceTrace
 		// Labels of the types, as in the card of the operation (dictionary of doliFarm)
 		$types = array();
 		if (class_exists('DoliTraceOperation')) {
-			$operation = new DoliTraceOperation($this->db);
-			$types = (array) ($operation->fields['fk_operation_type']['arrayofkeyval'] ?? array());
+			$types = DoliTraceOperation::typeLabels($this->db);
 		}
 		while ($obj = $this->db->fetch_object($resql)) {
 			$lines[] = array(

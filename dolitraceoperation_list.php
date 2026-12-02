@@ -112,6 +112,8 @@ $pagenext = $page + 1;
 
 // Initialize technical objects
 $object = new DoliTraceOperation($db);
+// Types disabled in the dictionary: their label in the list and in the search, not the code
+$object->fields['fk_operation_type']['arrayofkeyval'] = DoliTraceOperation::typeLabels($db);
 $extrafields = new ExtraFields($db);
 $diroutputmassaction = $conf->dolitrace->dir_output.'/temp/massgeneration/'.$user->id;
 $hookmanager->initHooks(array($contextpage));   // Note that conf->hooks_modules contains array of activated contexes

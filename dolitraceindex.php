@@ -257,7 +257,7 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
 	if ($resql) {
 		$static = new DoliTraceOperation($db);
 		$cpstatic = new DoliTraceCropplan($db);
-		$types = $static->fields['fk_operation_type']['arrayofkeyval'] ?? array();
+		$types = DoliTraceOperation::typeLabels($db);
 		while ($obj = $db->fetch_object($resql)) {
 			$num++;
 			$static->id = $obj->rowid;

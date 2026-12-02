@@ -97,7 +97,7 @@ if ($id > 0) {
     
     // Operations and records of the register of treatments and fertilizations of the plan, by date
     $rows = array();
-    $types = $child->fields['fk_operation_type']['arrayofkeyval'] ?? array();
+    $types = DoliTraceOperation::typeLabels($db);
     $sql = "SELECT t.rowid, t.ref, t.label, t.date_op, t.fk_operation_type, t.fk_product, t.qty_used, t.status";
     $sql .= " FROM ".$db->prefix()."dolitrace_operation as t";
     $sql .= " WHERE t.fk_cropplan = ".((int) $object->id)." AND t.entity IN (".getEntity('dolitraceoperation').")";

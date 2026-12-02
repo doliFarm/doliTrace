@@ -1,5 +1,15 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+Fase 0 del piano dell'audit 02 (CAMPO / Quaderno di campagna). Dopo l'aggiornamento **riattivare doliTrace** (pulizia dei modelli di documento).
+
+- **Solo le schede agricole come modelli PDF** (CAMPO-07): tolti i modelli generati da ModuleBuilder per operazioni, raccolte e piani di produzione (impaginazione da documento commerciale e modelli ODT). Alla riattivazione vengono disattivati, le registrazioni che li avevano scelti tornano alla scheda e le impostazioni `OPERATION_ADDON_PDF`, `HARVEST_ADDON_PDF`, `CROPPLAN_ADDON_PDF` che li indicavano vengono tolte.
+- **Nuova scheda PDF del piano di produzione**: piano, fascicolo, date, appezzamento, coltura e azienda, produzione attesa, numero di operazioni, trattamenti e raccolte (con quante sono convalidate), costi, nota e QR della scheda. Prima il piano aveva solo il modello di ModuleBuilder.
+- Schede PDF: accanto allo stato "Convalidato" anche la data della convalida, quando c'è; per il piano gli stati del piano (In corso, Chiuso...).
+- **Etichetta dei tipi di operazione disattivati** (CAMPO-04): le operazioni salvate con un tipo poi disattivato nel dizionario mostrano l'etichetta, non il codice, in scheda, elenco (anche nel filtro), home del Quaderno, operazioni e costi del piano, tracciabilità, app di campo e provenienza dei costi. Nelle scelte di una nuova operazione restano solo i tipi attivi; modificando un'operazione il suo tipo resta selezionabile.
+- **Operazioni demo con codici vecchi**: le 4 operazioni del piano demo del grano importate prima della 1.2.0 (`OP_SOIL_PLOW`, `OP_SOIL_HARROW_ROT`, `OP_SOWING_PRECISION`, `OP_MONITOR_PEST`, codici assenti dal dizionario) passano ai codici del dizionario usati dallo script demo da allora (Aratura, Affinamento, Semina / Trapianto, Monitoraggio / Scouting) alla riattivazione.
+
 ## 1.7.0 (2026-12-01)
 
 Avvisi dei trattamenti per la panoramica di doliFarm, trasformazione nel PDF, resa con unità diverse, tracciabilità su più livelli (sezione 6 del piano dell'audit 01). Dopo l'aggiornamento **riattivare doliTrace** (nuova colonna dei trattamenti e calcolo degli avvisi di quelli già convalidati). Da installare con doliFarm 1.12.0.

@@ -85,6 +85,11 @@ class DoliTraceOperation extends CommonObject
      */
     protected static $cache_operation_types = null;
 
+	/**
+	 * @var array<string,string>|null	Labels of all the types of operation, also the disabled ones
+	 */
+	protected static $cache_type_labels = null;
+
 	const STATUS_DRAFT = 0;
 	const STATUS_VALIDATED = 1;
 	const STATUS_CANCELED = 9;
@@ -649,10 +654,56 @@ class DoliTraceOperation extends CommonObject
 	public function fetch($id, $ref = null, $noextrafields = 0, $nolines = 0)
 	{
 		$result = $this->fetchCommon($id, $ref, '', $noextrafields);
+		// Type disabled in the dictionary after the operation was saved: its label, not the code
+		$type = (string) $this->fk_operation_type;
+		if ($result > 0 && $type !== '' && !isset($this->fields['fk_operation_type']['arrayofkeyval'][$type])) {
+			$labels = self::typeLabels($this->db);
+			if (isset($labels[$type])) {
+				$this->fields['fk_operation_type']['arrayofkeyval'][$type] = $labels[$type];
+			}
+		}
 		if ($result > 0 && !empty($this->table_element_line) && empty($nolines)) {
 			$this->fetchLines($noextrafields);
 		}
 		return $result;
+	}
+
+	/**
+	 * Labels of all the types of operation, also the disabled ones (the lists of choice only have the enabled ones):
+	 * operations saved before a type was disabled show its label, not the code
+	 *
+	 * @param	DoliDB	$db		Database handler
+	 * @return	array<string,string>	Code => translated label, enabled types first
+	 */
+	public static function typeLabels($db)
+	{
+		global $langs;
+
+		if (self::$cache_type_labels === null) {
+			self::$cache_type_labels = array();
+			$resql = $db->query("SELECT code, label FROM ".$db->prefix()."dolifarm_c_operation_type ORDER BY active DESC, position ASC, label ASC");
+			if ($resql) {
+				while ($obj = $db->fetch_object($resql)) {
+					$label = (string) $obj->label;
+					self::$cache_type_labels[(string) $obj->code] = (is_object($langs) && $label !== '' ? $langs->trans($label) : $label);
+				}
+				$db->free($resql);
+			}
+		}
+		return self::$cache_type_labels;
+	}
+
+	/**
+	 * Label of a type of operation, the code when it is not in the dictionary
+	 *
+	 * @param	DoliDB	$db		Database handler
+	 * @param	string	$code	Code of the type
+	 * @return	string
+	 */
+	public static function typeLabel($db, $code)
+	{
+		$labels = self::typeLabels($db);
+		return (string) ($labels[(string) $code] ?? $code);
 	}
 
 	/**
