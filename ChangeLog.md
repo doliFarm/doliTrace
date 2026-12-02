@@ -1,8 +1,8 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciata
+## 1.8.0 (2026-12-02)
 
-Fasi 0, 2, 3, 4, 5, 6, 7 e 8 del piano dell'audit 02 (CAMPO / Quaderno di campagna). Dopo l'aggiornamento **riattivare doliTrace** (pulizia dei modelli di documento, nuova colonna di operazioni e raccolte, nuova voce di menu).
+Fasi 0, 2, 3, 4, 5, 6, 7 e 8 del piano dell'audit 02 (CAMPO / Quaderno di campagna). Da installare con doliFarm 1.13.0. Dopo l'aggiornamento **riattivare doliTrace** (pulizia dei modelli di documento, nuove colonne di operazioni e raccolte, nuova tabella delle destinazioni, campo "Codice del processo" delle distinte base, voci di menu "Da controllare" e condizione del menu Biologico).
 
 - **Biologico solo quando serve** (CAMPO-18, con doliFarm develop): se nessuna azienda gestita è biologica il menu Biologico (registri bio, ispezioni, nuova ispezione) non compare, nella scheda e nel PDF dell'operazione non compaiono stato biologico della semente e riferimenti della banca dati sementi, nella scheda e nel PDF della raccolta lo stato bio del prodotto (prima "Non biologico"), nella tracciabilità lo stato bio dell'appezzamento e le colonne dello stato bio di lotto e operazioni. I valori biologici già registrati restano visibili. In configurazione di doliFarm "Mostra sempre le funzioni del biologico" le rimette tutte. **Riattivare doliTrace** (condizione dei menu).
 - **Import di operazioni colturali e raccolte** (CAMPO-14): la pagina di import ha tre schede, "Trattamenti e fertilizzazioni" (il registro, come prima), "Operazioni colturali" e "Raccolte", ognuna con il suo modello CSV (una riga per registrazione). Il piano di produzione si indica con il riferimento, oppure con appezzamento (riferimento, particella IACS o riferimento catastale) e coltura EPPO, cercato tra i piani in corso alla data. Operatore e macchina non trovati non bloccano la riga. Le registrazioni sono create in bozza; il magazzino delle raccolte si muove alla convalida. Trattamenti e fertilizzazioni restano nell'import del registro.
