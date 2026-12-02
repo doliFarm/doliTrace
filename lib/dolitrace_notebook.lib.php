@@ -77,6 +77,89 @@ function dolitraceNotebookTypeOptions($db, $user)
 }
 
 /**
+ * Group of a type of crop operation on the page "New record" (the dictionary has no grouping usable here)
+ *
+ * @param	string	$code	Code of the type
+ * @return	string			soil, sowing, care, water, phases or other
+ */
+function dolitraceNotebookTypeGroup($code)
+{
+	static $groups = array(
+		'soil' => array('SOIL_PLOWING', 'SOIL_HARROWING', 'SOIL_HOEING', 'SOIL_BREAKING', 'SOIL_CULTIVATING', 'SOIL_MILLING', 'SOIL_REFINING', 'SUBSOILING',
+			'DEEP_PLOWING', 'DIGGING', 'HOEING', 'ROLLING', 'LEVELLING', 'STONE_REMOVAL', 'MECH_DEVITALIZATION', 'EARTHING_UP', 'TT_Cultivation'),
+		'sowing' => array('PLANTING', 'SOWING_DIRECT', 'TRANSPLANTING', 'PLANTATION', 'OVERSEEDING', 'GREEN_MANURE'),
+		'care' => array('WEED_REMOVAL', 'PRUNING', 'GREEN_PRUNING', 'SUCKER_REMOVAL', 'HARVEST_THIN', 'SHREDDING', 'MOWING', 'RESIDUE_COLLECTION', 'GRAZING', 'SCOUTING'),
+		'water' => array('IRRIGATION', 'FROST_IRRIGATION'),
+		'phases' => array('EMERGENCE', 'FLOWERING', 'FRUIT_SET', 'VERAISON', 'CROP_END'),
+	);
+	foreach ($groups as $group => $codes) {
+		if (in_array($code, $codes, true)) {
+			return $group;
+		}
+	}
+	return 'other';
+}
+
+/**
+ * Choices of the page "New record" the user can create: records of the register, harvest, crop operations by group
+ *
+ * The types of operation of the register (plant protection, fertilization) are the choices of the register; the type
+ * "Main harvest" is the choice Harvest (the harvest card moves the stock and makes the lot).
+ *
+ * @param	DoliDB	$db			Database handler
+ * @param	User	$user		User
+ * @param	int		$cropplanid	Production plan passed to the card (0 = none)
+ * @return	array<string,array{label:string,help:string,choices:array<int,array{label:string,url:string,picto:string}>}>	Groups, in order
+ */
+function dolitraceNotebookNewChoices($db, $user, $cropplanid = 0)
+{
+	global $langs;
+
+	$plan = ($cropplanid > 0 ? '&fk_cropplan='.((int) $cropplanid) : '');
+	$groups = array();
+	if ($user->hasRight('dolitrace', 'dolitracetreatment', 'write')) {
+		$url = dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create'.$plan.'&kind=';
+		$groups['register'] = array('label' => $langs->trans('NotebookGroupRegister'), 'help' => $langs->trans('NotebookNewRegisterHelp'), 'choices' => array(
+			array('label' => $langs->trans('TreatmentKindPlantProtection'), 'url' => $url.'1', 'picto' => 'fa-spray-can'),
+			array('label' => $langs->trans('TreatmentKindFertilization'), 'url' => $url.'2', 'picto' => 'fa-seedling'),
+		));
+	}
+	if ($user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
+		$groups['harvest'] = array('label' => $langs->trans('NotebookGroupHarvests'), 'help' => $langs->trans('NotebookNewHarvestHelp'), 'choices' => array(
+			array('label' => $langs->trans('ReviewKindHarvest'), 'url' => dol_buildpath('/dolitrace/dolitraceharvest_card.php', 1).'?action=create'.$plan, 'picto' => 'fa-shopping-basket'),
+		));
+	}
+	if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write')) {
+		dol_include_once('/dolitrace/class/dolitraceoperation.class.php');
+		$pictos = array('soil' => 'fa-tractor', 'sowing' => 'fa-seedling', 'care' => 'fa-cut', 'water' => 'fa-tint', 'phases' => 'fa-leaf', 'other' => 'fa-tasks');
+		$operations = array_fill_keys(array_keys($pictos), array());
+		$url = dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create'.$plan.'&fk_operation_type=';
+		$resql = $db->query("SELECT code, label FROM ".$db->prefix()."dolifarm_c_operation_type WHERE active = 1 ORDER BY position ASC, label ASC");
+		if ($resql) {
+			while ($obj = $db->fetch_object($resql)) {
+				$code = (string) $obj->code;
+				if (isset(DoliTraceOperation::$registerTypes[$code]) || $code == 'HARVEST') {
+					continue;
+				}
+				$group = dolitraceNotebookTypeGroup($code);
+				$operations[$group][] = array('label' => $langs->trans((string) $obj->label), 'url' => $url.urlencode($code), 'picto' => $pictos[$group]);
+			}
+			$db->free($resql);
+		}
+		foreach ($operations as $group => $choices) {
+			if (!count($choices)) {
+				continue;
+			}
+			usort($choices, static function ($a, $b) {
+				return strcoll($a['label'], $b['label']);
+			});
+			$groups['op_'.$group] = array('label' => $langs->trans('NotebookGroupOp'.ucfirst($group)), 'help' => '', 'choices' => $choices);
+		}
+	}
+	return $groups;
+}
+
+/**
  * Values of the filter of the status
  *
  * '' all but the versions replaced by a newer one; the replaced versions exist only in the register.

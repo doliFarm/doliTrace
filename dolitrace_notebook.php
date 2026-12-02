@@ -155,17 +155,10 @@ $multifarm = (count($farms) > 1);
 $title = $langs->trans('MenuFieldNotebook');
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-notebook');
 
-// New records: crop operation, record of the register, harvest
+// New record: the page of the choice of what to record (plan A+, step 2)
 $newbuttons = '';
-if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write')) {
-	$newbuttons .= dolGetButtonTitle($langs->trans('AddOperation'), '', 'fa fa-tractor', dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create'.($cropplan ? '&fk_cropplan='.$cropplan->id : ''));
-}
-if ($user->hasRight('dolitrace', 'dolitracetreatment', 'write')) {
-	$newbuttons .= dolGetButtonTitle($langs->trans('TreatmentNewPlantProtection'), '', 'fa fa-spray-can', dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create&kind=1'.($cropplan ? '&fk_cropplan='.$cropplan->id : ''));
-	$newbuttons .= dolGetButtonTitle($langs->trans('TreatmentNewFertilization'), '', 'fa fa-seedling', dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create&kind=2'.($cropplan ? '&fk_cropplan='.$cropplan->id : ''));
-}
-if ($user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
-	$newbuttons .= dolGetButtonTitle($langs->trans('AddHarvest'), '', 'fa fa-shopping-basket', dol_buildpath('/dolitrace/dolitraceharvest_card.php', 1).'?action=create'.($cropplan ? '&fk_cropplan='.$cropplan->id : ''));
+if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write') || $user->hasRight('dolitrace', 'dolitracetreatment', 'write') || $user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
+	$newbuttons = dolGetButtonTitle($langs->trans('NotebookNew'), '', 'fa fa-plus-circle', dol_buildpath('/dolitrace/dolitrace_new.php', 1).($cropplan ? '?fk_cropplan='.$cropplan->id : ''));
 }
 
 print '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" name="notebookform">';
