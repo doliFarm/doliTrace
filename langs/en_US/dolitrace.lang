@@ -1122,3 +1122,30 @@ MoLotFormatProduct = Lot of the harvest + reference of the product (281126A1-OIL
 MoLotFormatProcess = Lot of the harvest + code of the process + number (281126A1-E01)
 DolitraceProcessCode = Process code
 DolitraceProcessCodeHelp = Code used in the lots made with this bill of materials when the lot format is "lot + process" (e.g. E for extraction: 281126A1-E01). Letters and digits, 8 at most.
+
+# Import of operations and harvests, preview (audit 02, CAMPO-14)
+ImportKindTreatment = Treatments and fertilizations
+ImportKindOperation = Crop operations
+ImportKindHarvest = Harvests
+ImportRecordsTitle = Import records
+ImportHelpOperation = CSV file, one line per operation. Required columns: date_op, operation_type (code or name of the type). The production plan is given by cropplan_ref, or by plot_ref (and crop_eppo when the plot has several crops) and is searched among those in progress at the date. Operator (login or name of the user) and machine (reference) optional. Treatments and fertilizations are imported in the register. Operations are created as drafts.
+ImportHelpHarvest = CSV file, one line per harvest. Required columns: date_harvest, product_ref (reference of the product), qty. Unit and batch optional; the production plan as for operations (cropplan_ref or plot_ref and crop_eppo). Harvests are created as drafts: the stock moves at the validation.
+ImportDone = %s records imported as drafts
+ImportOutcomeOk = Correct
+ImportOutcomeToVerify = To verify
+ImportOutcomeDuplicate = Duplicate
+ImportOutcomeRejected = Rejected
+ImportRecordSummary = Record
+ImportPreviewSummary = Correct: %s, to verify: %s (imported too, then completed in the card), duplicates: %s, rejected: %s (not imported)
+ErrorImportUseRegister = Treatments and fertilizations are imported in the register of treatments
+ErrorImportDuplicateInFile = Same record as line %s of the file
+WarningImportLotUsed = Lot %s is already used for this product: the harvest goes into the same lot
+
+# Export: ready register and data, several farms (audit 02, CAMPO-15)
+ExportReadyRegister = Ready register (PDF)
+ExportReadyRegisterHelp = The register of treatments laid out, to print or to give to the controls: one section per farm, with the validated records of the period.
+ExportDownloadPdf = Download the PDF register
+ExportData = Export data (CSV/JSON)
+ExportDataHelp = The data of the records for other programs: CSV (one line per product, with the columns of the farm) for spreadsheets and to import them again; JSON for the programs that read the field notebook (one farm or all).
+ExportFarmsHelp = Choose one or more farms; empty: all. PDF and CSV put all the chosen farms in one file.
+ExportJsonOneFarm = The JSON is exported for one farm or for all: choose one or none.

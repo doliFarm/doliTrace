@@ -1098,3 +1098,30 @@ MoLotFormatProduct = Lot de la récolte + référence du produit (281126A1-HUILE
 MoLotFormatProcess = Lot de la récolte + code du procédé + numéro (281126A1-E01)
 DolitraceProcessCode = Code du procédé
 DolitraceProcessCodeHelp = Code utilisé dans les lots fabriqués avec cette nomenclature quand le format du lot est « lot + procédé » (ex. E pour extraction : 281126A1-E01). Lettres et chiffres, 8 au plus.
+
+# Import of operations and harvests, preview (audit 02, CAMPO-14)
+ImportKindTreatment = Traitements et fertilisations
+ImportKindOperation = Opérations culturales
+ImportKindHarvest = Récoltes
+ImportRecordsTitle = Importer des enregistrements
+ImportHelpOperation = Fichier CSV, une ligne par opération. Colonnes obligatoires : date_op, operation_type (code ou nom du type). Le plan de production est donné par cropplan_ref, ou par plot_ref (et crop_eppo si la parcelle a plusieurs cultures) et cherché parmi ceux en cours à la date. Opérateur (login ou nom de l'utilisateur) et machine (référence) facultatifs. Traitements et fertilisations s'importent dans le registre. Les opérations sont créées en brouillon.
+ImportHelpHarvest = Fichier CSV, une ligne par récolte. Colonnes obligatoires : date_harvest, product_ref (référence du produit), qty. Unité (unit) et lot (batch) facultatifs ; le plan de production comme pour les opérations (cropplan_ref ou plot_ref et crop_eppo). Les récoltes sont créées en brouillon : le stock bouge à la validation.
+ImportDone = %s enregistrements importés en brouillon
+ImportOutcomeOk = Correct
+ImportOutcomeToVerify = À vérifier
+ImportOutcomeDuplicate = Doublon
+ImportOutcomeRejected = Rejeté
+ImportRecordSummary = Enregistrement
+ImportPreviewSummary = Corrects : %s, à vérifier : %s (importés aussi, puis complétés dans la fiche), doublons : %s, rejetés : %s (non importés)
+ErrorImportUseRegister = Traitements et fertilisations s'importent dans le registre des traitements
+ErrorImportDuplicateInFile = Même enregistrement que la ligne %s du fichier
+WarningImportLotUsed = Le lot %s est déjà utilisé pour ce produit : la récolte va dans le même lot
+
+# Export: ready register and data, several farms (audit 02, CAMPO-15)
+ExportReadyRegister = Registre prêt (PDF)
+ExportReadyRegisterHelp = Le registre des traitements mis en page, à imprimer ou à remettre aux contrôles : une section par exploitation, avec les enregistrements validés de la période.
+ExportDownloadPdf = Télécharger le registre PDF
+ExportData = Exporter les données (CSV/JSON)
+ExportDataHelp = Les données des enregistrements pour d'autres programmes : CSV (une ligne par produit, avec les colonnes de l'exploitation) pour les tableurs et pour les réimporter ; JSON pour les programmes qui lisent le cahier de culture (une exploitation ou toutes).
+ExportFarmsHelp = Choisir une ou plusieurs exploitations ; vide : toutes. PDF et CSV mettent toutes les exploitations choisies dans un seul fichier.
+ExportJsonOneFarm = Le JSON s'exporte pour une seule exploitation ou pour toutes : en choisir une ou aucune.

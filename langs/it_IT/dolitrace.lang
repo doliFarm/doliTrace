@@ -1133,3 +1133,30 @@ MoLotFormatProduct = Lotto della raccolta + riferimento del prodotto (281126A1-O
 MoLotFormatProcess = Lotto della raccolta + codice del processo + numero (281126A1-E01)
 DolitraceProcessCode = Codice del processo
 DolitraceProcessCodeHelp = Codice usato nei lotti prodotti con questa distinta base quando il formato del lotto è "lotto + processo" (es. E per estrazione: 281126A1-E01). Lettere e cifre, al massimo 8.
+
+# Import of operations and harvests, preview (audit 02, CAMPO-14)
+ImportKindTreatment = Trattamenti e fertilizzazioni
+ImportKindOperation = Operazioni colturali
+ImportKindHarvest = Raccolte
+ImportRecordsTitle = Importa registrazioni
+ImportHelpOperation = File CSV, una riga per operazione. Colonne obbligatorie: date_op, operation_type (codice o nome del tipo). Il piano di produzione si indica con cropplan_ref, oppure con plot_ref (e crop_eppo se sull'appezzamento ci sono più colture) e si cerca tra quelli in corso alla data. Operatore (login o nome dell'utente) e macchina (riferimento) facoltativi. Trattamenti e fertilizzazioni si importano nel registro. Le operazioni sono create in bozza.
+ImportHelpHarvest = File CSV, una riga per raccolta. Colonne obbligatorie: date_harvest, product_ref (riferimento del prodotto), qty. Unità (unit) e lotto (batch) facoltativi; il piano di produzione come per le operazioni (cropplan_ref oppure plot_ref e crop_eppo). Le raccolte sono create in bozza: il magazzino si muove alla convalida.
+ImportDone = %s registrazioni importate in bozza
+ImportOutcomeOk = Corretta
+ImportOutcomeToVerify = Da verificare
+ImportOutcomeDuplicate = Duplicata
+ImportOutcomeRejected = Respinta
+ImportRecordSummary = Registrazione
+ImportPreviewSummary = Corrette: %s, da verificare: %s (si importano anche queste, poi si completano nella scheda), duplicate: %s, respinte: %s (non si importano)
+ErrorImportUseRegister = Trattamenti e fertilizzazioni si importano nel registro dei trattamenti
+ErrorImportDuplicateInFile = Stessa registrazione della riga %s del file
+WarningImportLotUsed = Il lotto %s è già usato per questo prodotto: la raccolta va nello stesso lotto
+
+# Export: ready register and data, several farms (audit 02, CAMPO-15)
+ExportReadyRegister = Registro pronto (PDF)
+ExportReadyRegisterHelp = Il registro dei trattamenti impaginato, da stampare o consegnare ai controlli: una sezione per azienda, con le registrazioni convalidate del periodo.
+ExportDownloadPdf = Scarica il registro PDF
+ExportData = Esporta dati (CSV/JSON)
+ExportDataHelp = I dati delle registrazioni per altri programmi: CSV (una riga per prodotto, con le colonne dell'azienda) per i fogli di calcolo e per reimportarli; JSON per i programmi che leggono il quaderno di campagna (una sola azienda o tutte).
+ExportFarmsHelp = Scegliere una o più aziende; vuoto: tutte. PDF e CSV mettono tutte le aziende scelte in un solo file.
+ExportJsonOneFarm = Il JSON si esporta per una sola azienda o per tutte: sceglierne una oppure nessuna.
