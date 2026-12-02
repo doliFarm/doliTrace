@@ -1049,3 +1049,13 @@ ReviewIndexHelp = Le registrazioni che aspettano un tuo intervento.
 ReviewIndexPlanned = In programma nei prossimi 7 giorni
 ReviewIndexSeeAll = Tutte le registrazioni da controllare
 ReviewIndexNothing = Niente da fare: tutte le registrazioni sono convalidate.
+
+# Form of the operation in sections, proposed values (audit 02, CAMPO-02 and CAMPO-03)
+OperationStepWhat = 1. Cosa e dove
+OperationStepWhen = 2. Quando e chi
+OperationStepDetails = 3. Dettagli dell'operazione
+OperationStepWeather = Meteo osservato
+OperationStepCosts = Superficie e costi
+OperationStepChooseType = Scegli il tipo di operazione per continuare: i campi successivi dipendono dal tipo.
+OperationPlanArea = Superficie del piano: %s ha
+OperationAreaFromPlan = vuota: %s ha del piano

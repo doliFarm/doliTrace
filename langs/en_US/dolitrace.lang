@@ -1038,3 +1038,13 @@ ReviewIndexHelp = The records waiting for you.
 ReviewIndexPlanned = Scheduled in the next 7 days
 ReviewIndexSeeAll = All the records to check
 ReviewIndexNothing = Nothing to do: all the records are validated.
+
+# Form of the operation in sections, proposed values (audit 02, CAMPO-02 and CAMPO-03)
+OperationStepWhat = 1. What and where
+OperationStepWhen = 2. When and who
+OperationStepDetails = 3. Details of the operation
+OperationStepWeather = Observed weather
+OperationStepCosts = Area and costs
+OperationStepChooseType = Choose the type of operation to go on: the next fields depend on the type.
+OperationPlanArea = Area of the plan: %s ha
+OperationAreaFromPlan = empty: %s ha of the plan

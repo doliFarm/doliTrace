@@ -1014,3 +1014,13 @@ ReviewIndexHelp = Les enregistrements qui attendent votre intervention.
 ReviewIndexPlanned = Programmés dans les 7 prochains jours
 ReviewIndexSeeAll = Tous les enregistrements à contrôler
 ReviewIndexNothing = Rien à faire : tous les enregistrements sont validés.
+
+# Form of the operation in sections, proposed values (audit 02, CAMPO-02 and CAMPO-03)
+OperationStepWhat = 1. Quoi et où
+OperationStepWhen = 2. Quand et qui
+OperationStepDetails = 3. Détails de l'opération
+OperationStepWeather = Météo observée
+OperationStepCosts = Surface et coûts
+OperationStepChooseType = Choisissez le type d'opération pour continuer : les champs suivants dépendent du type.
+OperationPlanArea = Surface du plan : %s ha
+OperationAreaFromPlan = vide : %s ha du plan
