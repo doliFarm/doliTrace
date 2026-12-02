@@ -1180,3 +1180,6 @@ NotebookGroupOpCare = Crop care
 NotebookGroupOpWater = Irrigation
 NotebookGroupOpPhases = Crop stages
 NotebookGroupOpOther = Other operations
+NotebookMenuImport = Import from a file
+NotebookMenuExport = Export the register
+NotebookDetailedLists = Lists with all the columns and the mass actions:

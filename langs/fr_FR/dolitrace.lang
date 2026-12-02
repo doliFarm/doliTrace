@@ -1156,3 +1156,6 @@ NotebookGroupOpCare = Soins des cultures
 NotebookGroupOpWater = Irrigation
 NotebookGroupOpPhases = Stades de la culture
 NotebookGroupOpOther = Autres opérations
+NotebookMenuImport = Importer depuis un fichier
+NotebookMenuExport = Exporter le registre
+NotebookDetailedLists = Listes avec toutes les colonnes et les actions en masse :

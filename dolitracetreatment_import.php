@@ -80,7 +80,14 @@ $kinds = array(
 );
 $kind = GETPOST('kind', 'aZ09');
 if (!isset($kinds[$kind])) {
+	// Without a choice, the first kind the user can import (the menu is open to who can write any of them)
 	$kind = 'treatment';
+	foreach ($kinds as $code => $def) {
+		if ($user->hasRight('dolitrace', $def['right'], 'write')) {
+			$kind = $code;
+			break;
+		}
+	}
 }
 // Import started from a crop plan: records on surfaces of that crop plan only, farm of the crop plan (register only)
 $cropplanid = ($kind == 'treatment' ? GETPOSTINT('fk_cropplan') : 0);

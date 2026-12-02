@@ -133,7 +133,7 @@ foreach (array('ds' => $filters['date_start'], 'de' => $filters['date_end']) as 
 if ($limit != $conf->liste_limit) {
 	$param .= '&limit='.((int) $limit);
 }
-$param .= '&mainmenu=dolifarm&leftmenu=dolitrace';
+$param .= '&mainmenu=dolifarm&leftmenu=dolitrace_notebook';
 
 
 /*
@@ -162,13 +162,23 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write') || $user->hasRig
 }
 
 print '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" name="notebookform">';
-print '<input type="hidden" name="mainmenu" value="dolifarm"><input type="hidden" name="leftmenu" value="dolitrace">';
+print '<input type="hidden" name="mainmenu" value="dolifarm"><input type="hidden" name="leftmenu" value="dolitrace_notebook">';
 print '<input type="hidden" name="sortfield" value="'.dol_escape_htmltag($sortfield).'">';
 print '<input type="hidden" name="sortorder" value="'.dol_escape_htmltag($sortorder).'">';
 print '<input type="hidden" name="page" value="'.((int) $page).'">';
 
 print_barre_liste($title, $page, $_SERVER['PHP_SELF'], $param, $sortfield, $sortorder, '', count($data['rows']), $data['total'], dolifarm_get_fa_icon('dolitrace'), 0, $newbuttons, '', $limit, 0, 0, 1);
 print '<div class="opacitymedium marginbottomonly">'.$langs->trans('NotebookHelp').'</div>';
+// The lists of each kind, with all their columns, the mass actions and the export of Dolibarr (plan A+, step 3)
+$detailed = array();
+foreach (array('operation' => array('dolitraceoperation_list.php', 'NotebookGroupOperations'), 'treatment' => array('dolitracetreatment_list.php', 'NotebookGroupRegister'), 'harvest' => array('dolitraceharvest_list.php', 'NotebookGroupHarvests')) as $source => $list) {
+	if ($user->hasRight('dolitrace', $sources[$source]['read'], 'read')) {
+		$detailed[] = '<a href="'.dol_buildpath('/dolitrace/'.$list[0], 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook">'.img_picto('', $sources[$source]['picto'], 'class="pictofixedwidth"').$langs->trans($list[1]).'</a>';
+	}
+}
+if (count($detailed)) {
+	print '<div class="small marginbottomonly"><span class="opacitymedium">'.$langs->trans('NotebookDetailedLists').'</span> '.implode(' &nbsp; ', $detailed).'</div>';
+}
 
 // Filters
 print '<div class="liste_titre liste_titre_bydiv centpercent">';
