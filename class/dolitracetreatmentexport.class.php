@@ -78,7 +78,7 @@ class DoliTraceTreatmentExport
 	 * Records of the register that the user can see
 	 *
 	 * @param	User		$user		User
-	 * @param	int			$socid		Farm, 0 for all the farms of the user
+	 * @param	int|int[]	$socid		Farm, or several farms (audit 02, CAMPO-15), 0 for all the farms of the user
 	 * @param	int|string	$datefrom	First day (timestamp), '' for no limit
 	 * @param	int|string	$dateto		Last day (timestamp), '' for no limit
 	 * @param	int[]		$statuses	Statuses of the records
@@ -89,7 +89,9 @@ class DoliTraceTreatmentExport
 		$sql = "SELECT t.rowid FROM ".$this->db->prefix()."dolitrace_treatment as t";
 		$sql .= " WHERE t.entity IN (".getEntity('dolitracetreatment').")";
 		$sql .= " AND t.status IN (".$this->db->sanitize(implode(',', array_map('intval', $statuses))).")";
-		if ($socid > 0) {
+		if (is_array($socid) && count($socid)) {
+			$sql .= " AND t.fk_soc IN (".$this->db->sanitize(implode(',', array_map('intval', $socid))).")";
+		} elseif (!is_array($socid) && $socid > 0) {
 			$sql .= " AND t.fk_soc = ".((int) $socid);
 		}
 		if ($datefrom !== '' && $datefrom !== null) {

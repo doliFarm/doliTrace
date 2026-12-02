@@ -200,7 +200,10 @@ class DoliTraceTreatmentImport
 		}
 		$nb = 0;
 		foreach ($this->records as $key => $lines) {
-			$result = array('record' => (string) $key, 'line' => (int) $lines[0]['_line'], 'id' => 0, 'ref' => '', 'errors' => array(), 'warnings' => array());
+			$result = array('record' => (string) $key, 'line' => (int) $lines[0]['_line'], 'id' => 0, 'ref' => '', 'errors' => array(), 'warnings' => array(), 'duplicate' => false,
+				'summary' => trim(($lines[0]['date_start'] ?? '').' - '.($lines[0]['kind'] ?? '').' - '.implode(', ', array_unique(array_filter(array_map(function ($line) {
+					return trim(($line['plot_ref'] ?? '').' '.($line['crop_eppo'] ?? '').' '.($line['building_ref'] ?? ''));
+				}, $lines), 'strlen'))), ' -'));
 			$this->db->begin();
 			$object = $this->importRecord($user, $farm, $lines, $result);
 			if ($object && empty($result['errors'])) {
@@ -477,6 +480,7 @@ class DoliTraceTreatmentImport
 			$areakey = ((int) $object->kind).'|'.((int) $object->date_start).'|'.$area;
 			if (isset($this->imported[$areakey])) {
 				$result['errors'][] = $langs->transnoentities('ErrorTreatmentImportDuplicate', $this->imported[$areakey]);
+				$result['duplicate'] = true;
 				return array();
 			}
 			$areakeys[] = $areakey;
@@ -492,6 +496,7 @@ class DoliTraceTreatmentImport
 		$existing = dolitraceTreatmentFetchRows($this->db, $sql);
 		if (count($existing)) {
 			$result['errors'][] = $langs->transnoentities('ErrorTreatmentImportExists', reset($existing)->ref);
+			$result['duplicate'] = true;
 		}
 		return $areakeys;
 	}

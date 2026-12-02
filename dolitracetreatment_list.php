@@ -94,6 +94,7 @@ include_once DOL_DOCUMENT_ROOT.'/core/lib/company.lib.php';
 include_once __DIR__.'/class/dolitracetreatment.class.php';
 // for other modules
 dol_include_once('/dolifarm/lib/dolifarm_access.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
 
 // Load translation files required by the page
 $langs->loadLangs(array("dolitrace@dolitrace", "other"));
@@ -869,7 +870,7 @@ while ($i < $imaxinloop) {
 				}
 				print '>';
 				if ($key == 'status') {
-					print $object->getLibStatut(5);
+					print dolitraceListStateBadge($db, $object);
 				} elseif ($key == 'rowid') {
 					print $object->showOutputField($val, $key, (string) $object->id, '');
 				} else {

@@ -91,6 +91,8 @@ dolitraceCheckAccess($user, $object);
 
 $operationstatic = new DoliTraceOperation($db);
 $optypes = (array) $operationstatic->fields['fk_operation_type']['arrayofkeyval'];
+// Labels also of the types disabled after the lines were written
+$alltypes = DoliTraceOperation::typeLabels($db);
 $cropplan = dolitraceTreatmentCropPlan($db, (int) $object->id);
 $planarea = dolitraceCropPlanArea($cropplan);
 $plandate = $db->jdate($cropplan ? $cropplan->date_start : null);
@@ -249,7 +251,7 @@ foreach ($budget['lines'] as $line) {
 		print '<td class="center nowraponall"><input type="submit" class="button smallpaddingimp" value="'.dol_escape_htmltag($langs->trans('Save')).'"> <a class="button button-cancel smallpaddingimp" href="'.$_SERVER['PHP_SELF'].'?id='.$object->id.'#budget">'.$langs->trans('Cancel').'</a></td></tr>';
 		continue;
 	}
-	print '<tr class="oddeven"><td>'.dol_escape_htmltag($optypes[$line['type']] ?? $line['type']).'</td><td>'.dol_escape_htmltag($line['label']).'</td>';
+	print '<tr class="oddeven"><td>'.dol_escape_htmltag($alltypes[$line['type']] ?? $line['type']).'</td><td>'.dol_escape_htmltag($line['label']).'</td>';
 	print '<td class="right">'.price($line['passes']).'</td><td class="right">'.price($line['area'], 0, $langs, 1, -1, 4).'</td>';
 	foreach (array('rate_manpower', 'rate_machine', 'rate_service', 'rate_material') as $key) {
 		print '<td class="right nowraponall">'.price($line[$key], 0, $langs, 1, -1, 2).'</td>';
@@ -289,7 +291,7 @@ foreach ($actual['operations'] as $row) {
 	$operationstatic->ref = ($row['ref'] !== '' ? $row['ref'] : $row['label']);
 	$operationstatic->status = $row['status'];
 	$row['link'] = $operationstatic->getNomUrl(1);
-	$row['typelabel'] = $optypes[$row['type']] ?? $row['type'];
+	$row['typelabel'] = $alltypes[$row['type']] ?? $row['type'];
 	$rows[] = $row;
 }
 foreach ($actual['treatments'] as $row) {

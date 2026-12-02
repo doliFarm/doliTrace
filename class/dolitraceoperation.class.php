@@ -85,6 +85,11 @@ class DoliTraceOperation extends CommonObject
      */
     protected static $cache_operation_types = null;
 
+	/**
+	 * @var array<string,string>|null	Labels of all the types of operation, also the disabled ones
+	 */
+	protected static $cache_type_labels = null;
+
 	const STATUS_DRAFT = 0;
 	const STATUS_VALIDATED = 1;
 	const STATUS_CANCELED = 9;
@@ -221,6 +226,7 @@ class DoliTraceOperation extends CommonObject
 		"last_main_doc" => array("type" => "varchar(255)", "label" => "Lastmaindoc", "enabled" => "1", 'position' => 135, 'notnull' => 0, "visible" => "0",),
 		"datec" => array("type" => "datetime", "label" => "DateCreation", "enabled" => "1", 'position' => 140, 'notnull' => 0, "visible" => "-2",),
 		"date_valid" => array("type" => "datetime", "label" => "DateValidation", "enabled" => "1", 'position' => 145, 'notnull' => 0, "visible" => "-2",),
+		"fk_user_valid" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserValidation", "picto" => "user", "enabled" => "1", 'position' => 146, 'notnull' => -1, "visible" => "-2",),
 		"tms" => array("type" => "timestamp", "label" => "DateModification", "enabled" => "1", 'position' => 150, 'notnull' => 0, "visible" => "-2",),
 		"fk_user_creat" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserAuthor", "picto" => "user", "enabled" => "1", 'position' => 155, 'notnull' => 0, "visible" => "-2", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"fk_user_modif" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserModif", "picto" => "user", "enabled" => "1", 'position' => 160, 'notnull' => -1, "visible" => "-2", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
@@ -315,6 +321,11 @@ class DoliTraceOperation extends CommonObject
 	public $last_main_doc;
 	public $datec;
 	public $date_valid;
+
+	/**
+	 * @var int|null User who validated the operation
+	 */
+	public $fk_user_valid;
 	public $tms;
 	public $fk_user_creat;
 	public $fk_user_modif;
@@ -649,10 +660,56 @@ class DoliTraceOperation extends CommonObject
 	public function fetch($id, $ref = null, $noextrafields = 0, $nolines = 0)
 	{
 		$result = $this->fetchCommon($id, $ref, '', $noextrafields);
+		// Type disabled in the dictionary after the operation was saved: its label, not the code
+		$type = (string) $this->fk_operation_type;
+		if ($result > 0 && $type !== '' && !isset($this->fields['fk_operation_type']['arrayofkeyval'][$type])) {
+			$labels = self::typeLabels($this->db);
+			if (isset($labels[$type])) {
+				$this->fields['fk_operation_type']['arrayofkeyval'][$type] = $labels[$type];
+			}
+		}
 		if ($result > 0 && !empty($this->table_element_line) && empty($nolines)) {
 			$this->fetchLines($noextrafields);
 		}
 		return $result;
+	}
+
+	/**
+	 * Labels of all the types of operation, also the disabled ones (the lists of choice only have the enabled ones):
+	 * operations saved before a type was disabled show its label, not the code
+	 *
+	 * @param	DoliDB	$db		Database handler
+	 * @return	array<string,string>	Code => translated label, enabled types first
+	 */
+	public static function typeLabels($db)
+	{
+		global $langs;
+
+		if (self::$cache_type_labels === null) {
+			self::$cache_type_labels = array();
+			$resql = $db->query("SELECT code, label FROM ".$db->prefix()."dolifarm_c_operation_type ORDER BY active DESC, position ASC, label ASC");
+			if ($resql) {
+				while ($obj = $db->fetch_object($resql)) {
+					$label = (string) $obj->label;
+					self::$cache_type_labels[(string) $obj->code] = (is_object($langs) && $label !== '' ? $langs->trans($label) : $label);
+				}
+				$db->free($resql);
+			}
+		}
+		return self::$cache_type_labels;
+	}
+
+	/**
+	 * Label of a type of operation, the code when it is not in the dictionary
+	 *
+	 * @param	DoliDB	$db		Database handler
+	 * @param	string	$code	Code of the type
+	 * @return	string
+	 */
+	public static function typeLabel($db, $code)
+	{
+		$labels = self::typeLabels($db);
+		return (string) ($labels[(string) $code] ?? $code);
 	}
 
 	/**
@@ -1489,12 +1546,10 @@ class DoliTraceOperation extends CommonObject
 					$sql .= ", weather_cond = '".$this->db->escape($weather)."'";
 				}
 			}
-			if (!empty($this->fields['date_validation'])) {
-				$sql .= ", date_validation = '".$this->db->idate($now)."'";
-			}
-			if (!empty($this->fields['fk_user_valid'])) {
-				$sql .= ", fk_user_valid = ".((int) $user->id);
-			}
+			// Date and user of the validation (the table has date_valid, not date_validation)
+			$sql .= ", date_valid = '".$this->db->idate($now)."', fk_user_valid = ".((int) $user->id);
+			$this->date_valid = $now;
+			$this->fk_user_valid = (int) $user->id;
 			$sql .= " WHERE rowid = ".((int) $this->id);
 
 			dol_syslog(get_class($this)."::validate()", LOG_DEBUG);

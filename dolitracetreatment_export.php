@@ -74,6 +74,17 @@ $withcanceled = GETPOSTINT('withcanceled');
 $datefrom = dol_mktime(0, 0, 0, GETPOSTINT('datefrommonth'), GETPOSTINT('datefromday'), GETPOSTINT('datefromyear'));
 $dateto = dol_mktime(23, 59, 59, GETPOSTINT('datetomonth'), GETPOSTINT('datetoday'), GETPOSTINT('datetoyear'));
 $socid = dolifarmForcedSocid($socid);
+// Several farms (PROFESSIONAL, audit 02 CAMPO-15): one file with all of them, the farm in its columns; none = all
+$socids = array();
+foreach ((array) GETPOST('socids', 'array') as $value) {
+	if ((int) $value > 0 && dolifarmUserCanSeeSoc($user, (int) $value)) {
+		$socids[(int) $value] = (int) $value;
+	}
+}
+if (count($socids) == 1) {
+	$socid = (int) reset($socids);
+	$socids = array();
+}
 if (!GETPOSTISSET('datefromyear')) {
 	$datefrom = dol_get_first_day((int) dol_print_date(dol_now(), '%Y'), 1);
 	$dateto = dol_get_last_day((int) dol_print_date(dol_now(), '%Y'), 12);
@@ -98,17 +109,20 @@ if ($action == 'export' && in_array($format, array('json', 'csv', 'pdf'))) {
 		$statuses[] = DoliTraceTreatment::STATUS_REPLACED;
 		$statuses[] = DoliTraceTreatment::STATUS_CANCELED;
 	}
-	$records = $export->getRecords($user, $socid, $datefrom, $dateto, $statuses);
-	if (!is_array($records)) {
+	$records = (count($socids) && $format != 'json' ? $export->getRecords($user, array_values($socids), $datefrom, $dateto, $statuses) : $export->getRecords($user, $socid, $datefrom, $dateto, $statuses));
+	if (count($socids) && $format == 'json') {
+		// The JSON of the register is for one farm or all the farms (operations, warehouses and organic section by farm)
+		setEventMessages($langs->trans('ExportJsonOneFarm'), null, 'errors');
+	} elseif (!is_array($records)) {
 		setEventMessages($export->error, null, 'errors');
 	} else {
 		$filters = array(
-			'farm_id' => (string) $socid,
+			'farm_id' => (count($socids) ? implode(',', $socids) : (string) $socid),
 			'date_from' => $datefrom ? dol_print_date($datefrom, '%Y-%m-%d') : '',
 			'date_to' => $dateto ? dol_print_date($dateto, '%Y-%m-%d') : '',
 			'statuses' => $withcanceled ? 'validated,replaced,canceled' : 'validated',
 		);
-		$filename = 'registro_trattamenti'.($socid > 0 ? '_'.$socid : '').'_'.$filters['date_from'].'_'.$filters['date_to'].'.'.$format;
+		$filename = 'registro_trattamenti'.(count($socids) ? '_'.count($socids).'_aziende' : ($socid > 0 ? '_'.$socid : '')).'_'.$filters['date_from'].'_'.$filters['date_to'].'.'.$format;
 		if ($format == 'json') {
 			// Crop events and irrigations of the field notebook, for the users who can read the crop operations
 			$operations = array();
@@ -174,19 +188,42 @@ print '<input type="hidden" name="action" value="export">';
 print '<span class="opacitymedium">'.$langs->trans('TreatmentExportHelp').'</span><br><br>';
 print '<table class="border centpercent tableforfield">';
 print '<tr><td class="titlefieldcreate">'.$langs->trans('TreatmentFarm').'</td><td>';
-print dolifarmFarmSelectHtml($form, $socid, 'socid', $langs->trans('All'));
+// Multi-farm mode with a list of managed farms: several farms can be chosen (none = all)
+$allowed = (dolifarmSingleFarmSocid() > 0 ? null : dolifarmAllowedSocIds($user));
+if (is_array($allowed) && count($allowed) > 1) {
+	$farmoptions = array();
+	$resql = $db->query("SELECT rowid, nom FROM ".$db->prefix()."societe WHERE rowid IN (".$db->sanitize(implode(',', array_map('intval', $allowed))).") ORDER BY nom");
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$farmoptions[(int) $obj->rowid] = (string) $obj->nom;
+	}
+	$selected = (count($socids) ? array_values($socids) : ($socid > 0 ? array($socid) : array()));
+	print img_picto('', 'company', 'class="pictofixedwidth"').$form->multiselectarray('socids', $farmoptions, $selected, 0, 0, 'minwidth300', 0, 0, '', '', $langs->trans('All'));
+	print '<br><span class="opacitymedium small">'.$langs->trans('ExportFarmsHelp').'</span>';
+} else {
+	print dolifarmFarmSelectHtml($form, $socid, 'socid', $langs->trans('All'));
+}
 print '</td></tr>';
 print '<tr><td>'.$langs->trans('Period').'</td><td>';
 print $form->selectDate($datefrom, 'datefrom', 0, 0, 1, '', 1, 0).' - '.$form->selectDate($dateto, 'dateto', 0, 0, 1, '', 1, 0);
 print '</td></tr>';
 print '<tr><td>'.$langs->trans('TreatmentExportWithCanceled').'</td><td><input type="checkbox" name="withcanceled" value="1"'.($withcanceled ? ' checked' : '').'></td></tr>';
-print '<tr><td>'.$langs->trans('TreatmentExportFormat').'</td><td>';
-foreach (array('pdf' => 'TreatmentExportPdf', 'csv' => 'TreatmentExportCsv', 'json' => 'TreatmentExportJson') as $key => $label) {
-	print '<label class="marginrightonly"><input type="radio" name="format" value="'.$key.'"'.(($format ? $format : 'pdf') == $key ? ' checked' : '').'> '.$langs->trans($label).'</label> ';
-}
-print '</td></tr>';
-print '</table>';
-print '<div class="center"><input type="submit" class="button" value="'.dol_escape_htmltag($langs->trans('Export')).'"></div>';
+print '</table><br>';
+
+// Ready register (PDF), separate from the export of the data (CSV, JSON): audit 02, CAMPO-15
+print '<div class="fichecenter"><div class="fichehalfleft">';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent" id="dolitrace-export-pdf">';
+print '<tr class="liste_titre"><th>'.img_picto('', 'fa-file-pdf', 'class="pictofixedwidth"').$langs->trans('ExportReadyRegister').'</th></tr>';
+print '<tr class="oddeven"><td><span class="opacitymedium">'.$langs->trans('ExportReadyRegisterHelp').'</span></td></tr>';
+print '<tr class="oddeven"><td class="center"><button type="submit" class="button" name="format" value="pdf">'.img_picto('', 'fa-download', 'class="pictofixedwidth"').$langs->trans('ExportDownloadPdf').'</button></td></tr>';
+print '</table></div>';
+print '</div><div class="fichehalfright">';
+print '<div class="div-table-responsive-no-min"><table class="noborder centpercent" id="dolitrace-export-data">';
+print '<tr class="liste_titre"><th>'.img_picto('', 'fa-table', 'class="pictofixedwidth"').$langs->trans('ExportData').'</th></tr>';
+print '<tr class="oddeven"><td><span class="opacitymedium">'.$langs->trans('ExportDataHelp').'</span></td></tr>';
+print '<tr class="oddeven"><td class="center"><button type="submit" class="button" name="format" value="csv">'.img_picto('', 'fa-file-csv', 'class="pictofixedwidth"').$langs->trans('TreatmentExportCsv').'</button> ';
+print '<button type="submit" class="button" name="format" value="json">'.img_picto('', 'fa-file-code', 'class="pictofixedwidth"').$langs->trans('TreatmentExportJson').'</button></td></tr>';
+print '</table></div>';
+print '</div></div><div class="clearboth"></div>';
 print '</form>';
 
 llxFooter();

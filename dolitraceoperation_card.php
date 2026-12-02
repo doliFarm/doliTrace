@@ -71,6 +71,7 @@ include_once DOL_DOCUMENT_ROOT.'/core/class/html.formfile.class.php';
 include_once DOL_DOCUMENT_ROOT.'/core/class/html.formprojet.class.php';
 dol_include_once('/dolitrace/class/dolitraceoperation.class.php');
 dol_include_once('/dolitrace/lib/dolitrace_operation.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
 
 // Load translation files required by the page
@@ -272,6 +273,12 @@ $help_url = '';
 
 llxHeader('', $title, $help_url, '', 0, 0, '', '', '', 'mod-dolitrace page-card');
 
+// Organic fields only when a managed farm is organic, or always by the setup of doliFarm (audit 02, CAMPO-18)
+dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+if (function_exists('dolifarmBioHideFields')) {
+	dolifarmBioHideFields($object, array('seed_status', 'bdsb_ref', 'bdsb_date'), ($action == 'create' ? 'create' : ($action == 'edit' ? 'edit' : 'view')));
+}
+
 // [FIX] REMOVED GLOBAL dol_get_fiche_head THAT WAS HERE CAUSING THE ISSUE
 // The header is now handled correctly inside each block (create, edit, view)
 
@@ -301,46 +308,78 @@ if ($action == 'create') {
 
     print '<table class="border centpercent tableforfieldcreate">'."\n";
 
-    // Se Abbiamo un ID passato via URL -> Stampiamo riga statica + Input Hidden
-    if ($fk_cropplan > 0) {
-        
-        // 1. Carichiamo l'oggetto per avere il Link carino
-        if (!class_exists('DoliTraceCropplan')) {
-             dol_include_once('/dolitrace/class/dolitracecropplan.class.php');
+    // Proposed values (audit 02, CAMPO-03): date and time now, the current user as operator (the script proposes the
+    // last operator of the plan and the last machine of the farm for the type)
+    $prefill = !GETPOSTISSET('date_opday') && !GETPOSTISSET('fk_user_operator');
+    if ($prefill) {
+        // In the time zone of the user, as the field shows it
+        foreach (array('day' => '%d', 'month' => '%m', 'year' => '%Y', 'hour' => '%H', 'min' => '%M') as $part => $format) {
+            $_GET['date_op'.$part] = (int) dol_print_date(dol_now(), $format, 'tzuserrel');
         }
-        $tmpCropplan = new DoliTraceCropplan($db);
-        $tmpCropplan->fetch($fk_cropplan);
+        $_GET['fk_user_operator'] = (int) $user->id;
+    }
 
-        // 2. Stampiamo la riga manualmente (rispettando le classi CSS di Dolibarr)
-        print '<tr>';
-        print '<td class="titlefieldcreate fieldrequired"><label>' . $langs->trans("CropPlan") . '</label></td>';
-        print '<td>';
-        print $tmpCropplan->getNomUrl(3); // Link col numero e icona
-        
-        // Input hidden fondamentale per il salvataggio
-        print '<input type="hidden" name="fk_cropplan" value="' . $fk_cropplan . '">';
-        print '</td>';
-        print '</tr>';
-        // Plot of the plan, read only
-        if ((int) $tmpCropplan->fk_plot > 0 && dol_include_once('/dolifarm/class/dolifarmplot.class.php')) {
-            $tmpplot = new DoliFarmPlot($db);
-            if ($tmpplot->fetch((int) $tmpCropplan->fk_plot) > 0) {
-                print '<tr><td>'.$langs->trans('Fkplot').'</td><td>'.$tmpplot->getNomUrl(3).'</td></tr>';
+    // Sections (audit 02, CAMPO-02): the production plan passed in the url is shown as a fixed row in the first one
+    $allfields = $object->fields;
+    $sectionfields = dolitraceOperationSectionFields($object);
+    $sectiondefs = dolitraceOperationFormSections();
+    foreach ($sectionfields as $sectioncode => $fieldsofsection) {
+        $sectionopen = (!$sectiondefs[$sectioncode]['collapsible'] || dolitraceOperationSectionFilled($object, $fieldsofsection));
+        print dolitraceOperationSectionHead($sectioncode, $sectionopen);
+        print dolitraceOperationSectionBody($sectioncode, $sectionopen);
+        if ($sectioncode == 'what' && $fk_cropplan > 0) {
+
+            // 1. Carichiamo l'oggetto per avere il Link carino
+            if (!class_exists('DoliTraceCropplan')) {
+                 dol_include_once('/dolitrace/class/dolitracecropplan.class.php');
+            }
+            $tmpCropplan = new DoliTraceCropplan($db);
+            $tmpCropplan->fetch($fk_cropplan);
+
+            // 2. Stampiamo la riga manualmente (rispettando le classi CSS di Dolibarr)
+            print '<tr>';
+            print '<td class="titlefieldcreate fieldrequired"><label>' . $langs->trans("CropPlan") . '</label></td>';
+            print '<td>';
+            print $tmpCropplan->getNomUrl(3); // Link col numero e icona
+
+            // Input hidden fondamentale per il salvataggio
+            print '<input type="hidden" name="fk_cropplan" value="' . $fk_cropplan . '">';
+            print '</td>';
+            print '</tr>';
+            // Plot of the plan, read only
+            if ((int) $tmpCropplan->fk_plot > 0 && dol_include_once('/dolifarm/class/dolifarmplot.class.php')) {
+                $tmpplot = new DoliFarmPlot($db);
+                if ($tmpplot->fetch((int) $tmpCropplan->fk_plot) > 0) {
+                    print '<tr><td>'.$langs->trans('Fkplot').'</td><td>'.$tmpplot->getNomUrl(3).'</td></tr>';
+                }
+            }
+
+            // 3. TRUCCO ROBUSTO:
+            // Impostiamo la visibilità a 0 nell'array dei campi dell'oggetto.
+            // In questo modo, quando includeremo 'commonfields_add.tpl.php' poco sotto,
+            // lui SALTERÀ questo campo (evitando di stampare doppioni o editor indesiderati).
+            $allfields['fk_cropplan']['visible'] = 0;
+        }
+        // Common attributes of the section, in the order of the section
+        $object->fields = array();
+        foreach ($fieldsofsection as $fieldkey) {
+            if (isset($allfields[$fieldkey])) {
+                $object->fields[$fieldkey] = $allfields[$fieldkey];
             }
         }
-
-        // 3. TRUCCO ROBUSTO:
-        // Impostiamo la visibilità a 0 nell'array dei campi dell'oggetto.
-        // In questo modo, quando includeremo 'commonfields_add.tpl.php' poco sotto,
-        // lui SALTERÀ questo campo (evitando di stampare doppioni o editor indesiderati).
-        $object->fields['fk_cropplan']['visible'] = 0;
+        include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_add.tpl.php';
+        if ($sectioncode == 'what') {
+            print '<tr id="dolitrace_step_hint"><td colspan="2" class="opacitymedium">'.img_picto('', 'fa-arrow-up', 'class="pictofixedwidth"').$langs->trans('OperationStepChooseType').'</td></tr>';
+        }
+        print '</tbody>';
     }
-    // Common attributes
-    include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_add.tpl.php';
+    $object->fields = $allfields;
     // Machines of the farm of the plan
     dolitraceOperationMachineFilter($db);
     // Fields of the type, time spent, lots
     print dolitraceOperationFormScript($db, true);
+    // Sections, proposed values
+    print dolitraceOperationSectionScript($db, $user, true, $prefill);
 
     // Other attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_add.tpl.php';
@@ -388,12 +427,29 @@ if (($id || $ref) && $action == 'edit') {
     if ((string) $object->fk_pheno_stage !== '' && (string) $object->fk_pheno_stage !== '0' && !isset($object->fields['fk_pheno_stage']['arrayofkeyval'][(string) $object->fk_pheno_stage])) {
         $object->fields['fk_pheno_stage']['arrayofkeyval'][(string) $object->fk_pheno_stage] = (string) $object->fk_pheno_stage;
     }
-    // Common attributes
-    include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_edit.tpl.php';
+    // Common attributes, by section (audit 02, CAMPO-02)
+    $allfields = $object->fields;
+    $sectiondefs = dolitraceOperationFormSections();
+    foreach (dolitraceOperationSectionFields($object) as $sectioncode => $fieldsofsection) {
+        $sectionopen = (!$sectiondefs[$sectioncode]['collapsible'] || dolitraceOperationSectionFilled($object, $fieldsofsection));
+        print dolitraceOperationSectionHead($sectioncode, $sectionopen);
+        print dolitraceOperationSectionBody($sectioncode, $sectionopen);
+        $object->fields = array();
+        foreach ($fieldsofsection as $fieldkey) {
+            if (isset($allfields[$fieldkey])) {
+                $object->fields[$fieldkey] = $allfields[$fieldkey];
+            }
+        }
+        include DOL_DOCUMENT_ROOT.'/core/tpl/commonfields_edit.tpl.php';
+        print '</tbody>';
+    }
+    $object->fields = $allfields;
     // Machines of the farm of the plan
     dolitraceOperationMachineFilter($db);
     // Fields of the type, time spent, lots
     print dolitraceOperationFormScript($db);
+    // Collapsible sections
+    print dolitraceOperationSectionScript($db, $user, false);
 
     // Other attributes
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_edit.tpl.php';
@@ -457,6 +513,8 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     if (!empty($frozenby)) {
         print dolitraceFrozenBanner($frozenby);
     }
+    // State of the record: to complete, to check, scheduled, ready, validated on ... by ... (audit 02, CAMPO-06)
+    print dolitraceRecordStateLine(dolitraceRecordState($db, $object), false);
 
 
     print '<div class="fichecenter">';

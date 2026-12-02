@@ -155,8 +155,13 @@ trait DoliTraceSheetPdf
 		$pdf->MultiCell($usablewidth - 90, 6, $outputlangs->convToOutputCharset($object->ref), 0, 'R');
 		$pdf->SetFont('', '', $default_font_size - 1);
 		$pdf->SetX($this->marge_gauche + 90);
-		$statuskeys = array(0 => 'Draft', 1 => 'Validated', 9 => 'Canceled');
-		$status = (isset($statuskeys[(int) $object->status]) ? $outputlangs->transnoentities($statuskeys[(int) $object->status]) : '');
+		$status = $this->sheetStatus($object, $outputlangs);
+		// Date of the validation, when the record has it
+		if ((int) $object->status == 1 && !empty($object->date_validation)) {
+			$status .= ' '.$outputlangs->transnoentities('SheetValidatedOn', dol_print_date($object->date_validation, 'day', false, $outputlangs, true));
+		} elseif ((int) $object->status == 1 && !empty($object->date_valid)) {
+			$status .= ' '.$outputlangs->transnoentities('SheetValidatedOn', dol_print_date($object->date_valid, 'day', false, $outputlangs, true));
+		}
 		$pdf->MultiCell($usablewidth - 90, 5, $outputlangs->convToOutputCharset(($status !== '' ? $status.' - ' : '').$outputlangs->transnoentities('SheetGenerated').' '.dol_print_date(dol_now(), 'day', false, $outputlangs, true)), 0, 'R');
 
 		$posy = max($pdf->GetY(), $this->marge_haute + 22) + 5;
@@ -252,6 +257,26 @@ trait DoliTraceSheetPdf
 	}
 
 	/**
+	 * Organic fields to print: when no managed farm is organic (doliFarm) only the ones with an organic value
+	 * (audit 02, CAMPO-18), so a conventional farm does not get "Non organic" or empty organic rows
+	 *
+	 * @param	CommonObject	$object		Record
+	 * @param	string[]		$fields		Organic fields
+	 * @return	string[]
+	 */
+	protected function sheetBioFields($object, array $fields)
+	{
+		dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+		if (!function_exists('dolifarmBioInUse') || dolifarmBioInUse()) {
+			return $fields;
+		}
+		return array_values(array_filter($fields, function ($field) use ($object) {
+			$value = $object->$field ?? null;
+			return !empty($value) && !in_array((string) $value, array('CONV', 'NONBIO'), true);
+		}));
+	}
+
+	/**
 	 * Value of a field as plain text, '' if empty or not enabled
 	 *
 	 * @param	CommonObject	$object			Record
@@ -289,6 +314,19 @@ trait DoliTraceSheetPdf
 		}
 		$text = $object->showOutputField($val, $key, $value, '', '', '', 0);
 		return trim(dol_string_nohtmltag($text, 1));
+	}
+
+	/**
+	 * Status of the record in the header of the sheet
+	 *
+	 * @param	CommonObject	$object			Record
+	 * @param	Translate		$outputlangs	Lang output object
+	 * @return	string
+	 */
+	protected function sheetStatus($object, $outputlangs)
+	{
+		$statuskeys = array(0 => 'Draft', 1 => 'Validated', 9 => 'Canceled');
+		return (isset($statuskeys[(int) $object->status]) ? $outputlangs->transnoentities($statuskeys[(int) $object->status]) : '');
 	}
 
 	/**

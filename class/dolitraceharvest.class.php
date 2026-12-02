@@ -162,6 +162,7 @@ class DoliTraceHarvest extends CommonObject
         
         "datec" => array("type" => "datetime", "label" => "DateCreation", "enabled" => "1", 'position' => 125, 'notnull' => 0, "visible" => "-2",),
         "date_valid" => array("type" => "datetime", "label" => "DateValidation", "enabled" => "1", 'position' => 126, 'notnull' => 0, "visible" => "-2",),
+        "fk_user_valid" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserValidation", "picto" => "user", "enabled" => "1", 'position' => 127, 'notnull' => -1, "visible" => "-2",),
         "tms" => array("type" => "timestamp", "label" => "DateModification", "enabled" => "1", 'position' => 105, 'notnull' => 0, "visible" => "-2",),
         
         "fk_user_creat" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserAuthor", "picto" => "user", "enabled" => "1", 'position' => 110, 'notnull' => 0, "visible" => "-2", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
@@ -192,6 +193,11 @@ class DoliTraceHarvest extends CommonObject
     public $tms;
     public $datec;
     public $date_valid;
+
+    /**
+     * @var int|null User who validated the harvest
+     */
+    public $fk_user_valid;
     public $fk_user_creat;
     public $fk_user_modif;
     public $note_public;
@@ -728,12 +734,10 @@ class DoliTraceHarvest extends CommonObject
                 $sql .= " ref = '".$this->db->escape($num)."',";
             }
             $sql .= " status = ".self::STATUS_VALIDATED;
-            if (!empty($this->fields['date_validation'])) {
-                $sql .= ", date_validation = '".$this->db->idate($now)."'";
-            }
-            if (!empty($this->fields['fk_user_valid'])) {
-                $sql .= ", fk_user_valid = ".((int) $user->id);
-            }
+            // Date and user of the validation (the table has date_valid, not date_validation)
+            $sql .= ", date_valid = '".$this->db->idate($now)."', fk_user_valid = ".((int) $user->id);
+            $this->date_valid = $now;
+            $this->fk_user_valid = (int) $user->id;
             $sql .= " WHERE rowid = ".((int) $this->id);
 
             dol_syslog(get_class($this)."::validate()", LOG_DEBUG);

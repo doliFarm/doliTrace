@@ -253,27 +253,14 @@ class DoliTraceTrace
 			}
 		}
 		if (isModEnabled('stock') && $user->hasRight('stock', 'lire') && (int) $obj->fk_product_out > 0 && (string) $obj->batch_number !== '') {
-			$history['stock'] = $this->getStock((int) $obj->fk_product_out, (string) $obj->batch_number);
-			$movements = $register->getMovements(array(), '', '', '', (int) $obj->fk_product_out);
-			$history['movements'] = array();
-			if (is_array($movements)) {
-				foreach ($movements as $line) {
-					if ($line['batch'] === (string) $obj->batch_number) {
-						$history['movements'][] = $line;
-					}
-				}
-			}
-			$customers = array();
-			foreach ($history['movements'] as $line) {
-				if ($line['origin'] == 'SHIPPING' && $line['thirdparty'] !== '') {
-					$customers[$line['thirdparty']] = ($customers[$line['thirdparty']] ?? 0) + (float) $line['qty_out'] - (float) $line['qty_in'];
-				}
-			}
-			$history['customers'] = $customers;
+			$history = array_merge($history, $this->getLotDownstream((int) $obj->fk_product_out, (string) $obj->batch_number));
 		}
 		if (isModEnabled('mrp') && $user->hasRight('mrp', 'read') && (int) $obj->fk_product_out > 0 && (string) $obj->batch_number !== '') {
 			$history['processing'] = $this->getProcessing((int) $obj->fk_product_out, (string) $obj->batch_number);
 		}
+		// Destinations of the lot (audit 02, CAMPO-09)
+		dol_include_once('/dolitrace/lib/dolitrace_destination.lib.php');
+		$history['destinations'] = array_values(dolitraceHarvestDestinations($this->db, (int) $obj->rowid));
 		if ($history['harvest']['status'] != 1) {
 			$history['warnings'][] = $outputlangs->transnoentities('TraceWarningNotValidated');
 		}
@@ -361,8 +348,7 @@ class DoliTraceTrace
 		// Labels of the types, as in the card of the operation (dictionary of doliFarm)
 		$types = array();
 		if (class_exists('DoliTraceOperation')) {
-			$operation = new DoliTraceOperation($this->db);
-			$types = (array) ($operation->fields['fk_operation_type']['arrayofkeyval'] ?? array());
+			$types = DoliTraceOperation::typeLabels($this->db);
 		}
 		while ($obj = $this->db->fetch_object($resql)) {
 			$lines[] = array(
@@ -563,7 +549,7 @@ class DoliTraceTrace
 	 * @param	int|null	$date			Day of the harvest, null for all the drafts of the crop plan
 	 * @return	int
 	 */
-	private function countDraftTreatments($cropplanid, $date)
+	public function countDraftTreatments($cropplanid, $date)
 	{
 		$sql = "SELECT COUNT(DISTINCT t.rowid) as nb FROM ".$this->db->prefix()."dolitrace_treatment as t";
 		$sql .= " LEFT JOIN ".$this->db->prefix()."dolitrace_treatment_target as tt ON tt.fk_treatment = t.rowid";
@@ -579,12 +565,125 @@ class DoliTraceTrace
 	}
 
 	/**
+	 * Downstream of a lot: stock now by warehouse, movements of the lot with the running balance, customers of the
+	 * shipments (quantity shipped less returns)
+	 *
+	 * @param	int		$productid	Product
+	 * @param	string	$batch		Lot
+	 * @return	array{stock:array<int,array{warehouse:string,qty:float}>,movements:array<int,array<string,mixed>>,customers:array<string,float>}
+	 */
+	public function getLotDownstream(int $productid, string $batch): array
+	{
+		$register = new DoliTraceBioRegister($this->db);
+		$res = array('stock' => $this->getStock($productid, $batch), 'movements' => array(), 'customers' => array());
+		$movements = $register->getMovements(array(), '', '', '', $productid);
+		if (is_array($movements)) {
+			foreach ($movements as $line) {
+				if ($line['batch'] === $batch) {
+					$res['movements'][] = $line;
+				}
+			}
+		}
+		foreach ($res['movements'] as $line) {
+			if ($line['origin'] == 'SHIPPING' && $line['thirdparty'] !== '') {
+				$res['customers'][$line['thirdparty']] = ($res['customers'][$line['thirdparty']] ?? 0) + (float) $line['qty_out'] - (float) $line['qty_in'];
+			}
+		}
+		return $res;
+	}
+
+	/**
+	 * Harvests by product, plot and period (audit 02, CAMPO-16), canceled ones excluded, newest first
+	 *
+	 * @param	User				$user		User
+	 * @param	array<string,mixed>	$filters	product, plot, date_start, date_end (timestamps, 0 for no limit)
+	 * @param	int					$max		Number of lines at most
+	 * @return	array<int,array<string,mixed>>|int	Harvests as find(), <0 if KO
+	 */
+	public function search(User $user, array $filters, int $max = 200)
+	{
+		$prefix = $this->db->prefix();
+		$sql = "SELECT h.rowid, h.ref, h.uuid, h.date_harvest, h.batch_number, h.qty_harvested, h.qty_unit, h.status,";
+		$sql .= " p.ref as product_ref, p.label as product_label, pl.ref as plot_ref, s.nom as farm";
+		$sql .= " FROM ".$prefix."dolitrace_harvest as h";
+		$sql .= " INNER JOIN ".$prefix."dolitrace_cropplan as cp ON cp.rowid = h.fk_cropplan";
+		$sql .= " LEFT JOIN ".$prefix."dolifarm_plot as pl ON pl.rowid = cp.fk_plot";
+		$sql .= " LEFT JOIN ".$prefix."societe as s ON s.rowid = cp.fk_soc";
+		$sql .= " LEFT JOIN ".$prefix."product as p ON p.rowid = h.fk_product_out";
+		$sql .= " WHERE h.entity IN (".getEntity('dolitraceharvest').") AND (h.status IS NULL OR h.status <> 9)";
+		if ((int) ($filters['product'] ?? 0) > 0) {
+			$sql .= " AND h.fk_product_out = ".((int) $filters['product']);
+		}
+		if ((int) ($filters['plot'] ?? 0) > 0) {
+			$sql .= " AND cp.fk_plot = ".((int) $filters['plot']);
+		}
+		if ((int) ($filters['date_start'] ?? 0) > 0) {
+			$sql .= " AND h.date_harvest >= '".$this->db->idate((int) $filters['date_start'])."'";
+		}
+		if ((int) ($filters['date_end'] ?? 0) > 0) {
+			$sql .= " AND h.date_harvest <= '".$this->db->idate((int) $filters['date_end'])."'";
+		}
+		$sql .= dolifarmSqlSocFilter($user, 'cp.fk_soc');
+		$sql .= " ORDER BY h.date_harvest DESC, h.rowid DESC";
+		$sql .= $this->db->plimit($max);
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			$this->error = $this->db->lasterror();
+			return -1;
+		}
+		$lines = array();
+		while ($obj = $this->db->fetch_object($resql)) {
+			$lines[] = array(
+				'id' => (int) $obj->rowid, 'ref' => (string) $obj->ref, 'uuid' => (string) $obj->uuid, 'date' => $this->db->jdate($obj->date_harvest),
+				'batch' => (string) $obj->batch_number, 'qty' => $obj->qty_harvested !== null ? (float) $obj->qty_harvested : null, 'unit' => (string) $obj->qty_unit,
+				'status' => (int) $obj->status, 'product' => trim($obj->product_ref.' '.$obj->product_label), 'plot' => (string) $obj->plot_ref, 'farm' => (string) $obj->farm,
+			);
+		}
+		$this->db->free($resql);
+		return $lines;
+	}
+
+	/**
+	 * Products and plots of the harvests the user can see, for the filters of the search
+	 *
+	 * @param	User	$user	User
+	 * @return	array{products:array<int,string>,plots:array<int,string>}
+	 */
+	public function getSearchChoices(User $user): array
+	{
+		$prefix = $this->db->prefix();
+		$res = array('products' => array(), 'plots' => array());
+		$sql = "SELECT DISTINCT h.fk_product_out, p.ref as product_ref, p.label as product_label, cp.fk_plot, pl.ref as plot_ref, pl.label as plot_label";
+		$sql .= " FROM ".$prefix."dolitrace_harvest as h INNER JOIN ".$prefix."dolitrace_cropplan as cp ON cp.rowid = h.fk_cropplan";
+		$sql .= " LEFT JOIN ".$prefix."product as p ON p.rowid = h.fk_product_out LEFT JOIN ".$prefix."dolifarm_plot as pl ON pl.rowid = cp.fk_plot";
+		$sql .= " WHERE h.entity IN (".getEntity('dolitraceharvest').") AND (h.status IS NULL OR h.status <> 9)";
+		$sql .= dolifarmSqlSocFilter($user, 'cp.fk_soc');
+		$resql = $this->db->query($sql);
+		if (!$resql) {
+			dol_syslog(__METHOD__.' '.$this->db->lasterror(), LOG_ERR);
+			return $res;
+		}
+		while ($obj = $this->db->fetch_object($resql)) {
+			if ((int) $obj->fk_product_out > 0) {
+				$res['products'][(int) $obj->fk_product_out] = trim($obj->product_ref.' - '.$obj->product_label, ' -');
+			}
+			if ((int) $obj->fk_plot > 0) {
+				$res['plots'][(int) $obj->fk_plot] = trim($obj->plot_ref.' - '.$obj->plot_label, ' -');
+			}
+		}
+		$this->db->free($resql);
+		asort($res['products']);
+		asort($res['plots']);
+		return $res;
+	}
+
+	/**
 	 * Lot of a finished product made by manufacturing orders (module MRP): the orders, and the lots they consumed.
 	 * Several levels: a consumed lot made by another order (for example the oils of a blend) is followed back to the
 	 * lots of harvest, up to MAX_LEVELS levels; a lot already seen is not followed again.
 	 *
 	 * @param	string	$lot	Lot of the finished product
-	 * @return	array{lot:string,product:string,mos:array<int,array{id:int,ref:string,level:int}>,origins:array<int,array{product:int,batch:string}>,intermediate:array<int,array{product:string,batch:string,level:int}>,levels:int}|array{}
+	 * @return	array{lot:string,product:string,product_id:int,mos:array<int,array{id:int,ref:string,level:int}>,origins:array<int,array{product:int,batch:string}>,intermediate:array<int,array{product:string,batch:string,level:int}>,levels:int}|array{}
 	 */
 	public function getProcessedLot(string $lot): array
 	{
@@ -597,6 +696,7 @@ class DoliTraceTrace
 		$origins = array();
 		$intermediate = array();
 		$product = '';
+		$productid = 0;
 		$levels = 0;
 		$seen = array();
 		// Lots to follow at this level: the first one by its code only (the product is not known), the others by product and code
@@ -620,6 +720,7 @@ class DoliTraceTrace
 			while ($obj = $this->db->fetch_object($resql)) {
 				if ($level == 1) {
 					$product = ($product !== '' ? $product : (string) $obj->product_label);
+					$productid = ($productid > 0 ? $productid : (int) $obj->fk_product);
 				} else {
 					$intermediate[$obj->fk_product.'|'.$obj->batch] = array('product' => trim($obj->product_ref.' - '.$obj->product_label, ' -'), 'batch' => (string) $obj->batch, 'level' => $level - 1);
 				}
@@ -651,7 +752,7 @@ class DoliTraceTrace
 		if (empty($mos)) {
 			return array();
 		}
-		return array('lot' => $lot, 'product' => $product, 'mos' => array_values($mos), 'origins' => $origins, 'intermediate' => array_values($intermediate), 'levels' => $levels);
+		return array('lot' => $lot, 'product' => $product, 'product_id' => $productid, 'mos' => array_values($mos), 'origins' => $origins, 'intermediate' => array_values($intermediate), 'levels' => $levels);
 	}
 
 	/**

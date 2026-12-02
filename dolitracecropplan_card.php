@@ -804,7 +804,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
             $urlsource = $_SERVER["PHP_SELF"]."?id=".$object->id;
             $genallowed = $permissiontoread; // If you can read, you can build the PDF to read content
             $delallowed = $permissiontoadd; // If you can create/edit, you can remove a file on card
-            print $formfile->showdocuments('dolitrace:DoliTraceCropplan', $object->element.'/'.$objref, $filedir, $urlsource, $genallowed, $delallowed, $object->model_pdf, 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
+            print $formfile->showdocuments('dolitrace:DoliTraceCropplan', $object->element.'/'.$objref, $filedir, $urlsource, $genallowed, $delallowed, ($object->model_pdf ? $object->model_pdf : getDolGlobalString('CROPPLAN_ADDON_PDF', 'scheda_dolitracecropplan')), 1, 0, 0, 28, 0, '', '', '', $langs->defaultlang);
         }
 
         // Show links to link elements

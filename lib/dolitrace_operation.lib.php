@@ -338,6 +338,262 @@ jQuery(function($) {'.$register.'
 }
 
 /**
+ * Sections of the form of the operation, in order (audit 02, CAMPO-02): what and where, when and who, details of the
+ * type, then the observed weather and the area and costs, which can be closed
+ *
+ * @return	array<string,array{label:string,fields:string[],collapsible:bool}>
+ */
+function dolitraceOperationFormSections()
+{
+	return array(
+		'what' => array('label' => 'OperationStepWhat', 'collapsible' => false, 'fields' => array('fk_cropplan', 'fk_operation_type', 'label')),
+		'when' => array('label' => 'OperationStepWhen', 'collapsible' => false, 'fields' => array('date_op', 'date_op_end', 'duration_min', 'fk_user_operator', 'fk_machine')),
+		'details' => array('label' => 'OperationStepDetails', 'collapsible' => false, 'fields' => array('fk_pheno_stage', 'fk_adversity', 'depth_cm', 'fk_product', 'batch_input', 'seed_status', 'bdsb_ref', 'bdsb_date', 'qty_used', 'water_vol_ha', 'irrigation_method', 'water_volume', 'irrigated_area', 'fertigation', 'fk_treatment')),
+		'weather' => array('label' => 'OperationStepWeather', 'collapsible' => true, 'fields' => array('weather_cond', 'weather_obs_date', 'weather_obs_temp', 'weather_obs_wind', 'weather_obs_rh')),
+		'costs' => array('label' => 'OperationStepCosts', 'collapsible' => true, 'fields' => array('area_ha', 'cost_material', 'cost_manpower', 'cost_energy', 'cost_service')),
+	);
+}
+
+/**
+ * Fields of the form of each section: the fields shown in the form that are not in a section go into the details
+ *
+ * @param	DoliTraceOperation	$object	Operation
+ * @return	array<string,string[]>	Section => fields
+ */
+function dolitraceOperationSectionFields($object)
+{
+	$res = array();
+	$placed = array();
+	foreach (dolitraceOperationFormSections() as $code => $section) {
+		$res[$code] = $section['fields'];
+		$placed = array_merge($placed, $section['fields']);
+	}
+	foreach ($object->fields as $key => $val) {
+		$visible = abs((int) $val['visible']);
+		if (!in_array($key, $placed, true) && in_array($visible, array(1, 3, 6), true)) {
+			$res['details'][] = $key;
+		}
+	}
+	return $res;
+}
+
+/**
+ * Header of a section of the form, in a tbody of its own: the rows of the section are in the next tbody
+ * (dolitraceOperationSectionBody()), so that a section can be hidden or closed as a whole
+ *
+ * @param	string	$code	Section
+ * @param	bool	$open	Collapsible section shown open
+ * @return	string	HTML
+ */
+function dolitraceOperationSectionHead($code, $open = true)
+{
+	global $langs;
+
+	$sections = dolitraceOperationFormSections();
+	$section = $sections[$code];
+	$out = '<tbody class="dolitrace-step-head" data-section="'.$code.'"><tr class="liste_titre'.($section['collapsible'] ? ' cursorpointer dolitrace-step-toggle' : '').'">';
+	$out .= '<td colspan="2">';
+	if ($section['collapsible']) {
+		$out .= '<span class="fas fa-chevron-'.($open ? 'down' : 'right').' pictofixedwidth dolitrace-step-arrow"></span>';
+	}
+	$out .= $langs->trans($section['label']).'</td></tr></tbody>';
+	return $out;
+}
+
+/**
+ * Opening of the tbody of the rows of a section
+ *
+ * @param	string	$code	Section
+ * @param	bool	$open	Shown (a collapsible section closed: hidden)
+ * @return	string	HTML
+ */
+function dolitraceOperationSectionBody($code, $open = true)
+{
+	return '<tbody class="dolitrace-step-body" data-section="'.$code.'"'.($open ? '' : ' style="display: none"').'>';
+}
+
+/**
+ * Whether one of the fields of a section has a value (request or object): a collapsible section is then shown open
+ *
+ * @param	DoliTraceOperation	$object	Operation
+ * @param	string[]			$fields	Fields
+ * @return	bool
+ */
+function dolitraceOperationSectionFilled($object, array $fields)
+{
+	foreach ($fields as $field) {
+		$value = (GETPOSTISSET($field) ? GETPOST($field, 'alphanohtml') : ($object->$field ?? null));
+		if ($value !== null && $value !== '' && (string) $value !== '0' && (string) $value !== '-1') {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Values proposed in a new operation (audit 02, CAMPO-03): area and farm of each plan, last operator of each plan,
+ * last machine of each farm for each type
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	User	$user	User
+ * @return	array{area:array<int,float>,operator:array<int,int>,machine:array<string,int>,farm:array<int,int>}
+ */
+function dolitraceOperationPrefillData($db, $user)
+{
+	dol_include_once('/dolifarm/lib/dolifarm_access.lib.php');
+	$p = $db->prefix();
+	$res = array('area' => array(), 'operator' => array(), 'machine' => array(), 'farm' => array());
+	$socfilter = dolifarmSqlSocFilter($user, 'cp.fk_soc');
+	$rows = function ($sql) use ($db) {
+		$out = array();
+		$resql = $db->query($sql);
+		if ($resql) {
+			while ($obj = $db->fetch_object($resql)) {
+				$out[] = $obj;
+			}
+			$db->free($resql);
+		} else {
+			dol_syslog('dolitraceOperationPrefillData '.$db->lasterror(), LOG_ERR);
+		}
+		return $out;
+	};
+	// Area of the plot of the plan, as fillCosts() uses it when the area of the operation is empty
+	$sql = "SELECT cp.rowid, cp.fk_soc, pl.size_conducted, pl.size_total FROM ".$p."dolitrace_cropplan as cp LEFT JOIN ".$p."dolifarm_plot as pl ON pl.rowid = cp.fk_plot";
+	$sql .= " WHERE cp.entity IN (".getEntity('dolitracecropplan').") AND cp.status <> 9".$socfilter;
+	foreach ($rows($sql) as $obj) {
+		$area = ((float) $obj->size_conducted > 0 ? (float) $obj->size_conducted : (float) $obj->size_total);
+		if ($area > 0) {
+			$res['area'][(int) $obj->rowid] = $area;
+		}
+		$res['farm'][(int) $obj->rowid] = (int) $obj->fk_soc;
+	}
+	// Last operation with an operator in each plan
+	$sql = "SELECT o.fk_cropplan, o.fk_user_operator FROM ".$p."dolitrace_operation as o INNER JOIN (SELECT o2.fk_cropplan, MAX(o2.rowid) as lastid FROM ".$p."dolitrace_operation as o2";
+	$sql .= " WHERE o2.entity IN (".getEntity('dolitraceoperation').") AND o2.fk_user_operator > 0 AND o2.status <> 9 GROUP BY o2.fk_cropplan) as x ON x.lastid = o.rowid";
+	foreach ($rows($sql) as $obj) {
+		if (isset($res['farm'][(int) $obj->fk_cropplan])) {
+			$res['operator'][(int) $obj->fk_cropplan] = (int) $obj->fk_user_operator;
+		}
+	}
+	// Last operation with a machine of each farm for each type
+	$sql = "SELECT cp.fk_soc, o.fk_operation_type, o.fk_machine FROM ".$p."dolitrace_operation as o INNER JOIN ".$p."dolitrace_cropplan as cp ON cp.rowid = o.fk_cropplan";
+	$sql .= " INNER JOIN (SELECT cp2.fk_soc, o2.fk_operation_type, MAX(o2.rowid) as lastid FROM ".$p."dolitrace_operation as o2 INNER JOIN ".$p."dolitrace_cropplan as cp2 ON cp2.rowid = o2.fk_cropplan";
+	$sql .= " WHERE o2.entity IN (".getEntity('dolitraceoperation').") AND o2.fk_machine > 0 AND o2.status <> 9 GROUP BY cp2.fk_soc, o2.fk_operation_type) as x ON x.lastid = o.rowid";
+	$sql .= " WHERE 1 = 1".$socfilter;
+	foreach ($rows($sql) as $obj) {
+		$res['machine'][((int) $obj->fk_soc).'|'.$obj->fk_operation_type] = (int) $obj->fk_machine;
+	}
+	return $res;
+}
+
+/**
+ * Script of the sections of the form: collapsible sections; for a new operation the sections after the first one are
+ * shown when the type is chosen, and the operator, the machine and the area of the plan are proposed
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	User	$user	User
+ * @param	bool	$create		New operation
+ * @param	bool	$prefill	The operator was set by the page (not chosen by the user): it can be replaced
+ * @return	string	HTML
+ */
+function dolitraceOperationSectionScript($db, $user, $create, $prefill = false)
+{
+	global $langs;
+
+	$data = ($create ? dolitraceOperationPrefillData($db, $user) : array('area' => array(), 'operator' => array(), 'machine' => array(), 'farm' => array()));
+	return '<script>
+jQuery(function($) {
+	// Collapsible sections
+	$(".dolitrace-step-toggle").on("click", function() {
+		var code = $(this).closest("tbody").data("section");
+		var $body = $("tbody.dolitrace-step-body[data-section=" + code + "]");
+		$body.toggle();
+		$(this).find(".dolitrace-step-arrow").toggleClass("fa-chevron-down", $body.is(":visible")).toggleClass("fa-chevron-right", !$body.is(":visible"));
+	});
+	var create = '.($create ? 'true' : 'false').';
+	var planArea = '.json_encode((object) array_map(static function ($ha) use ($langs) {
+		return price($ha, 0, $langs, 0, -1, -1);
+	}, $data['area'])).';
+	var planOperator = '.json_encode((object) $data['operator']).';
+	var planFarm = '.json_encode((object) $data['farm']).';
+	var lastMachine = '.json_encode((object) $data['machine']).';
+	var areaText = '.json_encode($langs->transnoentities('OperationPlanArea', '%s')).';
+	var areaHint = '.json_encode($langs->transnoentities('OperationAreaFromPlan', '%s')).';
+	var $plan = $("select[name=fk_cropplan], input[name=fk_cropplan]").first();
+	var $type = $("[name=fk_operation_type]");
+	function planId() {
+		return parseInt($plan.val(), 10) || 0;
+	}
+	// Area of the plan under the plan and as hint of the area (empty: the area of the plan is used)
+	function showArea() {
+		if (!create) {
+			return;
+		}
+		var area = planArea[planId()];
+		var $info = $("#dolitrace_plan_area");
+		if (!$info.length) {
+			$info = $("<div id=\"dolitrace_plan_area\" class=\"opacitymedium small\"></div>");
+			$plan.closest("td").append($info);
+		}
+		$info.text(area ? areaText.replace("%s", area) : "");
+		$("[name=area_ha]").attr("placeholder", area ? areaHint.replace("%s", area) : "").css("min-width", area ? "11em" : "");
+	}
+	// A value proposed is replaced when the plan or the type changes; a value chosen by the user is kept
+	function propose($field, value) {
+		if (!$field.length) {
+			return;
+		}
+		var current = String(parseInt($field.val(), 10) || 0);
+		if (current !== "0" && current !== $field.data("proposed")) {
+			return;
+		}
+		if (value && $field.find("option[value=" + parseInt(value, 10) + "]").length) {
+			$field.val(String(value)).trigger("change");
+			$field.data("proposed", String(value));
+		}
+	}
+	function proposeValues() {
+		if (!create) {
+			return;
+		}
+		propose($("select[name=fk_user_operator]"), planOperator[planId()]);
+		var farm = planFarm[planId()] || 0;
+		propose($("select[name=fk_machine]"), lastMachine[farm + "|" + ($type.val() || "")]);
+	}
+	// New operation: the sections after the first one when the type is chosen
+	function showSteps() {
+		if (!create) {
+			return;
+		}
+		var type = $type.val() || "";
+		var ready = (type !== "" && type !== "-1" && type !== "0");
+		$("tbody.dolitrace-step-head, tbody.dolitrace-step-body").each(function() {
+			var code = $(this).data("section");
+			if (code === "what") {
+				return;
+			}
+			var $arrow = $("tbody.dolitrace-step-head[data-section=" + code + "] .dolitrace-step-arrow");
+			if ($(this).hasClass("dolitrace-step-body") && $arrow.length) {
+				$(this).toggle(ready && $arrow.hasClass("fa-chevron-down"));
+				return;
+			}
+			$(this).toggle(ready);
+		});
+		$("#dolitrace_step_hint").toggle(!ready);
+	}
+	if (create && '.($prefill ? 'true' : 'false').') {
+		$("select[name=fk_user_operator]").data("proposed", String(parseInt($("select[name=fk_user_operator]").val(), 10) || 0));
+	}
+	$plan.on("change", function() { showArea(); proposeValues(); });
+	$type.on("change", function() { showSteps(); proposeValues(); });
+	showArea();
+	showSteps();
+	proposeValues();
+});
+</script>';
+}
+
+/**
  * Production plan and plot of an operation, for the reference block of the card
  *
  * @param	DoliDB	$db		Database handler
@@ -382,7 +638,7 @@ function dolitraceOperationCostSource($db, $object)
 	if (!((float) $object->area_ha > 0)) {
 		return array($langs->trans('OperationCostsNoArea'), 'warnings');
 	}
-	$types = $object->fields['fk_operation_type']['arrayofkeyval'] ?? array();
+	$types = DoliTraceOperation::typeLabels($db);
 	$typelabel = $types[(string) $object->fk_operation_type] ?? (string) $object->fk_operation_type;
 	dol_include_once('/dolitrace/lib/dolitrace_treatment.lib.php');
 	$plan = dolitraceTreatmentCropPlan($db, (int) $object->fk_cropplan);

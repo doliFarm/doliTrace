@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.7.0';
+		$this->version = '1.8.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -452,6 +452,22 @@ class modDolitrace extends DolibarrModules
 			'user' => 2,
 			'object' => 'DoliTraceCropplan'
 		);
+		// Records to check of all the farms (audit 02, CAMPO-11)
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
+			'type' => 'left',
+			'titre' => 'ReviewMenu',
+			'prefix' => img_picto('', 'fa-clipboard-check', 'class="paddingright pictofixedwidth valignmiddle"'),
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_review',
+			'url' => '/dolitrace/dolitrace_review.php',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "read") || $user->hasRight("dolitrace", "dolitraceharvest", "read") || $user->hasRight("dolitrace", "dolitracetreatment", "read")',
+			'target' => '',
+			'user' => 2,
+		);
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
 			'type' => 'left',
@@ -671,7 +687,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitrace_bioregister.php',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "read") || $user->hasRight("dolitrace", "dolitracebioinspection", "read")',
 			'target' => '',
 			'user' => 2,
@@ -686,7 +702,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitrace_bioregister.php',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "read")',
 			'target' => '',
 			'user' => 2,
@@ -701,7 +717,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitracebioinspection_list.php',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitracebioinspection", "read")',
 			'target' => '',
 			'user' => 2,
@@ -715,7 +731,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitracebioinspection_card.php?action=create',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitracebioinspection", "write")',
 			'target' => '',
 			'user' => 2,
@@ -876,6 +892,12 @@ class modDolitrace extends DolibarrModules
 			return -1; // Do not activate module if error 'not allowed' returned when loading module SQL queries (the _load_table run sql with run_sql with the error allowed parameter set to 'default')
 		}
 
+		// Organic farming in use (doliFarm), read by the menu Organic (audit 02, CAMPO-18)
+		dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+		if (function_exists('dolifarmBioRefreshInUse')) {
+			dolifarmBioRefreshInUse($this->db);
+		}
+
 		// Stories of the farm and of the product, shown on the public traceability page
 		include_once DOL_DOCUMENT_ROOT.'/core/class/extrafields.class.php';
 		$extrafields = new ExtraFields($this->db);
@@ -885,6 +907,12 @@ class modDolitrace extends DolibarrModules
 				$this->error = $extrafields->error;
 				return -1;
 			}
+		}
+		// Code of the process of a bill of materials, in the lots made by its manufacturing orders (281126A1-E01, D5)
+		$result = $extrafields->addExtraField('dolitrace_process_code', 'DolitraceProcessCode', 'varchar', 1120, '8', 'bom', 0, 0, '', '', 1, '', '1', 'DolitraceProcessCodeHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("bom")');
+		if ($result < 0) {
+			$this->error = $extrafields->error;
+			return -1;
 		}
 		// Expected yield of a finished product: units for 100 units of raw material of harvest (manufacturing orders)
 		$result = $extrafields->addExtraField('dolitrace_yield_expected', 'DolitraceYieldExpected', 'double', 1110, '24,4', 'product', 0, 0, '', '', 1, '', '1', 'DolitraceYieldExpectedHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("mrp")');
@@ -908,42 +936,26 @@ class modDolitrace extends DolibarrModules
 
 		$sql = array();
 
-		// Document templates
-		$moduledir = dol_sanitizeFileName('dolitrace');
-		$myTmpObjects = array();
-		$myTmpObjects['DoliTraceHarvest'] = array('includerefgeneration' => 0, 'includedocgeneration' => 0);
-
-		foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
-			if ($myTmpObjectArray['includerefgeneration']) {
-				$src = DOL_DOCUMENT_ROOT.'/install/doctemplates/'.$moduledir.'/template_dolitraceharvests.odt';
-				$dirodt = DOL_DATA_ROOT.($conf->entity > 1 ? '/'.$conf->entity : '').'/doctemplates/'.$moduledir;
-				$dest = $dirodt.'/template_dolitraceharvests.odt';
-
-				if (file_exists($src) && !file_exists($dest)) {
-					require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
-					dol_mkdir($dirodt);
-					$result = dol_copy($src, $dest, '0', 0);
-					if ($result < 0) {
-						$langs->load("errors");
-						$this->error = $langs->trans('ErrorFailToCopyFile', $src, $dest);
-						return 0;
-					}
-				}
-
-				$sql = array_merge($sql, array(
-					"DELETE FROM ".$this->db->prefix()."document_model WHERE nom = 'standard_".strtolower($myTmpObjectKey)."' AND type = '".$this->db->escape(strtolower($myTmpObjectKey))."' AND entity = ".((int) $conf->entity),
-					"INSERT INTO ".$this->db->prefix()."document_model (nom, type, entity) VALUES('standard_".strtolower($myTmpObjectKey)."', '".$this->db->escape(strtolower($myTmpObjectKey))."', ".((int) $conf->entity).")",
-					"DELETE FROM ".$this->db->prefix()."document_model WHERE nom = 'generic_".strtolower($myTmpObjectKey)."_odt' AND type = '".$this->db->escape(strtolower($myTmpObjectKey))."' AND entity = ".((int) $conf->entity),
-					"INSERT INTO ".$this->db->prefix()."document_model (nom, type, entity) VALUES('generic_".strtolower($myTmpObjectKey)."_odt', '".$this->db->escape(strtolower($myTmpObjectKey))."', ".((int) $conf->entity).")"
-				));
-			}
+		// Document templates: only the one page sheets of doliTrace (1.8.0). The models generated by ModuleBuilder (commercial
+		// layout, ODT) were removed: disabled, and the records and the settings that chose them go back to the sheet
+		$doctypes = array('dolitraceoperation', 'dolitraceharvest', 'dolitracecropplan');
+		$doctypesin = "'".implode("','", $doctypes)."'";
+		$sql[] = "DELETE FROM ".$this->db->prefix()."document_model WHERE type IN (".$doctypesin.") AND (nom LIKE 'standard\\_%' OR nom LIKE 'generic\\_%')";
+		foreach (array('operation', 'harvest', 'cropplan') as $table) {
+			$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_".$table." SET model_pdf = NULL WHERE model_pdf LIKE 'standard\\_%' OR model_pdf LIKE 'generic\\_%'";
 		}
+		$sql[] = "DELETE FROM ".$this->db->prefix()."const WHERE name IN ('OPERATION_ADDON_PDF', 'HARVEST_ADDON_PDF', 'CROPPLAN_ADDON_PDF') AND (value LIKE 'standard\\_dolitrace%' OR value LIKE 'generic\\_dolitrace%')";
 		// Growth stage "0" saved from the empty choice of the list before 1.5.12: no stage
 		$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET fk_pheno_stage = NULL WHERE fk_pheno_stage = '0'";
 		// Operations created without status before 1.5.15: drafts
 		$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET status = 0 WHERE status IS NULL";
-		// One page sheets of operations and harvests (1.5.17), the default models
-		foreach (array('dolitraceoperation', 'dolitraceharvest') as $doctype) {
+		// Demo operations imported before 1.2.0 with codes that are not in the dictionary of the types (audit 02, CAMPO-04):
+		// the codes of the dictionary, as in the demo script since then
+		foreach (array('OP_SOIL_PLOW' => 'SOIL_PLOWING', 'OP_SOIL_HARROW_ROT' => 'SOIL_REFINING', 'OP_SOWING_PRECISION' => 'PLANTING', 'OP_MONITOR_PEST' => 'SCOUTING') as $old => $new) {
+			$sql[] = "UPDATE ".$this->db->prefix()."dolitrace_operation SET fk_operation_type = '".$new."' WHERE fk_operation_type = '".$old."'";
+		}
+		// One page sheets of operations and harvests (1.5.17) and production plans (1.8.0), the default models
+		foreach ($doctypes as $doctype) {
 			$sql[] = "DELETE FROM ".$this->db->prefix()."document_model WHERE nom = 'scheda_".$doctype."' AND type = '".$doctype."' AND entity = ".((int) $conf->entity);
 			$sql[] = "INSERT INTO ".$this->db->prefix()."document_model (nom, type, entity, libelle) VALUES('scheda_".$doctype."', '".$doctype."', ".((int) $conf->entity).", 'Scheda')";
 		}

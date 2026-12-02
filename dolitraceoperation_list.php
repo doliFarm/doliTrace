@@ -74,6 +74,7 @@ include_once DOL_DOCUMENT_ROOT.'/core/lib/company.lib.php';
 // Load module libraries
 include_once __DIR__.'/class/dolitraceoperation.class.php';
 dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
 // [ROBUST] Include linked classes to ensure showOutputField works for Foreign Keys (es. CropPlan)
 include_once __DIR__.'/class/dolitracecropplan.class.php'; 
 
@@ -112,6 +113,8 @@ $pagenext = $page + 1;
 
 // Initialize technical objects
 $object = new DoliTraceOperation($db);
+// Types disabled in the dictionary: their label in the list and in the search, not the code
+$object->fields['fk_operation_type']['arrayofkeyval'] = DoliTraceOperation::typeLabels($db);
 $extrafields = new ExtraFields($db);
 $diroutputmassaction = $conf->dolitrace->dir_output.'/temp/massgeneration/'.$user->id;
 $hookmanager->initHooks(array($contextpage));   // Note that conf->hooks_modules contains array of activated contexes
@@ -724,7 +727,7 @@ while ($i < $imaxinloop) {
                 print '>';
                 
                 if ($key == 'status') {
-                    print $object->getLibStatut(5);
+                    print dolitraceListStateBadge($db, $object);
                 } elseif ($key == 'rowid') {
                     print $object->showOutputField($val, $key, (string) $object->id, '');
                 } else {
