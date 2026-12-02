@@ -190,11 +190,15 @@ function dolitraceLotBioStatus($db, $productid, $batch)
 
 /**
  * Data for the lot proposed on the page of the production: lots of harvest already consumed or in stock for the raw
- * materials of the order (with base and organic status), products of the lines to produce
+ * materials of the order (with base and organic status), products of the lines to produce.
+ * Format of the lot (setup DOLITRACE_MO_LOT_FORMAT, decision D5 of audit 02): 'product', lot of harvest + reference
+ * of the product (281126A1-OLIO); 'process', lot of harvest + code of the process + number (281126A1-E01): the code is
+ * the one of the bill of materials of the order (extrafield), otherwise the first letter of its label; the number
+ * follows the lots already made with the same base and code.
  *
  * @param	DoliDB	$db		Database handler
  * @param	Mo		$mo		Manufacturing order
- * @return	array{lots:array<string,array{base:string,status:string}>,consumed:string[],produce:array<int,string>}
+ * @return	array{lots:array<string,array{base:string,status:string}>,consumed:string[],produce:array<int,string>,format?:string,code?:string,used?:string[]}
  */
 function dolitraceMoLotData($db, $mo)
 {
@@ -240,7 +244,49 @@ function dolitraceMoLotData($db, $mo)
 	$data['consumed'] = array_values(array_filter($data['consumed'], function ($batch) use ($data) {
 		return isset($data['lots'][$batch]);
 	}));
+	if (getDolGlobalString('DOLITRACE_MO_LOT_FORMAT') == 'process' && !empty($data['lots'])) {
+		$data['format'] = 'process';
+		$data['code'] = dolitraceMoProcessCode($db, $mo);
+		// Lots already made with this code (all products), to follow the number
+		$data['used'] = array();
+		$like = "'%-".$db->escape($data['code'])."%'";
+		$sql = "SELECT DISTINCT batch FROM ".$p."product_lot WHERE batch LIKE ".$like." AND entity IN (".getEntity('product_lot').")";
+		$sql .= " UNION SELECT DISTINCT batch FROM ".$p."mrp_production WHERE role IN ('produced', 'toproduce') AND batch LIKE ".$like." AND fk_mo <> ".((int) $mo->id);
+		$resql = $db->query($sql);
+		while ($resql && ($obj = $db->fetch_object($resql))) {
+			$data['used'][] = (string) $obj->batch;
+		}
+	}
 	return $data;
+}
+
+/**
+ * Code of the process of a manufacturing order for the lots it makes: extrafield of its bill of materials, otherwise
+ * the first letter of the label (or reference) of the bill, otherwise P
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	Mo		$mo		Manufacturing order
+ * @return	string	Letters and digits, upper case, at most 8
+ */
+function dolitraceMoProcessCode($db, $mo)
+{
+	$code = '';
+	if ((int) $mo->fk_bom > 0) {
+		$p = $db->prefix();
+		$sql = "SELECT b.ref, b.label, ef.dolitrace_process_code FROM ".$p."bom_bom as b LEFT JOIN ".$p."bom_bom_extrafields as ef ON ef.fk_object = b.rowid WHERE b.rowid = ".((int) $mo->fk_bom);
+		$resql = $db->query($sql);
+		if (!$resql) {
+			// Extrafield created at the activation of doliTrace 1.8.0
+			$resql = $db->query("SELECT b.ref, b.label, '' as dolitrace_process_code FROM ".$p."bom_bom as b WHERE b.rowid = ".((int) $mo->fk_bom));
+		}
+		if ($resql && ($obj = $db->fetch_object($resql))) {
+			$code = preg_replace('/[^A-Z0-9]/', '', strtoupper(dol_string_unaccent((string) $obj->dolitrace_process_code)));
+			if ($code === '') {
+				$code = substr(preg_replace('/[^A-Z]/', '', strtoupper(dol_string_unaccent((string) ($obj->label !== '' && $obj->label !== null ? $obj->label : $obj->ref)))), 0, 1);
+			}
+		}
+	}
+	return ($code !== '' ? substr($code, 0, 8) : 'P');
 }
 
 /**
@@ -271,10 +317,22 @@ function dolitraceMoLotScript(array $data)
 		var keys = Object.keys(statuses);
 		var suffix = (keys.length === 1 && (keys[0] === 'BIO' || keys[0] === 'INCONV')) ? '-' + keys[0] : '';
 		var base = data.lots[lots[0]].base;
+		// Format 'process': code of the process and next number for this base (281126A1-E01)
+		var number = '';
+		if (data.format === 'process') {
+			var max = 0, prefix = base + '-' + data.code;
+			(data.used || []).forEach(function (b) {
+				if (b.indexOf(prefix) === 0) {
+					var m = b.substring(prefix.length).match(/^(\d+)/);
+					if (m) { max = Math.max(max, parseInt(m[1], 10)); }
+				}
+			});
+			number = data.code + String(max + 1).padStart(2, '0');
+		}
 		$('input[name^="batchtoproduce-"]').each(function () {
 			var line = (this.name.split('-')[1] || '');
-			var part = data.produce[line];
-			if (part === undefined) { return; }
+			var part = (data.format === 'process' ? number : data.produce[line]);
+			if (data.produce[line] === undefined) { return; }
 			var proposed = base + (part !== '' ? '-' + part : '') + suffix;
 			var now = $.trim($(this).val());
 			if (now === '' || now === $(this).attr('data-dolitrace-proposed')) {

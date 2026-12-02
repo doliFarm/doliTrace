@@ -1067,3 +1067,34 @@ DestHelpWaste = Sortie de stock immédiate du lot ; le motif est obligatoire.
 HarvestWarnSafety = Délai avant récolte en cours à la date de la récolte : %s (traitement %s du %s, %s jours, récolte possible à partir du %s)
 HarvestWarnDraftTreatments = Il y a %s traitements brouillons sur le plan de production jusqu'à la date de la récolte : les vérifier et les valider avant la récolte
 TraceSectionDestinations = Destinations du lot
+
+# Search by product, plot and period, visual history of the lot (audit 02, CAMPO-16)
+TraceSearchBy = Ou chercher par
+TraceChainOrigin = Origine
+TraceChainField = Champ
+TraceChainOperations = %s opérations
+TraceChainTreatments = %s traitements et fertilisations
+TraceChainHarvest = Récolte
+TraceChainProcessing = Transformation
+TraceChainOrders = %s ordres de fabrication
+TraceChainNoProcessing = Aucune
+TraceChainProducedLots = %s lots produits
+TraceChainStock = Entrepôt
+TraceChainSales = Ventes et destinations
+TraceChainCustomers = %s clients
+TraceChainNoSale = Aucune vente
+TraceChainDestinations = %s destinations
+TraceChainHarvests = Récoltes d'origine
+TraceChainHarvestsCount = %s récoltes
+TraceChainLevels = sur %s niveaux
+TraceChainFinishedLot = Lot fini
+TraceSectionFinishedLot = Stock et ventes du lot fini %s
+TraceSectionHarvestsOfOrigin = Récoltes d'origine
+
+# Lot proposed in manufacturing orders (audit 02, decision D5)
+DOLITRACE_MO_LOT_FORMAT = Lot proposé dans les ordres de fabrication
+DOLITRACE_MO_LOT_FORMATHelp = Nom proposé pour le lot du produit fini quand la production est enregistrée. Lot + produit : lot de la récolte et référence du produit (281126A1-HUILE). Lot + procédé : lot de la récolte, code du procédé et numéro (281126A1-E01) ; le code se définit dans la nomenclature (champ « Code du procédé »), sinon c'est la première lettre de la nomenclature. Le suffixe -BIO ou -INCONV est ajouté dans les deux cas. Le lot peut toujours être changé.
+MoLotFormatProduct = Lot de la récolte + référence du produit (281126A1-HUILE)
+MoLotFormatProcess = Lot de la récolte + code du procédé + numéro (281126A1-E01)
+DolitraceProcessCode = Code du procédé
+DolitraceProcessCodeHelp = Code utilisé dans les lots fabriqués avec cette nomenclature quand le format du lot est « lot + procédé » (ex. E pour extraction : 281126A1-E01). Lettres et chiffres, 8 au plus.

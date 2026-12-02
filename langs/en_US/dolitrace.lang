@@ -1091,3 +1091,34 @@ DestHelpWaste = Immediate stock exit of the lot; the reason is required.
 HarvestWarnSafety = Pre-harvest interval running at the date of the harvest: %s (treatment %s of %s, %s days, harvest allowed from %s)
 HarvestWarnDraftTreatments = There are %s draft treatments on the production plan up to the date of the harvest: check and validate them before the harvest
 TraceSectionDestinations = Destinations of the lot
+
+# Search by product, plot and period, visual history of the lot (audit 02, CAMPO-16)
+TraceSearchBy = Or search by
+TraceChainOrigin = Origin
+TraceChainField = Field
+TraceChainOperations = %s operations
+TraceChainTreatments = %s treatments and fertilizations
+TraceChainHarvest = Harvest
+TraceChainProcessing = Processing
+TraceChainOrders = %s manufacturing orders
+TraceChainNoProcessing = None
+TraceChainProducedLots = %s lots produced
+TraceChainStock = Warehouse
+TraceChainSales = Sales and destinations
+TraceChainCustomers = %s customers
+TraceChainNoSale = No sale
+TraceChainDestinations = %s destinations
+TraceChainHarvests = Harvests of origin
+TraceChainHarvestsCount = %s harvests
+TraceChainLevels = on %s levels
+TraceChainFinishedLot = Finished lot
+TraceSectionFinishedLot = Stock and sales of the finished lot %s
+TraceSectionHarvestsOfOrigin = Harvests of origin
+
+# Lot proposed in manufacturing orders (audit 02, decision D5)
+DOLITRACE_MO_LOT_FORMAT = Lot proposed in manufacturing orders
+DOLITRACE_MO_LOT_FORMATHelp = Name proposed for the lot of the finished product when the production is recorded. Lot + product: lot of the harvest and reference of the product (281126A1-OIL). Lot + process: lot of the harvest, code of the process and number (281126A1-E01); the code is set in the bill of materials ("Process code" field), otherwise it is the first letter of the bill. The suffix -BIO or -INCONV is added in both cases. The lot can always be changed.
+MoLotFormatProduct = Lot of the harvest + reference of the product (281126A1-OIL)
+MoLotFormatProcess = Lot of the harvest + code of the process + number (281126A1-E01)
+DolitraceProcessCode = Process code
+DolitraceProcessCodeHelp = Code used in the lots made with this bill of materials when the lot format is "lot + process" (e.g. E for extraction: 281126A1-E01). Letters and digits, 8 at most.

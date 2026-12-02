@@ -102,6 +102,12 @@ $item->fieldAttr['type'] = 'number';
 $item->fieldAttr['min'] = '0';
 $item->helpText = $langs->transnoentities('DOLITRACE_MOA_MAX_CONSECUTIVEHelp');
 
+// Lot proposed for the products of the manufacturing orders (audit 02, decision D5)
+$item = $formSetup->newItem('DOLITRACE_MO_LOT_FORMAT');
+$item->setAsSelect(array('product' => $langs->trans('MoLotFormatProduct'), 'process' => $langs->trans('MoLotFormatProcess')));
+$item->defaultFieldValue = 'product';
+$item->helpText = $langs->transnoentities('DOLITRACE_MO_LOT_FORMATHelp');
+
 // Public traceability page opened by the QR code on the label
 dol_include_once('/dolitrace/class/dolitracetrace.class.php');
 // Validation right after the creation from the card (not for the register of treatments, locked once validated,

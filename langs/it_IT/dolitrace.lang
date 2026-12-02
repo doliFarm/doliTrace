@@ -1102,3 +1102,34 @@ DestHelpWaste = Scarico immediato del lotto dal magazzino; il motivo è obbligat
 HarvestWarnSafety = Intervallo di sicurezza in corso alla data della raccolta: %s (trattamento %s del %s, %s giorni, raccolta possibile dal %s)
 HarvestWarnDraftTreatments = Ci sono %s trattamenti in bozza sul piano di produzione fino alla data della raccolta: verificarli e convalidarli prima della raccolta
 TraceSectionDestinations = Destinazioni del lotto
+
+# Search by product, plot and period, visual history of the lot (audit 02, CAMPO-16)
+TraceSearchBy = Oppure cerca per
+TraceChainOrigin = Origine
+TraceChainField = Campo
+TraceChainOperations = %s operazioni
+TraceChainTreatments = %s trattamenti e fertilizzazioni
+TraceChainHarvest = Raccolta
+TraceChainProcessing = Trasformazione
+TraceChainOrders = %s ordini di produzione
+TraceChainNoProcessing = Nessuna
+TraceChainProducedLots = %s lotti prodotti
+TraceChainStock = Magazzino
+TraceChainSales = Vendite e destinazioni
+TraceChainCustomers = %s clienti
+TraceChainNoSale = Nessuna vendita
+TraceChainDestinations = %s destinazioni
+TraceChainHarvests = Raccolte di origine
+TraceChainHarvestsCount = %s raccolte
+TraceChainLevels = su %s livelli
+TraceChainFinishedLot = Lotto finito
+TraceSectionFinishedLot = Giacenza e vendite del lotto finito %s
+TraceSectionHarvestsOfOrigin = Raccolte di origine
+
+# Lot proposed in manufacturing orders (audit 02, decision D5)
+DOLITRACE_MO_LOT_FORMAT = Lotto proposto negli ordini di produzione
+DOLITRACE_MO_LOT_FORMATHelp = Nome proposto per il lotto del prodotto finito quando si registra la produzione. Lotto + prodotto: lotto della raccolta e riferimento del prodotto (281126A1-OLIO). Lotto + processo: lotto della raccolta, codice del processo e numero progressivo (281126A1-E01); il codice si imposta nella distinta base (campo "Codice del processo"), altrimenti è la prima lettera della distinta. Il suffisso -BIO o -INCONV si aggiunge in entrambi i casi. Il lotto si può sempre cambiare.
+MoLotFormatProduct = Lotto della raccolta + riferimento del prodotto (281126A1-OLIO)
+MoLotFormatProcess = Lotto della raccolta + codice del processo + numero (281126A1-E01)
+DolitraceProcessCode = Codice del processo
+DolitraceProcessCodeHelp = Codice usato nei lotti prodotti con questa distinta base quando il formato del lotto è "lotto + processo" (es. E per estrazione: 281126A1-E01). Lettere e cifre, al massimo 8.

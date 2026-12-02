@@ -902,6 +902,12 @@ class modDolitrace extends DolibarrModules
 				return -1;
 			}
 		}
+		// Code of the process of a bill of materials, in the lots made by its manufacturing orders (281126A1-E01, D5)
+		$result = $extrafields->addExtraField('dolitrace_process_code', 'DolitraceProcessCode', 'varchar', 1120, '8', 'bom', 0, 0, '', '', 1, '', '1', 'DolitraceProcessCodeHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("bom")');
+		if ($result < 0) {
+			$this->error = $extrafields->error;
+			return -1;
+		}
 		// Expected yield of a finished product: units for 100 units of raw material of harvest (manufacturing orders)
 		$result = $extrafields->addExtraField('dolitrace_yield_expected', 'DolitraceYieldExpected', 'double', 1110, '24,4', 'product', 0, 0, '', '', 1, '', '1', 'DolitraceYieldExpectedHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("mrp")');
 		if ($result < 0) {
