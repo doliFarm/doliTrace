@@ -440,3 +440,25 @@ function dolitraceNotebookObjectHtml($db, $row, $what = 'url')
 	}
 	return ($what == 'status' ? $object->getLibStatut(5) : $object->getNomUrl(1));
 }
+
+/**
+ * Line under the state of a record that says what its status allows (plan A+, step 4): the register cannot be changed
+ * after the validation and is corrected with a new version; operations and harvests go back to draft to be changed
+ *
+ * @param	CommonObject	$object		Operation, harvest or record of the register
+ * @return	string			HTML, empty for the other statuses
+ */
+function dolitraceRecordRulesLine($object)
+{
+	global $langs;
+
+	$langs->load('dolitrace@dolitrace');
+	$kinds = array('dolitracetreatment' => 'Register', 'dolitraceoperation' => 'Operation', 'dolitraceharvest' => 'Harvest');
+	$kind = $kinds[$object->element] ?? '';
+	$status = (int) $object->status;
+	$states = array(0 => 'Draft', 1 => 'Validated', 8 => 'Replaced');
+	if ($kind === '' || empty($object->id) || !isset($states[$status]) || ($status == 8 && $kind != 'Register')) {
+		return '';
+	}
+	return '<div class="opacitymedium small marginbottomonly dolitrace-record-rules">'.img_picto('', 'fa-info-circle', 'class="pictofixedwidth"').$langs->trans('RecordRules'.$kind.$states[$status]).'</div>';
+}

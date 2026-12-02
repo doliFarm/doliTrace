@@ -72,6 +72,7 @@ include_once DOL_DOCUMENT_ROOT.'/core/class/html.formprojet.class.php';
 dol_include_once('/dolitrace/class/dolitraceoperation.class.php');
 dol_include_once('/dolitrace/lib/dolitrace_operation.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_notebook.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
 
 // Load translation files required by the page
@@ -207,6 +208,14 @@ if (empty($reshook)) {
     }
 
     $triggermodname = $object->TRIGGER_PREFIX.'_MODIFY'; // Name of trigger action code to execute when we modify record. Used in actions_addupdatedelete.inc.php
+
+    // A validated operation is changed after setting it back to draft, as the harvests (plan A+, step 4): its stock
+    // movement and its place in the notebook stay coherent
+    if (in_array($action, array('edit', 'update'), true) && $object->id > 0 && (int) $object->status != $object::STATUS_DRAFT) {
+        setEventMessages($langs->trans('NotebookEditOnlyDraft'), null, 'warnings');
+        header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id);
+        exit;
+    }
 
     // Costs computed again from the standard costs of doliFarm and the average price of the product
     if ($action == 'recalccosts' && $permissiontoadd && $object->id > 0) {
@@ -519,6 +528,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     }
     // State of the record: to complete, to check, scheduled, ready, validated on ... by ... (audit 02, CAMPO-06)
     print dolitraceRecordStateLine(dolitraceRecordState($db, $object), false);
+    print dolitraceRecordRulesLine($object);
 
 
     print '<div class="fichecenter">';
@@ -634,18 +644,22 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
         }
 
         if (empty($reshook)) {
-            // Send
-            if (empty($user->socid)) {
-                print dolGetButtonAction('', $langs->trans('SendMail'), 'email', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=presend&token='.newToken().'&mode=init#formmailbeforetitle');
+            // Same order as the other records of the notebook (plan A+, step 4): modify and validate the draft; back to
+            // draft the validated one; actions of the record; send, clone, delete
+            if ($object->status == $object::STATUS_DRAFT) {
+                print dolGetButtonAction('', $langs->trans('Modify'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=edit&token='.newToken(), '', $permissiontoadd);
+                if (empty($object->table_element_line) || (is_array($object->lines) && count($object->lines) > 0)) {
+                    print dolGetButtonAction('', $langs->trans('Validate'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=confirm_validate&confirm=yes&token='.newToken(), '', $permissiontoadd);
+                } else {
+                    $langs->load("errors");
+                    print dolGetButtonAction($langs->trans("ErrorAddAtLeastOneLineFirst"), $langs->trans("Validate"), 'default', '#', '', 0);
+                }
             }
 
-            // Back to draft
+            // Back to draft, to change it
             if ($object->status == $object::STATUS_VALIDATED) {
                 print dolGetButtonAction('', $langs->trans('SetToDraft'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=confirm_setdraft&confirm=yes&token='.newToken(), '', $permissiontoadd);
             }
-
-            // Modify
-            print dolGetButtonAction('', $langs->trans('Modify'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=edit&token='.newToken(), '', $permissiontoadd);
 
             // Seed to regularize: try again the stock movement
             if ($object->status == $object::STATUS_VALIDATED && (int) $object->stock_status == $object::STOCK_TO_REGULARIZE && isModEnabled('stock')) {
@@ -657,14 +671,9 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
                 print dolGetButtonAction($langs->trans('OperationRecomputeCostsHelp'), $langs->trans('OperationRecomputeCosts'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=recalccosts&token='.newToken(), '', $permissiontoadd);
             }
 
-            // Validate
-            if ($object->status == $object::STATUS_DRAFT) {
-                if (empty($object->table_element_line) || (is_array($object->lines) && count($object->lines) > 0)) {
-                    print dolGetButtonAction('', $langs->trans('Validate'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=confirm_validate&confirm=yes&token='.newToken(), '', $permissiontoadd);
-                } else {
-                    $langs->load("errors");
-                    print dolGetButtonAction($langs->trans("ErrorAddAtLeastOneLineFirst"), $langs->trans("Validate"), 'default', '#', '', 0);
-                }
+            // Send
+            if (empty($user->socid)) {
+                print dolGetButtonAction('', $langs->trans('SendMail'), 'email', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=presend&token='.newToken().'&mode=init#formmailbeforetitle');
             }
 
             // Clone

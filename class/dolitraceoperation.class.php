@@ -219,7 +219,7 @@ class DoliTraceOperation extends CommonObject
 		"cost_manpower" => array("type" => "price", "label" => "Costmanpower", "enabled" => "1", 'position' => 100, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
 		"cost_energy" => array("type" => "price", "label" => "Costenergy", "enabled" => "1", 'position' => 105, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
 		"cost_service" => array("type" => "price", "label" => "Costservice", "enabled" => "1", 'position' => 106, 'notnull' => 0, "visible" => "-1", "help" => "OperationCostAutoHelp",),
-		"status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Enabled", "9" => "Disabled"),),
+		"status" => array("type" => "int", "label" => "Status", "enabled" => "1", 'position' => 500, 'notnull' => 0, "visible" => "2", "noteditable" => "1", "arrayofkeyval" => array("0" => "Draft", "1" => "Validated", "9" => "Canceled"),),
 		"fk_user_operator" => array("type" => "integer:User:user/class/user.class.php", "label" => "Fkuseroperator", "picto" => "user", "enabled" => "1", 'position' => 50, 'notnull' => 0, "visible" => "-1", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"note_private" => array("type" => "text", "label" => "NotePrivate", "enabled" => "1", 'position' => 120, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
 		"note_public" => array("type" => "text", "label" => "NotePublic", "enabled" => "1", 'position' => 125, 'notnull' => 0, "visible" => "0", "cssview" => "wordbreak",),
@@ -1976,17 +1976,19 @@ class DoliTraceOperation extends CommonObject
 			global $langs;
 			//$langs->load("dolitrace@dolitrace");
 			$this->labelStatus[self::STATUS_DRAFT] = $langs->transnoentitiesnoconv('Draft');
-			$this->labelStatus[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('Enabled');
-			$this->labelStatus[self::STATUS_CANCELED] = $langs->transnoentitiesnoconv('Disabled');
+			$this->labelStatus[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('Validated');
+			$this->labelStatus[self::STATUS_CANCELED] = $langs->transnoentitiesnoconv('Canceled');
 			$this->labelStatusShort[self::STATUS_DRAFT] = $langs->transnoentitiesnoconv('Draft');
-			$this->labelStatusShort[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('Enabled');
-			$this->labelStatusShort[self::STATUS_CANCELED] = $langs->transnoentitiesnoconv('Disabled');
+			$this->labelStatusShort[self::STATUS_VALIDATED] = $langs->transnoentitiesnoconv('Validated');
+			$this->labelStatusShort[self::STATUS_CANCELED] = $langs->transnoentitiesnoconv('Canceled');
 		}
 
+		// Same colours as the register of treatments and fertilizations (plan A+, step 4)
 		$statusType = 'status'.$status;
-		//if ($status == self::STATUS_VALIDATED) $statusType = 'status1';
-		if ($status == self::STATUS_CANCELED) {
-			$statusType = 'status6';
+		if ($status == self::STATUS_VALIDATED) {
+			$statusType = 'status4';
+		} elseif ($status == self::STATUS_CANCELED) {
+			$statusType = 'status9';
 		}
 
 		return dolGetStatus($this->labelStatus[$status], $this->labelStatusShort[$status], '', $statusType, $mode, '', $paramsBadge);
