@@ -25,6 +25,7 @@
 
 // Put here all includes required by your class file
 require_once DOL_DOCUMENT_ROOT.'/core/class/commonobject.class.php';
+dol_include_once('/dolitrace/lib/dolitrace_ref.lib.php');
 //require_once DOL_DOCUMENT_ROOT . '/societe/class/societe.class.php';
 //require_once DOL_DOCUMENT_ROOT . '/product/class/product.class.php';
 dol_include_once('/dolifarm/lib/dolifarm.lib.php');
@@ -976,7 +977,7 @@ class DoliTraceCropplan extends CommonObject
             $datas['picto'] .= ' '.$this->getLibStatut(5);
         }
         if (property_exists($this, 'ref')) {
-            $datas['ref'] = '<br><b>'.$langs->trans('Ref').':</b> '.$this->ref;
+            $datas['ref'] = '<br><b>'.$langs->trans('Ref').':</b> '.dolitraceRefHtml((string) $this->ref);
         }
         if (property_exists($this, 'label')) {
             $datas['label'] = '<br>'.$langs->trans('Label').':</b> '.$this->label;
@@ -1089,7 +1090,7 @@ class DoliTraceCropplan extends CommonObject
         }
 
         if ($withpicto != 2) {
-            $result .= $this->ref;
+            $result .= dolitraceRefHtml((string) $this->ref);
         }
 
         $result .= $linkend;

@@ -1,5 +1,11 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+- **Bozze con "Bozza n. 16" invece di "(PROV16)"** (audit 02, CAMPO-01): nell'intestazione delle schede di operazioni, raccolte e piani di produzione, nei link degli elenchi, nelle registrazioni da controllare, nella home del Quaderno e nelle schede PDF. Il riferimento resta lo stesso (anche nella navigazione e nei file); il numero definitivo arriva alla convalida.
+- **Meteo osservato nella lingua dell'installazione**: il testo copiato da doliField in operazioni e trattamenti alla convalida è scritto nella lingua predefinita dell'installazione (o della società o del suo paese, se automatica), non in quella di chi convalida. I testi già salvati restano come sono.
+- "Torna indietro" delle etichette delle raccolte: prima la chiave non tradotta "Back".
+
 ## 1.8.1 (2026-12-02)
 
 - Correzione: l'attivazione della 1.8.0 si fermava con "Table 'llx_bom_extrafields' doesn't exist": il campo "Codice del processo" va sulle distinte base con il tipo `bom_bom` (tabella `llx_bom_bom_extrafields`). Riattivare doliTrace.

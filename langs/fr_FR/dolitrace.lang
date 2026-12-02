@@ -1125,3 +1125,8 @@ ExportData = Exporter les données (CSV/JSON)
 ExportDataHelp = Les données des enregistrements pour d'autres programmes : CSV (une ligne par produit, avec les colonnes de l'exploitation) pour les tableurs et pour les réimporter ; JSON pour les programmes qui lisent le cahier de culture (une exploitation ou toutes).
 ExportFarmsHelp = Choisir une ou plusieurs exploitations ; vide : toutes. PDF et CSV mettent toutes les exploitations choisies dans un seul fichier.
 ExportJsonOneFarm = Le JSON s'exporte pour une seule exploitation ou pour toutes : en choisir une ou aucune.
+
+# Reference of a draft (audit 02, CAMPO-01)
+DraftRef = Brouillon
+DraftRefNumber = Brouillon n° %s
+DraftRefNo = n° %s

@@ -68,10 +68,33 @@ function dolitraceWeatherConditions(DoliDB $db, int $fk_cropplan, int $from, int
  */
 function dolitraceWeatherText(?array $conditions, int $maxlength): string
 {
+	global $conf, $langs, $mysoc;
+
 	if ($conditions === null || !class_exists('DoliFieldWeather')) {
 		return '';
 	}
-	return DoliFieldWeather::formatConditions($conditions, $maxlength);
+	// The text is saved in the record: in the language of the installation (or, when it is automatic, of the
+	// company or of its country), not in the one of who validates (a user, the field app or a job), so all the
+	// records of the register read the same (audit 02, CAMPO-01)
+	$code = getDolGlobalString('MAIN_LANG_DEFAULT');
+	if (($code === '' || $code === 'auto') && is_object($mysoc)) {
+		$code = (string) ($mysoc->default_lang ?? '');
+		if (($code === '' || $code === 'auto') && !empty($mysoc->country_code)) {
+			$code = strtolower($mysoc->country_code).'_'.strtoupper($mysoc->country_code);
+		}
+	}
+	if (!preg_match('/^[a-z]{2}_[A-Z]{2}$/', $code) || !is_dir(DOL_DOCUMENT_ROOT.'/langs/'.$code) || !is_object($langs) || $langs->defaultlang === $code) {
+		return DoliFieldWeather::formatConditions($conditions, $maxlength);
+	}
+	$userlangs = $langs;
+	$langs = new Translate('', $conf);
+	$langs->setDefaultLang($code);
+	$langs->loadLangs(array('main', 'dolifield@dolifield'));
+	try {
+		return DoliFieldWeather::formatConditions($conditions, $maxlength);
+	} finally {
+		$langs = $userlangs;
+	}
 }
 
 /**
