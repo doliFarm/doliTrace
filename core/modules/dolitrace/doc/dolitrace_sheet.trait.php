@@ -115,7 +115,8 @@ trait DoliTraceSheetPdf
 		}
 		$pdf->SetFont(pdf_getPDFFont($outputlangs));
 		$pdf->Open();
-		$pdf->SetTitle($outputlangs->convToOutputCharset($title.' '.$object->ref));
+		dol_include_once('/dolitrace/lib/dolitrace_ref.lib.php');
+		$pdf->SetTitle($outputlangs->convToOutputCharset($title.' '.dolitraceRefText((string) $object->ref, $outputlangs)));
 		$pdf->SetSubject($outputlangs->convToOutputCharset($title));
 		$pdf->SetCreator("Dolibarr ".DOL_VERSION);
 		$pdf->SetAuthor($outputlangs->convToOutputCharset($this->emetteur->name));
@@ -152,7 +153,7 @@ trait DoliTraceSheetPdf
 		$pdf->MultiCell($usablewidth - 90, 8, $outputlangs->convToOutputCharset($title), 0, 'R');
 		$pdf->SetFont('', 'B', $default_font_size + 2);
 		$pdf->SetX($this->marge_gauche + 90);
-		$pdf->MultiCell($usablewidth - 90, 6, $outputlangs->convToOutputCharset($object->ref), 0, 'R');
+		$pdf->MultiCell($usablewidth - 90, 6, $outputlangs->convToOutputCharset(dolitraceRefText((string) $object->ref, $outputlangs)), 0, 'R');
 		$pdf->SetFont('', '', $default_font_size - 1);
 		$pdf->SetX($this->marge_gauche + 90);
 		$status = $this->sheetStatus($object, $outputlangs);
@@ -347,7 +348,7 @@ trait DoliTraceSheetPdf
 		if ($plan->fetch($planid) <= 0) {
 			return $rows;
 		}
-		$rows[] = array($outputlangs->transnoentities('CropPlan'), $plan->ref.($plan->label ? ' - '.$plan->label : ''));
+		$rows[] = array($outputlangs->transnoentities('CropPlan'), dolitraceRefText((string) $plan->ref, $outputlangs).($plan->label ? ' - '.$plan->label : ''));
 		if ((int) $plan->fk_plot > 0 && dol_include_once('/dolifarm/class/dolifarmplot.class.php')) {
 			$plot = new DoliFarmPlot($this->db);
 			if ($plot->fetch((int) $plan->fk_plot) > 0) {

@@ -101,7 +101,7 @@ if ($action == 'pdf') {
 
 $title = $langs->trans('TraceLabelsTitle', $h['ref']);
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-harvest-labels');
-$linkback = '<a href="'.dol_buildpath('/dolitrace/dolitraceharvest_card.php', 1).'?id='.$h['id'].'">'.$langs->trans('Back').'</a>';
+$linkback = '<a href="'.dol_buildpath('/dolitrace/dolitraceharvest_card.php', 1).'?id='.$h['id'].'">'.$langs->trans('GoBack').'</a>';
 print load_fiche_titre($title, $linkback, 'fa-qrcode');
 
 print '<span class="opacitymedium">'.$langs->trans('TraceLabelsHelp').'</span><br><br>';

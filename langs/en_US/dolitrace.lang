@@ -1149,3 +1149,8 @@ ExportData = Export data (CSV/JSON)
 ExportDataHelp = The data of the records for other programs: CSV (one line per product, with the columns of the farm) for spreadsheets and to import them again; JSON for the programs that read the field notebook (one farm or all).
 ExportFarmsHelp = Choose one or more farms; empty: all. PDF and CSV put all the chosen farms in one file.
 ExportJsonOneFarm = The JSON is exported for one farm or for all: choose one or none.
+
+# Reference of a draft (audit 02, CAMPO-01)
+DraftRef = Draft
+DraftRefNumber = Draft no. %s
+DraftRefNo = no. %s

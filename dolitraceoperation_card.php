@@ -405,7 +405,9 @@ if (($id || $ref) && $action == 'edit') {
     $morehtmlref = '<div class="refidno">';
     $morehtmlref .= dolitraceOperationPlanInfo($db, (int) $object->fk_cropplan);
     $morehtmlref .= '</div>';
-    dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref);
+    // A draft shows "Bozza" and its number instead of (PROVxx): the navigation still uses the reference (audit 02, CAMPO-01)
+    $isdraftref = (dolitraceDraftNumber((string) $object->ref) !== null);
+    dol_banner_tab($object, 'ref', $linkback, 1, 'ref', ($isdraftref ? 'none' : 'ref'), ($isdraftref ? '<span class="valignmiddle">'.dolitraceRefHtml((string) $object->ref).'</span>' : '').$morehtmlref);
     if (!empty($frozenby)) {
         print dolitraceFrozenBanner($frozenby);
     }
@@ -509,7 +511,9 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     $morehtmlref .= '</div>';
 
 
-    dol_banner_tab($object, 'ref', $linkback, 1, 'ref', 'ref', $morehtmlref);
+    // A draft shows "Bozza" and its number instead of (PROVxx): the navigation still uses the reference (audit 02, CAMPO-01)
+    $isdraftref = (dolitraceDraftNumber((string) $object->ref) !== null);
+    dol_banner_tab($object, 'ref', $linkback, 1, 'ref', ($isdraftref ? 'none' : 'ref'), ($isdraftref ? '<span class="valignmiddle">'.dolitraceRefHtml((string) $object->ref).'</span>' : '').$morehtmlref);
     if (!empty($frozenby)) {
         print dolitraceFrozenBanner($frozenby);
     }

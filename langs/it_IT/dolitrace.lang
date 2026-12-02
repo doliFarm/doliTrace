@@ -1160,3 +1160,8 @@ ExportData = Esporta dati (CSV/JSON)
 ExportDataHelp = I dati delle registrazioni per altri programmi: CSV (una riga per prodotto, con le colonne dell'azienda) per i fogli di calcolo e per reimportarli; JSON per i programmi che leggono il quaderno di campagna (una sola azienda o tutte).
 ExportFarmsHelp = Scegliere una o più aziende; vuoto: tutte. PDF e CSV mettono tutte le aziende scelte in un solo file.
 ExportJsonOneFarm = Il JSON si esporta per una sola azienda o per tutte: sceglierne una oppure nessuna.
+
+# Reference of a draft (audit 02, CAMPO-01)
+DraftRef = Bozza
+DraftRefNumber = Bozza n. %s
+DraftRefNo = n. %s
