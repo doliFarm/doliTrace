@@ -319,6 +319,23 @@ if ($history) {
 		print '</table></div>';
 	}
 
+	// Destinations given to the lot from the harvest (audit 02, CAMPO-09)
+	if (!empty($history['destinations'])) {
+		dol_include_once('/dolitrace/lib/dolitrace_destination.lib.php');
+		$destkinds = dolitraceDestKinds();
+		print load_fiche_titre($langs->trans('TraceSectionDestinations'), '', 'fa-route');
+		print '<div class="div-table-responsive"><table class="noborder centpercent" id="dolitrace-trace-destinations">';
+		print '<tr class="liste_titre"><th>'.$langs->trans('Date').'</th><th>'.$langs->trans('DestKind').'</th><th class="right">'.$langs->trans('Qty').'</th>';
+		print '<th>'.$langs->trans('DestRecipient').'</th><th>'.$langs->trans('DestDocument').'</th><th>'.$langs->trans('DestReason').'</th></tr>';
+		foreach ($history['destinations'] as $dest) {
+			$def = $destkinds[$dest['kind']] ?? array('label' => $dest['kind'], 'picto' => 'fa-question');
+			print '<tr class="oddeven"><td class="nowraponall">'.$day($dest['date']).'</td><td>'.img_picto('', $def['picto'], 'class="pictofixedwidth opacitymedium"').$langs->trans($def['label']).'</td>';
+			print '<td class="right nowraponall">'.$qty($dest['qty']).'</td><td>'.dol_escape_htmltag($dest['soc']).'</td><td>'.dolitraceHarvestDestDocument($db, $dest).'</td>';
+			print '<td>'.dol_escape_htmltag($dest['note']).'</td></tr>';
+		}
+		print '</table></div>';
+	}
+
 	// Processing: manufacturing orders that consumed the lot, lots of finished product (open their traceability)
 	if (!empty($history['processing'])) {
 		print load_fiche_titre($langs->trans('TraceSectionProcessing'), '', 'fa-industry');

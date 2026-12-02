@@ -40,6 +40,7 @@ dol_include_once('/dolitrace/class/dolitracecropplan.class.php');
 dol_include_once('/dolitrace/lib/dolitrace_harvest.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_destination.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_help.lib.php'); // Help texts by role (doliFarm >= 1.5.9)
 
 // Load translation files required by the page
@@ -204,6 +205,34 @@ if (empty($reshook)) {
         } else {
             $_POST['batch_number'] = $lotcode;
         }
+    }
+
+    // Destinations of the lot (audit 02, CAMPO-09): a harvest whose lot has destinations is not set back to draft or
+    // deleted (the stock exits and the documents would lose their origin)
+    if (in_array($action, array('confirm_setdraft', 'confirm_delete')) && $object->id > 0 && count(dolitraceHarvestDestinations($db, (int) $object->id))) {
+        setEventMessages($langs->trans('DestErrorHasDestinations'), null, 'errors');
+        $action = '';
+    }
+    if ($action == 'adddest' && $permissiontoadd && $object->id > 0) {
+        $kind = GETPOST('kind', 'aZ09');
+        $date = dol_mktime(12, 0, 0, GETPOSTINT('date_destmonth'), GETPOSTINT('date_destday'), GETPOSTINT('date_destyear'));
+        $res = dolitraceHarvestAddDestination($db, $user, $object, array(
+            'kind' => $kind, 'qty' => GETPOST('qty', 'alpha'), 'socid' => GETPOSTINT('socid'), 'bomid' => GETPOSTINT('bomid'),
+            'doc_ref' => GETPOST('doc_ref', 'alphanohtml'), 'note' => GETPOST('note', 'alphanohtml'), 'date' => ($date ?: 0),
+        ));
+        if ($res[0] > 0) {
+            setEventMessages($res[1], null, 'mesgs');
+            header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id.'#dolitrace-dest');
+            exit;
+        }
+        setEventMessages($res[1], null, 'errors');
+        $action = 'dest_'.$kind;
+    }
+    if ($action == 'confirm_deletedest' && $confirm == 'yes' && $permissiontoadd && $object->id > 0) {
+        $res = dolitraceHarvestDeleteDestination($db, $user, $object, GETPOSTINT('destid'));
+        setEventMessages($res[1], null, $res[0] > 0 ? 'mesgs' : 'errors');
+        header('Location: '.$_SERVER['PHP_SELF'].'?id='.$object->id.'#dolitrace-dest');
+        exit;
     }
 
     // Validation right after the creation, when chosen in the setup of doliTrace
@@ -413,7 +442,16 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     
     // Confirmation to validate and to set back to draft: both move the stock
     if ($action == 'validate') {
-        $formconfirm = $form->formconfirm($_SERVER["PHP_SELF"].'?id='.$object->id, $langs->trans('Validate'), $langs->trans('HarvestConfirmValidate'), 'confirm_validate', '', 0, 1);
+        // Pre-harvest intervals still running, treatments in draft (audit 02, CAMPO-08)
+        $question = $langs->trans('HarvestConfirmValidate');
+        $safetywarnings = dolitraceHarvestSafetyWarnings($db, $user, $object);
+        if (count($safetywarnings)) {
+            $question .= '<div class="warning margintoponly">'.img_warning('', '', 'pictofixedwidth').implode('<br>', array_map('dol_escape_htmltag', $safetywarnings)).'</div>';
+        }
+        $formconfirm = $form->formconfirm($_SERVER["PHP_SELF"].'?id='.$object->id, $langs->trans('Validate'), $question, 'confirm_validate', '', 0, 1, (count($safetywarnings) ? 280 : 200), 600);
+    }
+    if ($action == 'deletedest') {
+        $formconfirm = $form->formconfirm($_SERVER["PHP_SELF"].'?id='.$object->id.'&destid='.GETPOSTINT('destid'), $langs->trans('DestRemove'), $langs->trans('DestConfirmRemove'), 'confirm_deletedest', '', 0, 1);
     }
     if ($action == 'setdraft') {
         $formconfirm = $form->formconfirm($_SERVER["PHP_SELF"].'?id='.$object->id, $langs->trans('SetToDraft'), $langs->trans('HarvestConfirmSetDraft'), 'confirm_setdraft', '', 0, 1);
@@ -486,6 +524,14 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
     print '<div class="clearboth"></div>';
 
+    // Pre-harvest intervals still running at the date of the harvest, treatments in draft (audit 02, CAMPO-08)
+    if ($object->status == $object::STATUS_DRAFT || $object->status == $object::STATUS_VALIDATED) {
+        $safetywarnings = dolitraceHarvestSafetyWarnings($db, $user, $object);
+        if (count($safetywarnings)) {
+            print '<div class="warning" id="dolitrace-harvest-safety">'.img_warning('', '', 'pictofixedwidth').implode('<br>', array_map('dol_escape_htmltag', $safetywarnings)).'</div>';
+        }
+    }
+
     // Separation of organic and non organic products in the warehouse of the harvest
     if ($object->status == $object::STATUS_VALIDATED) {
         $biowarnings = $object->getBioWarnings();
@@ -535,6 +581,16 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
             print dolGetButtonAction('', $langs->trans("Delete"), 'delete', $deleteUrl, $buttonId, $permissiontodelete, array());
         }
         print '</div>'."\n";
+    }
+
+    // Destination of the lot (audit 02, CAMPO-09)
+    if ($object->status == $object::STATUS_VALIDATED && $action != 'presend') {
+        print '<div id="dolitrace-dest">';
+        print dolitraceHarvestDestinationHtml($db, $object, (bool) $permissiontoadd);
+        if ($permissiontoadd && str_starts_with((string) $action, 'dest_')) {
+            print dolitraceHarvestDestinationForm($db, $form, $object, substr($action, 5));
+        }
+        print '</div><br>';
     }
 
     // Documents

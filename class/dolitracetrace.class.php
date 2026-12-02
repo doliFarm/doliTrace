@@ -274,6 +274,9 @@ class DoliTraceTrace
 		if (isModEnabled('mrp') && $user->hasRight('mrp', 'read') && (int) $obj->fk_product_out > 0 && (string) $obj->batch_number !== '') {
 			$history['processing'] = $this->getProcessing((int) $obj->fk_product_out, (string) $obj->batch_number);
 		}
+		// Destinations of the lot (audit 02, CAMPO-09)
+		dol_include_once('/dolitrace/lib/dolitrace_destination.lib.php');
+		$history['destinations'] = array_values(dolitraceHarvestDestinations($this->db, (int) $obj->rowid));
 		if ($history['harvest']['status'] != 1) {
 			$history['warnings'][] = $outputlangs->transnoentities('TraceWarningNotValidated');
 		}
@@ -562,7 +565,7 @@ class DoliTraceTrace
 	 * @param	int|null	$date			Day of the harvest, null for all the drafts of the crop plan
 	 * @return	int
 	 */
-	private function countDraftTreatments($cropplanid, $date)
+	public function countDraftTreatments($cropplanid, $date)
 	{
 		$sql = "SELECT COUNT(DISTINCT t.rowid) as nb FROM ".$this->db->prefix()."dolitrace_treatment as t";
 		$sql .= " LEFT JOIN ".$this->db->prefix()."dolitrace_treatment_target as tt ON tt.fk_treatment = t.rowid";
