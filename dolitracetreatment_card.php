@@ -96,6 +96,7 @@ include_once DOL_DOCUMENT_ROOT.'/core/class/html.formprojet.class.php';
 dol_include_once('/dolitrace/class/dolitracetreatment.class.php');
 dol_include_once('/dolitrace/lib/dolitrace_treatment.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_notebook.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_access.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 
@@ -808,6 +809,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 	}
 	// State of the record: to complete, to check, scheduled, ready, validated on ... by ... (audit 02, CAMPO-06)
 	print dolitraceRecordStateLine(dolitraceRecordState($db, $object), false);
+	print dolitraceRecordRulesLine($object);
 
 	print '<div class="fichecenter">';
 	print '<div class="fichehalfleft">';

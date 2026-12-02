@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.9.0';
+		$this->version = '1.10.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -452,6 +452,114 @@ class modDolitrace extends DolibarrModules
 			'user' => 2,
 			'object' => 'DoliTraceCropplan'
 		);
+		// Field notebook as one list: operations, register and harvests (plan A+, step 1)
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
+			'type' => 'left',
+			'titre' => 'NotebookMenu',
+			'prefix' => img_picto('', 'fa-list', 'class="paddingright pictofixedwidth valignmiddle"'),
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_notebook',
+			'url' => '/dolitrace/dolitrace_notebook.php',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "read") || $user->hasRight("dolitrace", "dolitraceharvest", "read") || $user->hasRight("dolitrace", "dolitracetreatment", "read")',
+			'target' => '',
+			'user' => 2,
+		);
+		// The lists of before are filters of the one list (plan A+, step 3): crop operations, register, harvests; import and export
+		// Crop operations
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace_notebook',
+			'type' => 'left',
+			'titre' => 'NotebookGroupOperations',
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_notebook_operations',
+			'url' => '/dolitrace/dolitrace_notebook.php?type=operation',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "read")',
+			'target' => '',
+			'user' => 2,
+		);
+		// Register of treatments and fertilizations (the legal register, with its rules)
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace_notebook',
+			'type' => 'left',
+			'titre' => 'NotebookGroupRegister',
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_notebook_register',
+			'url' => '/dolitrace/dolitrace_notebook.php?type=treatment',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitracetreatment", "read")',
+			'target' => '',
+			'user' => 2,
+		);
+		// Harvests
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace_notebook',
+			'type' => 'left',
+			'titre' => 'NotebookGroupHarvests',
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_notebook_harvests',
+			'url' => '/dolitrace/dolitrace_notebook.php?type=harvest',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "read")',
+			'target' => '',
+			'user' => 2,
+		);
+		// Import of treatments, operations and harvests from a file
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace_notebook',
+			'type' => 'left',
+			'titre' => 'NotebookMenuImport',
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_treatment_import',
+			'url' => '/dolitrace/dolitracetreatment_import.php',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitracetreatment", "write") || $user->hasRight("dolitrace", "dolitraceoperation", "write") || $user->hasRight("dolitrace", "dolitraceharvest", "write")',
+			'target' => '',
+			'user' => 2,
+		);
+		// Export of the register (AGEA, JSON, CSV, PDF)
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace_notebook',
+			'type' => 'left',
+			'titre' => 'NotebookMenuExport',
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_treatment_export',
+			'url' => '/dolitrace/dolitracetreatment_export.php',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitracetreatment", "read")',
+			'target' => '',
+			'user' => 2,
+		);
+		// New record of the field notebook: choice of what to record (plan A+, step 2)
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
+			'type' => 'left',
+			'titre' => 'NotebookNew',
+			'prefix' => img_picto('', 'fa-plus-circle', 'class="paddingright pictofixedwidth valignmiddle"'),
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_new',
+			'url' => '/dolitrace/dolitrace_new.php',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "write") || $user->hasRight("dolitrace", "dolitraceharvest", "write") || $user->hasRight("dolitrace", "dolitracetreatment", "write")',
+			'target' => '',
+			'user' => 2,
+		);
 		// Records to check of all the farms (audit 02, CAMPO-11)
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
@@ -516,166 +624,6 @@ class modDolitrace extends DolibarrModules
 			'object' => 'DoliTraceCropplan'
 		);
 		*/
-		/* BEGIN MODULEBUILDER LEFTMENU DOLITRACEOPERATION */
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
-			'type' => 'left',
-			'titre' => 'DoliTraceOperations',
-			'prefix' => img_picto('', dolifarm_get_fa_icon('operation'), 'class="paddingright pictofixedwidth valignmiddle"'),
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitraceoperation',
-			'url' => '/dolitrace/dolitraceoperation_list.php',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceOperation'
-		);
-		/*
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitraceoperation',
-			'type' => 'left',
-			'titre' => 'ListDoliTraceOperation',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitrace_operation_list',
-			'url' => '/dolitrace/dolitraceoperation_list.php',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceOperation'
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitraceoperation',
-			'type' => 'left',
-			'titre' => 'NewDoliTraceOperation',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitrace_operation_new',
-			'url' => '/dolitrace/dolitraceoperation_card.php?action=create',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "write")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceOperation'
-		);
-		*/
-		/* BEGIN MODULEBUILDER LEFTMENU DOLITRACEHARVEST */
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
-			'type' => 'left',
-			'titre' => 'DoliTraceHarvests',
-			'prefix' => img_picto('', dolifarm_get_fa_icon('harvest'), 'class="paddingright pictofixedwidth valignmiddle"'),
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitraceharvest',
-			'url' => '/dolitrace/dolitraceharvest_list.php',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceHarvest'
-		);
-		/*
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitraceharvest',
-			'type' => 'left',
-			'titre' => 'ListDoliTraceHarvests',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitrace_harvest_list',
-			'url' => '/dolitrace/dolitraceharvest_list.php',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceHarvest'
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitraceharvest',
-			'type' => 'left',
-			'titre' => 'NewDoliTraceHarvest',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitrace_harvest_new',
-			'url' => '/dolitrace/dolitraceharvest_card.php?action=create',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "write")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceHarvest'
-		);
-		*/
-		/* BEGIN MODULEBUILDER LEFTMENU DOLITRACETREATMENT */
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
-			'type' => 'left',
-			'titre' => 'TreatmentRegister',
-			'prefix' => img_picto('', 'fa-spray-can', 'class="paddingright pictofixedwidth valignmiddle"'),
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitracetreatment',
-			'url' => '/dolitrace/dolitracetreatment_list.php',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitracetreatment", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceTreatment'
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitracetreatment',
-			'type' => 'left',
-			'titre' => 'NewTreatmentRecord',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitrace_treatment_new',
-			'url' => '/dolitrace/dolitracetreatment_card.php?action=create',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitracetreatment", "write")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceTreatment'
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitracetreatment',
-			'type' => 'left',
-			'titre' => 'TreatmentExport',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitrace_treatment_export',
-			'url' => '/dolitrace/dolitracetreatment_export.php',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitracetreatment", "read")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceTreatment'
-		);
-		$this->menu[$r++] = array(
-			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitracetreatment',
-			'type' => 'left',
-			'titre' => 'TreatmentImport',
-			'mainmenu' => 'dolifarm',
-			'leftmenu' => 'dolitrace_treatment_import',
-			'url' => '/dolitrace/dolitracetreatment_import.php',
-			'langs' => 'dolitrace@dolitrace',
-			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
-			'perms' => '$user->hasRight("dolitrace", "dolitracetreatment", "write")',
-			'target' => '',
-			'user' => 2,
-			'object' => 'DoliTraceTreatment'
-		);
 		// Section "Organic": registers of organic production (all the data of the farm, not only the harvests) and inspections of the control body
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',

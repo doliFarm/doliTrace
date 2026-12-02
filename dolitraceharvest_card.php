@@ -39,6 +39,7 @@ dol_include_once('/dolitrace/class/dolitraceharvest.class.php');
 dol_include_once('/dolitrace/class/dolitracecropplan.class.php'); 
 dol_include_once('/dolitrace/lib/dolitrace_harvest.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_notebook.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_destination.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_help.lib.php'); // Help texts by role (doliFarm >= 1.5.9)
@@ -488,6 +489,7 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     }
     // State of the record: to complete, to check, scheduled, ready, validated on ... by ... (audit 02, CAMPO-06)
     print dolitraceRecordStateLine(dolitraceRecordState($db, $object), true);
+    print dolitraceRecordRulesLine($object);
 
     print '<div class="fichecenter">';
     print '<div class="fichehalfleft">';
@@ -561,22 +563,23 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
 
         if (empty($reshook)) {
             
-            // Validate
+            // Same order as the other records of the notebook (plan A+, step 4): modify and validate the draft; back to
+            // draft the validated one; actions of the record; delete
             if ($object->status == $object::STATUS_DRAFT) {
+                print dolGetButtonAction('', $langs->trans('Modify'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=edit&token='.newToken(), '', $permissiontoadd);
                 if ($permissiontoadd) {
                     print dolGetButtonAction('', $langs->trans('Validate'), 'default', $_SERVER['PHP_SELF'].'?id='.$object->id.'&action=validate&token='.newToken(), '', $permissiontoadd);
                 }
-                print dolGetButtonAction('', $langs->trans('Modify'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=edit&token='.newToken(), '', $permissiontoadd);
             }
-            
+
+            // Back to draft, to change it
+            if ($object->status == $object::STATUS_VALIDATED && $permissiontoadd) {
+                 print dolGetButtonAction('', $langs->trans('SetToDraft'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=setdraft&token='.newToken(), '', $permissiontoadd);
+            }
+
             // Labels with the QR code of the harvest
             if (!empty($object->uuid) && $object->status == $object::STATUS_VALIDATED) {
                 print dolGetButtonAction('', $langs->trans('TraceLabels'), 'default', dol_buildpath('/dolitrace/dolitraceharvest_labels.php', 1).'?id='.$object->id, '', $permissiontoread);
-            }
-
-            // Reopen (Set to Draft)
-            if ($object->status == $object::STATUS_VALIDATED && $permissiontoadd) {
-                 print dolGetButtonAction('', $langs->trans('SetToDraft'), 'default', $_SERVER["PHP_SELF"].'?id='.$object->id.'&action=setdraft&token='.newToken(), '', $permissiontoadd);
             }
 
             // Delete

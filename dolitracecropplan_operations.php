@@ -147,15 +147,10 @@ if ($id > 0) {
         return ((int) $b['date'] <=> (int) $a['date']);
     });
 
-    // Buttons: new operation, new records of the register
+    // Button: new record of the plan, the choice of what to record (plan A+, step 2)
     print '<div class="tabsAction">';
-    if ($permissiontowrite) {
-        print dolGetButtonAction('', $langs->trans('AddOperation'), 'default', dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create&fk_cropplan='.$object->id);
-    }
-    if ($user->hasRight('dolitrace', 'dolitracetreatment', 'write')) {
-        $back = urlencode(dol_buildpath('/dolitrace/dolitracecropplan_operations.php', 1).'?id='.$object->id);
-        print dolGetButtonAction('', $langs->trans('TreatmentNewPlantProtection'), 'default', dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create&kind=1&fk_cropplan='.$object->id.'&backtopage='.$back);
-        print dolGetButtonAction('', $langs->trans('TreatmentNewFertilization'), 'default', dol_buildpath('/dolitrace/dolitracetreatment_card.php', 1).'?action=create&kind=2&fk_cropplan='.$object->id.'&backtopage='.$back);
+    if ($permissiontowrite || $user->hasRight('dolitrace', 'dolitracetreatment', 'write') || $user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
+        print dolGetButtonAction('', $langs->trans('NotebookNew'), 'default', dol_buildpath('/dolitrace/dolitrace_new.php', 1).'?fk_cropplan='.$object->id);
     }
     print '</div>';
 
