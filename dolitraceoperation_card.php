@@ -71,6 +71,7 @@ include_once DOL_DOCUMENT_ROOT.'/core/class/html.formfile.class.php';
 include_once DOL_DOCUMENT_ROOT.'/core/class/html.formprojet.class.php';
 dol_include_once('/dolitrace/class/dolitraceoperation.class.php');
 dol_include_once('/dolitrace/lib/dolitrace_operation.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
 
 // Load translation files required by the page
@@ -457,6 +458,8 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     if (!empty($frozenby)) {
         print dolitraceFrozenBanner($frozenby);
     }
+    // State of the record: to complete, to check, scheduled, ready, validated on ... by ... (audit 02, CAMPO-06)
+    print dolitraceRecordStateLine(dolitraceRecordState($db, $object), false);
 
 
     print '<div class="fichecenter">';

@@ -226,6 +226,7 @@ class DoliTraceOperation extends CommonObject
 		"last_main_doc" => array("type" => "varchar(255)", "label" => "Lastmaindoc", "enabled" => "1", 'position' => 135, 'notnull' => 0, "visible" => "0",),
 		"datec" => array("type" => "datetime", "label" => "DateCreation", "enabled" => "1", 'position' => 140, 'notnull' => 0, "visible" => "-2",),
 		"date_valid" => array("type" => "datetime", "label" => "DateValidation", "enabled" => "1", 'position' => 145, 'notnull' => 0, "visible" => "-2",),
+		"fk_user_valid" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserValidation", "picto" => "user", "enabled" => "1", 'position' => 146, 'notnull' => -1, "visible" => "-2",),
 		"tms" => array("type" => "timestamp", "label" => "DateModification", "enabled" => "1", 'position' => 150, 'notnull' => 0, "visible" => "-2",),
 		"fk_user_creat" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserAuthor", "picto" => "user", "enabled" => "1", 'position' => 155, 'notnull' => 0, "visible" => "-2", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
 		"fk_user_modif" => array("type" => "integer:User:user/class/user.class.php", "label" => "UserModif", "picto" => "user", "enabled" => "1", 'position' => 160, 'notnull' => -1, "visible" => "-2", "css" => "maxwidth500 widthcentpercentminusxx", "csslist" => "tdoverflowmax150",),
@@ -320,6 +321,11 @@ class DoliTraceOperation extends CommonObject
 	public $last_main_doc;
 	public $datec;
 	public $date_valid;
+
+	/**
+	 * @var int|null User who validated the operation
+	 */
+	public $fk_user_valid;
 	public $tms;
 	public $fk_user_creat;
 	public $fk_user_modif;
@@ -1540,12 +1546,10 @@ class DoliTraceOperation extends CommonObject
 					$sql .= ", weather_cond = '".$this->db->escape($weather)."'";
 				}
 			}
-			if (!empty($this->fields['date_validation'])) {
-				$sql .= ", date_validation = '".$this->db->idate($now)."'";
-			}
-			if (!empty($this->fields['fk_user_valid'])) {
-				$sql .= ", fk_user_valid = ".((int) $user->id);
-			}
+			// Date and user of the validation (the table has date_valid, not date_validation)
+			$sql .= ", date_valid = '".$this->db->idate($now)."', fk_user_valid = ".((int) $user->id);
+			$this->date_valid = $now;
+			$this->fk_user_valid = (int) $user->id;
 			$sql .= " WHERE rowid = ".((int) $this->id);
 
 			dol_syslog(get_class($this)."::validate()", LOG_DEBUG);

@@ -981,3 +981,21 @@ YieldWarning = Yield off by more than %s%% from the expected one
 YieldUnitsExcluded = raw materials not convertible into %s left out of the yield: %s
 DolitraceYieldExpected = Expected yield
 DolitraceYieldExpectedHelp = Finished product obtained from 100 units of raw material of harvest, in the units of the two products (e.g. 15 litres of oil per 100 kg of olives). In the manufacturing orders the real yield is compared with it: warning beyond 20%%.
+
+# State of the records computed from their data (audit 02, CAMPO-06)
+RecordState = State
+RecordStateIncomplete = To complete
+RecordStateToVerify = To check
+RecordStatePlanned = Scheduled
+RecordStateReady = Ready to validate
+RecordStateValidated = Validated
+RecordStateValidatedWarn = Validated with warnings
+RecordStateCanceled = Canceled
+RecordStatePlannedHelp = Future date: scheduled work, to validate once it has been done
+RecordStateReadyHelp = Complete data and no warnings: it can be validated
+RecordStateToVerifyHelp = %s warnings to check before the validation (see below)
+RecordStateValidatedOnBy = Validated on %s by %s
+RecordStateValidatedOn = Validated on %s
+RecordStateValidatedWarnings = %s warnings at the validation
+RecordStateOnBy = on %s by %s
+RecordStateOn = on %s

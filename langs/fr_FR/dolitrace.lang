@@ -957,3 +957,21 @@ YieldWarning = Rendement éloigné de plus de %s%% du rendement attendu
 YieldUnitsExcluded = matières premières non convertibles en %s exclues du rendement : %s
 DolitraceYieldExpected = Rendement attendu
 DolitraceYieldExpectedHelp = Produit fini obtenu à partir de 100 unités de matière première de récolte, dans les unités des deux produits (ex. 15 litres d'huile pour 100 kg d'olives). Dans les ordres de fabrication le rendement réel est comparé à celui-ci : avertissement au-delà de 20 %%.
+
+# State of the records computed from their data (audit 02, CAMPO-06)
+RecordState = Situation
+RecordStateIncomplete = À compléter
+RecordStateToVerify = À vérifier
+RecordStatePlanned = Programmé
+RecordStateReady = À valider
+RecordStateValidated = Validé
+RecordStateValidatedWarn = Validé avec avertissements
+RecordStateCanceled = Annulé
+RecordStatePlannedHelp = Date future : travail programmé, à valider une fois effectué
+RecordStateReadyHelp = Données complètes et aucun avertissement : il peut être validé
+RecordStateToVerifyHelp = %s avertissements à contrôler avant la validation (voir ci-dessous)
+RecordStateValidatedOnBy = Validé le %s par %s
+RecordStateValidatedOn = Validé le %s
+RecordStateValidatedWarnings = %s avertissements à la validation
+RecordStateOnBy = le %s par %s
+RecordStateOn = le %s

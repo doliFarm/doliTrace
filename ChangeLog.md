@@ -2,7 +2,10 @@
 
 ## Non rilasciata
 
-Fase 0 del piano dell'audit 02 (CAMPO / Quaderno di campagna). Dopo l'aggiornamento **riattivare doliTrace** (pulizia dei modelli di documento).
+Fasi 0 e 3 del piano dell'audit 02 (CAMPO / Quaderno di campagna). Dopo l'aggiornamento **riattivare doliTrace** (pulizia dei modelli di documento, nuova colonna di operazioni e raccolte).
+
+- **Situazione delle registrazioni calcolata dai dati** (CAMPO-06): operazioni, raccolte e registrazioni dei trattamenti in bozza sono *Da completare* (mancano dati per la convalida, con l'elenco), *Da verificare* (avvisi: impieghi, dosi, intervallo di sicurezza, patentino, biologico...), *In programma* (data futura) o *Da convalidare* (dati completi, nessun avviso); quelle convalidate mostrano *Convalidato il … da …* e, per i trattamenti, *Convalidato con avvisi* con il numero di avvisi. Nessun nuovo stato nel database. La situazione compare sotto l'intestazione della scheda e nella colonna Stato degli elenchi (il motivo passando sopra).
+- **Data e utente della convalida di operazioni e raccolte**: prima non venivano salvati (solo i trattamenti li avevano). Nuova colonna `fk_user_valid`; per le registrazioni convalidate prima di questa versione data e utente restano vuoti. **Riattivare doliTrace** dopo l'aggiornamento.
 
 - **Solo le schede agricole come modelli PDF** (CAMPO-07): tolti i modelli generati da ModuleBuilder per operazioni, raccolte e piani di produzione (impaginazione da documento commerciale e modelli ODT). Alla riattivazione vengono disattivati, le registrazioni che li avevano scelti tornano alla scheda e le impostazioni `OPERATION_ADDON_PDF`, `HARVEST_ADDON_PDF`, `CROPPLAN_ADDON_PDF` che li indicavano vengono tolte.
 - **Nuova scheda PDF del piano di produzione**: piano, fascicolo, date, appezzamento, coltura e azienda, produzione attesa, numero di operazioni, trattamenti e raccolte (con quante sono convalidate), costi, nota e QR della scheda. Prima il piano aveva solo il modello di ModuleBuilder.

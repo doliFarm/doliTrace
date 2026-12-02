@@ -38,6 +38,7 @@ include_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
 dol_include_once('/dolitrace/class/dolitraceharvest.class.php');
 dol_include_once('/dolitrace/class/dolitracecropplan.class.php'); 
 dol_include_once('/dolitrace/lib/dolitrace_harvest.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_state.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_help.lib.php'); // Help texts by role (doliFarm >= 1.5.9)
 
@@ -439,6 +440,8 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
     if (!empty($frozenby)) {
         print dolitraceFrozenBanner($frozenby);
     }
+    // State of the record: to complete, to check, scheduled, ready, validated on ... by ... (audit 02, CAMPO-06)
+    print dolitraceRecordStateLine(dolitraceRecordState($db, $object), true);
 
     print '<div class="fichecenter">';
     print '<div class="fichehalfleft">';

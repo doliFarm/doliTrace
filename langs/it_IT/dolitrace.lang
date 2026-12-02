@@ -992,3 +992,21 @@ YieldWarning = Resa fuori di più del %s%% da quella attesa
 YieldUnitsExcluded = materie prime non convertibili in %s escluse dalla resa: %s
 DolitraceYieldExpected = Resa attesa
 DolitraceYieldExpectedHelp = Prodotto finito ottenuto da 100 unità di materia prima di raccolta, nelle unità dei due prodotti (es. 15 litri di olio ogni 100 kg di olive). Negli ordini di produzione la resa reale si confronta con questa: avviso oltre il 20%%.
+
+# State of the records computed from their data (audit 02, CAMPO-06)
+RecordState = Situazione
+RecordStateIncomplete = Da completare
+RecordStateToVerify = Da verificare
+RecordStatePlanned = In programma
+RecordStateReady = Da convalidare
+RecordStateValidated = Convalidato
+RecordStateValidatedWarn = Convalidato con avvisi
+RecordStateCanceled = Annullato
+RecordStatePlannedHelp = Data futura: attività programmata, da convalidare quando è stata eseguita
+RecordStateReadyHelp = Dati completi e nessun avviso: si può convalidare
+RecordStateToVerifyHelp = %s avvisi da controllare prima della convalida (vedi sotto)
+RecordStateValidatedOnBy = Convalidato il %s da %s
+RecordStateValidatedOn = Convalidato il %s
+RecordStateValidatedWarnings = %s avvisi alla convalida
+RecordStateOnBy = il %s da %s
+RecordStateOn = il %s

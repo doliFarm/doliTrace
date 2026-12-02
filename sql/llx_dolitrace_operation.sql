@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS llx_dolitrace_operation(
 	last_main_doc varchar(255), 
 	datec datetime, 
 	date_valid datetime, 
+	fk_user_valid integer DEFAULT NULL,
 	tms timestamp DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
 	fk_user_creat integer, 
 	fk_user_modif integer, 

@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS llx_dolitrace_harvest (
     tms             TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     datec           DATETIME,
     date_valid      DATETIME,
+    fk_user_valid   integer DEFAULT NULL,
     fk_user_creat   INTEGER,
     fk_user_modif   INTEGER,
     import_key varchar(14),
