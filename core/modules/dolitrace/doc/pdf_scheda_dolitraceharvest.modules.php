@@ -92,10 +92,10 @@ class pdf_scheda_dolitraceharvest extends ModelePDFDoliTraceHarvest
 			}
 		}
 		return array(
-			$outputlangs->transnoentities('SheetHarvest') => $this->sheetRows($object, array(
+			$outputlangs->transnoentities('SheetHarvest') => $this->sheetRows($object, array_merge(array(
 				'label', 'date_harvest', 'fk_product_out',
 				array($outputlangs->transnoentities('HarvestQty'), ($qty !== '' ? trim($qty.' '.$object->qty_unit) : '')),
-				'batch_number', 'bio_status',
+				'batch_number'), $this->sheetBioFields($object, array('bio_status'))
 			), $outputlangs),
 			$outputlangs->transnoentities('SheetPlanPlot') => $this->sheetPlanRows((int) $object->fk_cropplan, $outputlangs),
 			$outputlangs->transnoentities('SheetTrace') => $trace,

@@ -266,6 +266,12 @@ if ($action == 'create') {
 
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-card');
 
+// Organic fields only when a managed farm is organic, or always by the setup of doliFarm (audit 02, CAMPO-18)
+dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+if (function_exists('dolifarmBioHideFields')) {
+	dolifarmBioHideFields($object, array('bio_status'), ($action == 'create' ? 'create' : ($action == 'edit' ? 'edit' : 'view')));
+}
+
 // Part to create
 if ($action == 'create') {
     if (empty($permissiontoadd)) {

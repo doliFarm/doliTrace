@@ -307,6 +307,9 @@ if ($history) {
 	$p = $history['plot'];
 	$cp = $history['cropplan'];
 	$statuslabels = array('BIO' => 'BioRegisterFilterBIO', 'INCONV' => 'BioRegisterFilterINCONV', 'NONBIO' => 'BioRegisterFilterNONBIO');
+	// Organic status only when a managed farm is organic, or always by the setup of doliFarm (audit 02, CAMPO-18)
+	dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+	$bioshow = (!function_exists('dolifarmBioInUse') || dolifarmBioInUse());
 
 	if (count($history['warnings'])) {
 		print '<div class="warning" id="dolitrace-trace-warnings">'.implode('<br>', array_map('dol_escape_htmltag', $history['warnings'])).'</div>';
@@ -356,7 +359,9 @@ if ($history) {
 	print '<tr><td>'.$langs->trans('HarvestBatch').'</td><td>'.dol_escape_htmltag($h['batch']).'</td></tr>';
 	print '<tr><td>'.$langs->trans('HarvestDate').'</td><td>'.$day($h['date']).'</td></tr>';
 	print '<tr><td>'.$langs->trans('HarvestQty').'</td><td>'.$qty($h['qty'], $h['unit']).'</td></tr>';
+	if ($bioshow || in_array($h['bio_status'], array('BIO', 'INCONV'), true)) {
 	print '<tr><td>'.$langs->trans('HarvestBioStatus').'</td><td>'.($h['bio_status'] !== '' ? $langs->trans($statuslabels[$h['bio_status']] ?? $h['bio_status']) : '').'</td></tr>';
+	}
 	print '<tr><td>'.$langs->trans('TraceUuid').'</td><td class="wordbreak"><span class="fa fa-fingerprint opacitymedium paddingright"></span>'.dol_escape_htmltag($h['uuid']).'</td></tr>';
 	print '<tr><td>'.$langs->trans('TraceShortCode').'</td><td><strong>'.dol_escape_htmltag($h['short']).'</strong></td></tr>';
 	if ($h['note_public'] !== '') {
@@ -377,7 +382,9 @@ if ($history) {
 	print '</td></tr>';
 	print '<tr><td>'.$langs->trans('TraceCadastral').'</td><td>'.dol_escape_htmltag(trim($p['comune'].' '.($p['sheet'] !== '' ? $langs->trans('TraceSheetParcel', $p['sheet'], $p['parcel']) : ''))).'</td></tr>';
 	print '<tr><td>'.$langs->trans('BioRegisterSurface').'</td><td>'.$qty($p['surface'], 'ha').'</td></tr>';
-	print '<tr><td>'.$langs->trans('BioRegisterPlotStatus').'</td><td>'.dol_escape_htmltag($p['bio_label']).'</td></tr>';
+	if ($bioshow || !in_array((string) ($p['bio_code'] ?? ''), array('', 'CONV'), true)) {
+		print '<tr><td>'.$langs->trans('BioRegisterPlotStatus').'</td><td>'.dol_escape_htmltag($p['bio_label']).'</td></tr>';
+	}
 	print '<tr><td>'.$langs->trans('BioRegisterCropPlan').'</td><td><a href="'.dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?id='.$cp['id'].'">'.dol_escape_htmltag(trim($cp['ref'].' - '.$cp['label'], ' -')).'</a>';
 	// The traceability follows the whole history of the crop plan
 	print ' &nbsp; <a href="'.dol_buildpath('/dolitrace/dolitracecropplan_history.php', 1).'?id='.$cp['id'].'">'.img_picto('', 'fa-route', 'class="pictofixedwidth"').$langs->trans('CropPlanHistoryOpen').'</a></td></tr>';
@@ -390,10 +397,10 @@ if ($history) {
 	if (count($history['lot'])) {
 		print load_fiche_titre($langs->trans('TraceSectionLot'), '', 'fa-boxes');
 		print '<div class="div-table-responsive"><table class="noborder centpercent" id="dolitrace-trace-lot">';
-		print '<tr class="liste_titre"><th>'.$langs->trans('Ref').'</th><th>'.$langs->trans('HarvestDate').'</th><th>'.$langs->trans('BioRegisterPlot').'</th><th class="right">'.$langs->trans('HarvestQty').'</th><th>'.$langs->trans('BioRegisterStatus').'</th><th></th></tr>';
+		print '<tr class="liste_titre"><th>'.$langs->trans('Ref').'</th><th>'.$langs->trans('HarvestDate').'</th><th>'.$langs->trans('BioRegisterPlot').'</th><th class="right">'.$langs->trans('HarvestQty').'</th>'.($bioshow ? '<th>'.$langs->trans('BioRegisterStatus').'</th>' : '').'<th></th></tr>';
 		foreach ($history['lot'] as $line) {
 			print '<tr class="oddeven"><td>'.$harvestlink($line['id'], $line['ref']).'</td><td>'.$day($line['date']).'</td><td>'.dol_escape_htmltag($line['plot']).'</td>';
-			print '<td class="right nowraponall">'.$qty($line['qty'], $line['unit']).'</td><td>'.($line['bio_status'] !== '' ? $langs->trans($statuslabels[$line['bio_status']] ?? $line['bio_status']) : '').'</td>';
+			print '<td class="right nowraponall">'.$qty($line['qty'], $line['unit']).'</td>'.($bioshow ? '<td>'.($line['bio_status'] !== '' ? $langs->trans($statuslabels[$line['bio_status']] ?? $line['bio_status']) : '').'</td>' : '');
 			print '<td class="right"><a class="button smallpaddingimp" href="'.$_SERVER['PHP_SELF'].'?id='.$line['id'].'">'.$langs->trans('TraceOpen').'</a></td></tr>';
 		}
 		print '</table></div>';
@@ -404,16 +411,20 @@ if ($history) {
 		print load_fiche_titre($langs->trans('TraceSectionOperations'), '', 'fa-seedling');
 		print '<div class="div-table-responsive"><table class="noborder centpercent" id="dolitrace-trace-operations">';
 		print '<tr class="liste_titre"><th>'.$langs->trans('Date').'</th><th>'.$langs->trans('Ref').'</th><th>'.$langs->trans('Type').'</th><th>'.$langs->trans('Label').'</th>';
-		print '<th>'.$langs->trans('Product').'</th><th>'.$langs->trans('Batch').'</th><th class="right">'.$langs->trans('Qty').'</th><th>'.$langs->trans('BioRegisterStatus').'</th></tr>';
+		print '<th>'.$langs->trans('Product').'</th><th>'.$langs->trans('Batch').'</th><th class="right">'.$langs->trans('Qty').'</th>'.($bioshow ? '<th>'.$langs->trans('BioRegisterStatus').'</th>' : '').'</tr>';
 		if (empty($history['operations'])) {
-			print '<tr class="oddeven"><td colspan="8"><span class="opacitymedium">'.$langs->trans('None').'</span></td></tr>';
+			print '<tr class="oddeven"><td colspan="'.($bioshow ? 8 : 7).'"><span class="opacitymedium">'.$langs->trans('None').'</span></td></tr>';
 		}
 		foreach ($history['operations'] as $line) {
 			print '<tr class="oddeven"><td class="nowraponall">'.$day($line['date']).'</td>';
 			print '<td><a href="'.dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?id='.$line['id'].'">'.dol_escape_htmltag($line['ref']).'</a></td>';
 			print '<td>'.($line['seeding'] ? '<span class="fa fa-seedling paddingright"></span>' : '').dol_escape_htmltag($line['type_label']).'</td><td>'.dol_escape_htmltag($line['label']).'</td>';
 			print '<td>'.dol_escape_htmltag($line['product']).'</td><td>'.dol_escape_htmltag($line['batch']).'</td><td class="right nowraponall">'.$qty($line['qty']).'</td>';
-			print '<td>'.($line['seed_status'] !== '' ? $langs->trans($statuslabels[$line['seed_status']] ?? $line['seed_status']) : '').($line['bdsb_ref'] !== '' ? ' <span class="opacitymedium">'.dol_escape_htmltag($line['bdsb_ref']).'</span>' : '').'</td></tr>';
+			if ($bioshow) {
+				print '<td>'.($line['seed_status'] !== '' ? $langs->trans($statuslabels[$line['seed_status']] ?? $line['seed_status']) : '').($line['bdsb_ref'] !== '' ? ' <span class="opacitymedium">'.dol_escape_htmltag($line['bdsb_ref']).'</span>' : '').'</td></tr>';
+			} else {
+				print '</tr>';
+			}
 		}
 		print '</table></div>';
 	}

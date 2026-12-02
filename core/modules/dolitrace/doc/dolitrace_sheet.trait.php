@@ -257,6 +257,26 @@ trait DoliTraceSheetPdf
 	}
 
 	/**
+	 * Organic fields to print: when no managed farm is organic (doliFarm) only the ones with an organic value
+	 * (audit 02, CAMPO-18), so a conventional farm does not get "Non organic" or empty organic rows
+	 *
+	 * @param	CommonObject	$object		Record
+	 * @param	string[]		$fields		Organic fields
+	 * @return	string[]
+	 */
+	protected function sheetBioFields($object, array $fields)
+	{
+		dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+		if (!function_exists('dolifarmBioInUse') || dolifarmBioInUse()) {
+			return $fields;
+		}
+		return array_values(array_filter($fields, function ($field) use ($object) {
+			$value = $object->$field ?? null;
+			return !empty($value) && !in_array((string) $value, array('CONV', 'NONBIO'), true);
+		}));
+	}
+
+	/**
 	 * Value of a field as plain text, '' if empty or not enabled
 	 *
 	 * @param	CommonObject	$object			Record

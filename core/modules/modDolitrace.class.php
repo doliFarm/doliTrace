@@ -687,7 +687,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitrace_bioregister.php',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "read") || $user->hasRight("dolitrace", "dolitracebioinspection", "read")',
 			'target' => '',
 			'user' => 2,
@@ -702,7 +702,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitrace_bioregister.php',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitraceharvest", "read")',
 			'target' => '',
 			'user' => 2,
@@ -717,7 +717,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitracebioinspection_list.php',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitracebioinspection", "read")',
 			'target' => '',
 			'user' => 2,
@@ -731,7 +731,7 @@ class modDolitrace extends DolibarrModules
 			'url' => '/dolitrace/dolitracebioinspection_card.php?action=create',
 			'langs' => 'dolitrace@dolitrace',
 			'position' => 2000 + $r,
-			'enabled' => 'isModEnabled("dolitrace")',
+			'enabled' => 'isModEnabled("dolitrace") && (getDolGlobalInt("DOLIFARM_BIO_IN_USE") || getDolGlobalInt("DOLIFARM_BIO_SHOW"))',
 			'perms' => '$user->hasRight("dolitrace", "dolitracebioinspection", "write")',
 			'target' => '',
 			'user' => 2,
@@ -890,6 +890,12 @@ class modDolitrace extends DolibarrModules
 		$result = $this->_load_tables('/dolitrace/sql/');
 		if ($result < 0) {
 			return -1; // Do not activate module if error 'not allowed' returned when loading module SQL queries (the _load_table run sql with run_sql with the error allowed parameter set to 'default')
+		}
+
+		// Organic farming in use (doliFarm), read by the menu Organic (audit 02, CAMPO-18)
+		dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+		if (function_exists('dolifarmBioRefreshInUse')) {
+			dolifarmBioRefreshInUse($this->db);
 		}
 
 		// Stories of the farm and of the product, shown on the public traceability page

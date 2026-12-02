@@ -97,11 +97,11 @@ class pdf_scheda_dolitraceoperation extends ModelePDFDoliTraceOperation
 			$outputlangs->transnoentities('SheetPlanPlot') => $this->sheetPlanRows((int) $object->fk_cropplan, $outputlangs),
 			$outputlangs->transnoentities('SheetWeather') => $this->sheetRows($object, array('weather_cond'), $outputlangs),
 			$outputlangs->transnoentities('SheetCropStatus') => $this->sheetRows($object, array('fk_pheno_stage', 'fk_adversity', 'depth_cm'), $outputlangs),
-			$outputlangs->transnoentities('SheetProduct') => $this->sheetRows($object, array(
+			$outputlangs->transnoentities('SheetProduct') => $this->sheetRows($object, array_merge(array(
 				'fk_product', 'batch_input',
 				array($outputlangs->transnoentities('Qtyused'), ($qty !== '' ? trim($qty.' '.$unit) : '')),
-				array($outputlangs->transnoentities('Watervolha'), ($dose !== '' ? trim($dose.' '.$unit.'/ha') : '')),
-				'seed_status', 'bdsb_ref', 'bdsb_date',
+				array($outputlangs->transnoentities('Watervolha'), ($dose !== '' ? trim($dose.' '.$unit.'/ha') : ''))),
+				$this->sheetBioFields($object, array('seed_status', 'bdsb_ref', 'bdsb_date'))
 			), $outputlangs),
 			$outputlangs->transnoentities('SheetIrrigation') => $this->sheetRows($object, array('irrigation_method', 'water_volume', 'irrigated_area', 'fertigation', 'fk_treatment'), $outputlangs),
 			$outputlangs->transnoentities('SheetCosts') => $this->sheetRows($object, array('area_ha', 'cost_material', 'cost_manpower', 'cost_energy', 'cost_service'), $outputlangs),

@@ -273,6 +273,12 @@ $help_url = '';
 
 llxHeader('', $title, $help_url, '', 0, 0, '', '', '', 'mod-dolitrace page-card');
 
+// Organic fields only when a managed farm is organic, or always by the setup of doliFarm (audit 02, CAMPO-18)
+dol_include_once('/dolifarm/lib/dolifarm_bio.lib.php');
+if (function_exists('dolifarmBioHideFields')) {
+	dolifarmBioHideFields($object, array('seed_status', 'bdsb_ref', 'bdsb_date'), ($action == 'create' ? 'create' : ($action == 'edit' ? 'edit' : 'view')));
+}
+
 // [FIX] REMOVED GLOBAL dol_get_fiche_head THAT WAS HERE CAUSING THE ISSUE
 // The header is now handled correctly inside each block (create, edit, view)
 
