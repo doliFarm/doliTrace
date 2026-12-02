@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.8.0';
+		$this->version = '1.8.1';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -909,7 +909,7 @@ class modDolitrace extends DolibarrModules
 			}
 		}
 		// Code of the process of a bill of materials, in the lots made by its manufacturing orders (281126A1-E01, D5)
-		$result = $extrafields->addExtraField('dolitrace_process_code', 'DolitraceProcessCode', 'varchar', 1120, '8', 'bom', 0, 0, '', '', 1, '', '1', 'DolitraceProcessCodeHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("bom")');
+		$result = $extrafields->addExtraField('dolitrace_process_code', 'DolitraceProcessCode', 'varchar', 1120, '8', 'bom_bom', 0, 0, '', '', 1, '', '1', 'DolitraceProcessCodeHelp', '', '', 'dolitrace@dolitrace', 'isModEnabled("dolitrace") && isModEnabled("bom")');
 		if ($result < 0) {
 			$this->error = $extrafields->error;
 			return -1;

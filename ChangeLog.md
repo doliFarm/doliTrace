@@ -1,5 +1,9 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.8.1 (2026-12-02)
+
+- Correzione: l'attivazione della 1.8.0 si fermava con "Table 'llx_bom_extrafields' doesn't exist": il campo "Codice del processo" va sulle distinte base con il tipo `bom_bom` (tabella `llx_bom_bom_extrafields`). Riattivare doliTrace.
+
 ## 1.8.0 (2026-12-02)
 
 Fasi 0, 2, 3, 4, 5, 6, 7 e 8 del piano dell'audit 02 (CAMPO / Quaderno di campagna). Da installare con doliFarm 1.13.0. Dopo l'aggiornamento **riattivare doliTrace** (pulizia dei modelli di documento, nuove colonne di operazioni e raccolte, nuova tabella delle destinazioni, campo "Codice del processo" delle distinte base, voci di menu "Da controllare" e condizione del menu Biologico).
