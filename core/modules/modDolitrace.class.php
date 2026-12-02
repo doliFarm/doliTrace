@@ -452,6 +452,22 @@ class modDolitrace extends DolibarrModules
 			'user' => 2,
 			'object' => 'DoliTraceCropplan'
 		);
+		// Field notebook as one list: operations, register and harvests (plan A+, step 1)
+		$this->menu[$r++] = array(
+			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',
+			'type' => 'left',
+			'titre' => 'NotebookMenu',
+			'prefix' => img_picto('', 'fa-list', 'class="paddingright pictofixedwidth valignmiddle"'),
+			'mainmenu' => 'dolifarm',
+			'leftmenu' => 'dolitrace_notebook',
+			'url' => '/dolitrace/dolitrace_notebook.php',
+			'langs' => 'dolitrace@dolitrace',
+			'position' => 2000 + $r,
+			'enabled' => 'isModEnabled("dolitrace")',
+			'perms' => '$user->hasRight("dolitrace", "dolitraceoperation", "read") || $user->hasRight("dolitrace", "dolitraceharvest", "read") || $user->hasRight("dolitrace", "dolitracetreatment", "read")',
+			'target' => '',
+			'user' => 2,
+		);
 		// Records to check of all the farms (audit 02, CAMPO-11)
 		$this->menu[$r++] = array(
 			'fk_menu' => 'fk_mainmenu=dolifarm,fk_leftmenu=dolitrace',

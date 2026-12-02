@@ -1,5 +1,9 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+- **Quaderno di campagna in un solo elenco** (piano A+, passo 1): nuova voce "Tutte le registrazioni" nel Quaderno di campagna con operazioni colturali, trattamenti fitosanitari, fertilizzazioni e raccolte insieme. Colonne tipo, riferimento, data, azienda (con più aziende), piano di produzione, appezzamento (le registrazioni su più appezzamenti con "+n"), descrizione, prodotti con quantità, stato. Filtri per azienda e tecnico, tipo (gruppi Operazioni colturali con ogni tipo, Registro trattamenti e fertilizzazioni, Raccolte), stato (le versioni sostituite del registro solo su richiesta), piano di produzione, riferimento o descrizione e periodo, ricordati al ritorno; ordinamento per data, riferimento e azienda. I dati restano nelle loro tabelle con le loro regole. **Riattivare doliTrace** (nuova voce di menu).
+
 ## 1.9.0 (2026-12-02)
 
 Audit 02, fase 1: bozze con "Bozza n.", meteo nella lingua dell'installazione. Da installare con doliFarm 1.14.0. Nessuna riattivazione.

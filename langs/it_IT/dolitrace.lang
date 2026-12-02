@@ -1165,3 +1165,18 @@ ExportJsonOneFarm = Il JSON si esporta per una sola azienda o per tutte: sceglie
 DraftRef = Bozza
 DraftRefNumber = Bozza n. %s
 DraftRefNo = n. %s
+
+# Field notebook as one list (plan A+, step 1)
+NotebookMenu = Tutte le registrazioni
+NotebookHelp = Operazioni colturali, trattamenti fitosanitari, fertilizzazioni e raccolte in un solo elenco. Trattamenti e fertilizzazioni restano nel registro con le sue regole: dopo la convalida non si modificano, si correggono con una nuova versione.
+NotebookGroupOperations = Operazioni colturali
+NotebookAllOperations = Tutte le operazioni colturali
+NotebookGroupRegister = Registro trattamenti e fertilizzazioni
+NotebookAllRegister = Tutto il registro
+NotebookGroupHarvests = Raccolte
+NotebookAllHarvests = Tutte le raccolte
+NotebookStatusAny = Tutti gli stati
+NotebookStatusReplaced = Versioni sostituite
+NotebookPlot = Appezzamento
+NotebookProducts = Prodotti
+NotebookSearch = Riferimento o descrizione

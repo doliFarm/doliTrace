@@ -1130,3 +1130,18 @@ ExportJsonOneFarm = Le JSON s'exporte pour une seule exploitation ou pour toutes
 DraftRef = Brouillon
 DraftRefNumber = Brouillon n° %s
 DraftRefNo = n° %s
+
+# Field notebook as one list (plan A+, step 1)
+NotebookMenu = Tous les enregistrements
+NotebookHelp = Opérations culturales, traitements phytosanitaires, fertilisations et récoltes dans une seule liste. Traitements et fertilisations restent dans le registre avec ses règles : une fois validés ils ne se modifient plus, ils se corrigent par une nouvelle version.
+NotebookGroupOperations = Opérations culturales
+NotebookAllOperations = Toutes les opérations culturales
+NotebookGroupRegister = Registre des traitements et fertilisations
+NotebookAllRegister = Tout le registre
+NotebookGroupHarvests = Récoltes
+NotebookAllHarvests = Toutes les récoltes
+NotebookStatusAny = Tous les statuts
+NotebookStatusReplaced = Versions remplacées
+NotebookPlot = Parcelle
+NotebookProducts = Produits
+NotebookSearch = Référence ou description
