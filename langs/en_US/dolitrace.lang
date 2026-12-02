@@ -1191,3 +1191,6 @@ RecordRulesOperationDraft = When validated, the operation enters the field noteb
 RecordRulesOperationValidated = Validated operation: to change it set it back to draft, then validate it again.
 RecordRulesHarvestDraft = When validated, the harvested product enters the stock with its lot; to change it later, set it back to draft.
 RecordRulesHarvestValidated = Validated harvest: to change it set it back to draft (the product leaves the stock), then validate it again.
+NotebookRegisterPrint = Print and export the register of treatments and fertilisations
+NotebookRegisterPrintHelp = Validated records of the farm and the period chosen in the filters (without period: the current year), with the content required by the law. The register is always complete: type, status, plan and search of the list do not apply.
+NotebookRegisterMoreChoices = More choices (several farms)

@@ -1167,3 +1167,6 @@ RecordRulesOperationDraft = À la validation l'opération entre dans le cahier d
 RecordRulesOperationValidated = Opération validée : pour la modifier remettez-la en brouillon, puis validez-la à nouveau.
 RecordRulesHarvestDraft = À la validation le produit récolté entre en stock avec son lot ; pour la changer ensuite, remettez-la en brouillon.
 RecordRulesHarvestValidated = Récolte validée : pour la modifier remettez-la en brouillon (le produit sort du stock), puis validez-la à nouveau.
+NotebookRegisterPrint = Imprimer et exporter le registre des traitements et fertilisations
+NotebookRegisterPrintHelp = Enregistrements validés de l'exploitation et de la période choisies dans les filtres (sans période : l'année en cours), avec le contenu exigé par la loi. Le registre est toujours complet : type, statut, plan et recherche de la liste ne s'appliquent pas.
+NotebookRegisterMoreChoices = Plus de choix (plusieurs exploitations)

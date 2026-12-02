@@ -1202,3 +1202,6 @@ RecordRulesOperationDraft = Alla convalida l'operazione entra nel quaderno di ca
 RecordRulesOperationValidated = Operazione convalidata: per modificarla riportala in bozza, poi convalidala di nuovo.
 RecordRulesHarvestDraft = Alla convalida il prodotto raccolto entra nel magazzino con il suo lotto; per cambiarla dopo, riportala in bozza.
 RecordRulesHarvestValidated = Raccolta convalidata: per modificarla riportala in bozza (il prodotto esce dal magazzino), poi convalidala di nuovo.
+NotebookRegisterPrint = Stampa ed esporta il registro dei trattamenti e delle fertilizzazioni
+NotebookRegisterPrintHelp = Registrazioni convalidate dell'azienda e del periodo scelti nei filtri (senza periodo: l'anno in corso), con il contenuto richiesto dalla legge. Il registro è sempre completo: tipo, stato, piano e ricerca dell'elenco non si applicano.
+NotebookRegisterMoreChoices = Più scelte (più aziende)
