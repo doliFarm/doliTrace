@@ -1,6 +1,8 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciata
+## 1.9.0 (2026-12-02)
+
+Audit 02, fase 1: bozze con "Bozza n.", meteo nella lingua dell'installazione. Da installare con doliFarm 1.14.0. Nessuna riattivazione.
 
 - **Bozze con "Bozza n. 16" invece di "(PROV16)"** (audit 02, CAMPO-01): nell'intestazione delle schede di operazioni, raccolte e piani di produzione, nei link degli elenchi, nelle registrazioni da controllare, nella home del Quaderno e nelle schede PDF. Il riferimento resta lo stesso (anche nella navigazione e nei file); il numero definitivo arriva alla convalida.
 - **Meteo osservato nella lingua dell'installazione**: il testo copiato da doliField in operazioni e trattamenti alla convalida è scritto nella lingua predefinita dell'installazione (o della società o del suo paese, se automatica), non in quella di chi convalida. I testi già salvati restano come sono.
