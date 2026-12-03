@@ -218,6 +218,31 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRigh
 	print '</div>';
 }
 
+// Weather of the plots of the production plans in progress (doliField), for the farm chosen
+if (isModEnabled('dolifield') && $user->hasRight('dolifield', 'read') && $user->hasRight('dolitrace', 'dolitracecropplan', 'read')
+	&& dol_include_once('/dolifield/lib/dolifield_plotweather.lib.php') && function_exists('dolifieldPlotsWeatherTable')) {
+	$sql = "SELECT DISTINCT pl.rowid, pl.ref, pl.label FROM ".$db->prefix()."dolitrace_cropplan as cp";
+	$sql .= " INNER JOIN ".$db->prefix()."dolifarm_plot as pl ON pl.rowid = cp.fk_plot";
+	$sql .= " WHERE cp.entity IN (".getEntity('dolitracecropplan').") AND cp.status = ".DoliTraceCropplan::STATUS_VALIDATED.$sqlsoc;
+	$sql .= " ORDER BY pl.ref".$db->plimit(31);
+	$resql = $db->query($sql);
+	$weatherplots = array();
+	if ($resql) {
+		while ($obj = $db->fetch_object($resql)) {
+			$weatherplots[(int) $obj->rowid] = array('ref' => (string) $obj->ref, 'label' => (string) $obj->label);
+		}
+		$db->free($resql);
+	} else {
+		dol_print_error($db);
+	}
+	$more = (count($weatherplots) > 30);
+	$weatherplots = array_slice($weatherplots, 0, 30, true);
+	$weatherhtml = dolifieldPlotsWeatherTable($db, $user, $weatherplots, $langs->trans('NotebookWeatherTitle'), ($more ? $langs->trans('NotebookWeatherMore', 30) : ''));
+	if ($weatherhtml !== '') {
+		print '<div style="margin-top: 20px;">'.$weatherhtml.'</div>';
+	}
+}
+
 print '<div class="div-table-responsive-no-minify">';
 print '<div class="grid-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">';
 

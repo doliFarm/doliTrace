@@ -1171,4 +1171,4 @@ NotebookRegisterPrint = Imprimer et exporter le registre des traitements et fert
 NotebookRegisterPrintHelp = Enregistrements validés de l'exploitation et de la période choisies dans les filtres (sans période : l'année en cours), avec le contenu exigé par la loi. Le registre est toujours complet : type, statut, plan et recherche de la liste ne s'appliquent pas.
 NotebookRegisterMoreChoices = Plus de choix (plusieurs exploitations)
 NotebookWeatherTitle = Météo des parcelles en culture
-NotebookWeatherMore = (les %s premières : choisir une exploitation ou un plan)
+NotebookWeatherMore = (les %s premières)
