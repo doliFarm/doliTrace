@@ -1,5 +1,11 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.10.1 (2026-12-03)
+
+Avvisi delle previsioni per la dashboard di doliFarm. Nessuna riattivazione.
+
+- `dolitraceWeatherPlannedAlerts()`: trattamenti e fertilizzazioni pianificati nei prossimi giorni con previsioni oltre le soglie di doliField sugli appezzamenti delle aree (o del piano di produzione), con la prima finestra adatta.
+
 ## 1.10.0 (2026-12-02)
 
 Piano A+ (quaderno unico): un solo elenco, una sola "Nuova registrazione", menu più corto, schede con lo stesso comportamento, registro come stampa dell'elenco. Dati e regole del registro invariati. Da installare con doliFarm 1.14.0. **Riattivare doliTrace** (menu).
