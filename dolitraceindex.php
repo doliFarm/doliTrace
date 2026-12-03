@@ -108,10 +108,12 @@ if (!$user->hasRight('dolitrace', 'dolitracecropplan', 'read') && !$user->hasRig
 $form = new Form($db);
 $formfile = new FormFile($db);
 
-llxHeader("", $langs->trans("DolitraceArea"), '', '', 0, 0, '', '', '', 'mod-dolitrace page-index');
+// Title in the singular with one farm, in the plural with the affiliated farms (multi-farm mode of doliFarm)
+$areatitle = $langs->trans(getDolGlobalInt('DOLIFARM_MULTIFARM') ? 'DolitraceArea' : 'DolitraceAreaSingle');
+llxHeader("", $areatitle, '', '', 0, 0, '', '', '', 'mod-dolitrace page-index');
 
 dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
-print load_fiche_titre($langs->trans("DolitraceArea"), '', dolifarm_get_fa_icon('dolitrace'));
+print load_fiche_titre($areatitle, '', dolifarm_get_fa_icon('dolitrace'));
 
 print '<div class="fichecenter">';
 
@@ -189,13 +191,15 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRigh
 	}
 	print '</div>';
 	if (count($todo)) {
+		// Column of the farm only with several farms (one farm chosen, or single-farm mode: always the same)
+		$showfarm = ($socid <= 0 && getDolGlobalInt('DOLIFARM_MULTIFARM'));
 		print '<table class="noborder centpercent">';
-		print '<tr class="liste_titre"><th>'.$langs->trans('ReviewKind').'</th><th>'.$langs->trans('Ref').'</th>'.($socid > 0 ? '' : '<th>'.$langs->trans('ReviewFarm').'</th>').'<th class="center">'.$langs->trans('Date').'</th><th>'.$langs->trans('Description').'</th><th class="center">'.$langs->trans('RecordState').'</th><th class="center">'.$langs->trans('ReviewAction').'</th></tr>';
+		print '<tr class="liste_titre"><th>'.$langs->trans('ReviewKind').'</th><th>'.$langs->trans('Ref').'</th>'.($showfarm ? '<th>'.$langs->trans('ReviewFarm').'</th>' : '').'<th class="center">'.$langs->trans('Date').'</th><th>'.$langs->trans('Description').'</th><th class="center">'.$langs->trans('RecordState').'</th><th class="center">'.$langs->trans('ReviewAction').'</th></tr>';
 		$kinds = dolitraceReviewKinds();
 		foreach (array_slice($todo, 0, $max) as $row) {
 			print '<tr class="oddeven"><td class="nowraponall">'.dol_escape_htmltag($langs->trans($kinds[$row['kind']]['label'])).'</td>';
 			print '<td class="nowraponall">'.dolitraceReviewNomUrl($db, $row).'</td>';
-			print ($socid > 0 ? '' : '<td class="tdoverflowmax150">'.dol_escape_htmltag($row['farm']).'</td>');
+			print ($showfarm ? '<td class="tdoverflowmax150">'.dol_escape_htmltag($row['farm']).'</td>' : '');
 			print '<td class="center nowraponall">'.dol_print_date($row['date'], 'day').'</td>';
 			print '<td class="tdoverflowmax200">'.dol_escape_htmltag($row['description'] ?: $row['label']).'</td>';
 			print '<td class="center nowraponall">'.dolitraceRecordStateBadge($row['state']).'</td>';

@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+Interfaccia: pagina principale di doliTrace (`dolitraceindex.php`). Nessuna riattivazione.
+
+- Titolo al singolare con una sola azienda ("Quaderno di campagna (QdC)"), al plurale con le aziende associate (modalità più aziende di doliFarm).
+- Riquadro "Da fare": la colonna Azienda solo con più aziende; con una sola azienda la tabella non allarga più la pagina oltre il menu in alto.
+
 ## 1.11.0 (2026-12-03)
 
 Da installare con doliFarm 1.16.0 (icone del menu, pagina dell'importazione del fascicolo). Nessuna modifica al database.
