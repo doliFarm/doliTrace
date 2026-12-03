@@ -6,6 +6,8 @@ Interfaccia: pagina principale di doliTrace (`dolitraceindex.php`). Nessuna riat
 
 - Titolo al singolare con una sola azienda ("Quaderno di campagna (QdC)"), al plurale con le aziende associate (modalità più aziende di doliFarm).
 - Riquadro "Da fare": la colonna Azienda solo con più aziende; con una sola azienda la tabella non allarga più la pagina oltre il menu in alto.
+- Il riquadro si chiama "Da attenzionare"; il grande pulsante in fondo "Tutte le registrazioni da controllare" diventa un piccolo collegamento "Vedi tutte (n)" in alto a destra; tolta la colonna Tipo (lo dicono l'icona e il suggerimento del riferimento).
+- Anche i riquadri Piani di produzione, Raccolte e Operazioni colturali hanno il collegamento "Vedi tutti/tutte" in alto a destra al posto del pulsante in fondo. Operazioni colturali: il tipo sotto il riferimento, la tabella non esce più dal riquadro.
 
 ## 1.11.0 (2026-12-03)
 
