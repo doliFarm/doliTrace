@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.12.1 (2026-12-03)
+
+Da installare con doliFarm 1.16.2 e doliField 0.4.3. Nessuna riattivazione, nessuna modifica al database.
+
+- Traduzione in spagnolo (`langs/es_ES/dolitrace.lang`), con le stesse chiavi dell'italiano. Nessuna riattivazione.
+- App di campo 1.8.0: testi in spagnolo (telefono in spagnolo); il server risponde in spagnolo (`ajax/pwa.php`, lingua `es`).
+
 ## 1.12.0 (2026-12-03)
 
 Interfaccia: quaderno di campagna. Da installare con doliFarm 1.16.1 (doliField 0.4.2 invariato). **Riattivare doliTrace** (menu cambiato), nessuna modifica al database.
