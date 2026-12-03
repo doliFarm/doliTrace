@@ -1195,4 +1195,4 @@ NotebookRegisterPrint = Print and export the register of treatments and fertilis
 NotebookRegisterPrintHelp = Validated records of the farm and the period chosen in the filters (without period: the current year), with the content required by the law. The register is always complete: type, status, plan and search of the list do not apply.
 NotebookRegisterMoreChoices = More choices (several farms)
 NotebookWeatherTitle = Weather of the plots in cultivation
-NotebookWeatherMore = (the first %s: choose a farm or a plan)
+NotebookWeatherMore = (the first %s)
