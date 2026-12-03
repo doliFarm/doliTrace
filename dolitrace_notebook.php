@@ -152,7 +152,11 @@ if ($data === null) {
 $form = new Form($db);
 $multifarm = (count($farms) > 1);
 
-$title = $langs->trans('MenuFieldNotebook');
+// Title: field notebook - the entry of the menu of the type shown (all, treatments, fertilizations, other operations,
+// harvests)
+$titles = array('' => 'NotebookGroupOperations', 'treatment' => 'NotebookMenuTreatFert', 'treatment1' => 'NotebookMenuTreatments', 'treatment2' => 'NotebookMenuFertilizations', 'operation' => 'NotebookMenuOther', 'harvest' => 'NotebookGroupHarvests');
+$titlekey = (strpos((string) $filters['type'], 'op:') === 0 ? 'NotebookMenuOther' : ($titles[(string) $filters['type']] ?? 'NotebookGroupOperations'));
+$title = $langs->trans('MenuFieldNotebook').' - '.$langs->trans($titlekey);
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-notebook');
 
 // New record: the page of the choice of what to record (plan A+, step 2)
@@ -164,8 +168,23 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write') || $user->hasRig
 if ($user->hasRight('dolitrace', 'dolitracetreatment', 'write') || $user->hasRight('dolitrace', 'dolitraceoperation', 'write') || $user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
 	$newbuttons = dolGetButtonTitle($langs->trans('NotebookMenuImport'), '', 'fa fa-file-import', dol_buildpath('/dolitrace/dolitracetreatment_import.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook').$newbuttons;
 }
+// Print of the register of treatments and fertilizations: its own page (entry of the menu), with the farm and the period
+// of the filters already chosen
 if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
-	$newbuttons = dolGetButtonTitle($langs->trans('NotebookMenuExport'), '', 'fa fa-file-export', dol_buildpath('/dolitrace/dolitracetreatment_export.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook').$newbuttons;
+	$registerurl = dol_buildpath('/dolitrace/dolitracetreatment_export.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook_register';
+	if ($filters['socid'] > 0) {
+		$registerurl .= '&socid='.((int) $filters['socid']);
+	}
+	if ($filters['date_start'] > 0 || $filters['date_end'] > 0) {
+		// Open side of the period: from the first day of the year of the other date, or to its last day
+		$year = (int) dol_print_date($filters['date_start'] > 0 ? $filters['date_start'] : $filters['date_end'], '%Y');
+		$from = ($filters['date_start'] > 0 ? $filters['date_start'] : dol_get_first_day($year, 1));
+		$to = ($filters['date_end'] > 0 ? $filters['date_end'] : dol_get_last_day($year, 12));
+		foreach (array('datefrom' => $from, 'dateto' => $to) as $prefix => $date) {
+			$registerurl .= '&'.$prefix.'day='.dol_print_date($date, '%d').'&'.$prefix.'month='.dol_print_date($date, '%m').'&'.$prefix.'year='.dol_print_date($date, '%Y');
+		}
+	}
+	$newbuttons = dolGetButtonTitle($langs->trans('NotebookRegisterPrintShort'), '', 'fa fa-file-pdf', $registerurl).$newbuttons;
 }
 
 print '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" name="notebookform">';
@@ -178,29 +197,13 @@ print_barre_liste($title, $page, $_SERVER['PHP_SELF'], $param, $sortfield, $sort
 print '<div class="opacitymedium marginbottomonly">'.$langs->trans('NotebookHelp').'</div>';
 // The lists of each kind, with all their columns, the mass actions and the export of Dolibarr (plan A+, step 3)
 $detailed = array();
-foreach (array('operation' => array('dolitraceoperation_list.php', 'NotebookGroupOperations'), 'treatment' => array('dolitracetreatment_list.php', 'NotebookGroupRegister'), 'harvest' => array('dolitraceharvest_list.php', 'NotebookGroupHarvests')) as $source => $list) {
+foreach (array('operation' => array('dolitraceoperation_list.php', 'NotebookGroupOperations'), 'treatment' => array('dolitracetreatment_list.php', 'NotebookMenuTreatFert'), 'harvest' => array('dolitraceharvest_list.php', 'NotebookGroupHarvests')) as $source => $list) {
 	if ($user->hasRight('dolitrace', $sources[$source]['read'], 'read')) {
 		$detailed[] = '<a href="'.dol_buildpath('/dolitrace/'.$list[0], 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook">'.img_picto('', $sources[$source]['picto'], 'class="pictofixedwidth"').$langs->trans($list[1]).'</a>';
 	}
 }
 if (count($detailed)) {
 	print '<div class="small marginbottomonly"><span class="opacitymedium">'.$langs->trans('NotebookDetailedLists').'</span> '.implode(' &nbsp; ', $detailed).'</div>';
-}
-
-// Register of treatments and fertilizations as a print of the list (plan A+, step 5): PDF, CSV and JSON of the export
-// page, for the farm and the period chosen above; the content required by the law stays the one of the export
-$registerview = in_array($filters['type'], array('treatment', 'treatment1', 'treatment2'), true) && $user->hasRight('dolitrace', 'dolitracetreatment', 'read');
-if ($registerview) {
-	$exportform = 'dolitrace-register-export';
-	print '<div class="info clearboth" id="dolitrace-register-print">';
-	print '<strong>'.img_picto('', 'fa-file-pdf', 'class="pictofixedwidth"').$langs->trans('NotebookRegisterPrint').'</strong>';
-	print '<div class="opacitymedium small marginbottomonly">'.$langs->trans('NotebookRegisterPrintHelp').'</div>';
-	print '<button type="submit" class="button smallpaddingimp" form="'.$exportform.'" name="format" value="pdf">'.img_picto('', 'fa-download', 'class="pictofixedwidth"').$langs->trans('ExportDownloadPdf').'</button> ';
-	print '<button type="submit" class="button smallpaddingimp" form="'.$exportform.'" name="format" value="csv">'.img_picto('', 'fa-file-csv', 'class="pictofixedwidth"').$langs->trans('TreatmentExportCsv').'</button> ';
-	print '<button type="submit" class="button smallpaddingimp" form="'.$exportform.'" name="format" value="json">'.img_picto('', 'fa-file-code', 'class="pictofixedwidth"').$langs->trans('TreatmentExportJson').'</button> ';
-	print '<label class="marginleftonly"><input type="checkbox" form="'.$exportform.'" name="withcanceled" value="1"> '.$langs->trans('TreatmentExportWithCanceled').'</label>';
-	print ' &nbsp; <a class="small" href="'.dol_buildpath('/dolitrace/dolitracetreatment_export.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook">'.$langs->trans('NotebookRegisterMoreChoices').'</a>';
-	print '</div>';
 }
 
 // Filters
@@ -339,26 +342,6 @@ foreach ($data['rows'] as $row) {
 print '</table>';
 print '</div>';
 print '</form>';
-
-// Form of the print of the register: farm and period of the filters (without period: the current year, as the export page)
-if ($registerview) {
-	print '<form method="POST" id="'.$exportform.'" action="'.dol_buildpath('/dolitrace/dolitracetreatment_export.php', 1).'">';
-	print '<input type="hidden" name="token" value="'.newToken().'">';
-	print '<input type="hidden" name="action" value="export">';
-	print '<input type="hidden" name="socid" value="'.((int) $filters['socid']).'">';
-	if ($filters['date_start'] > 0 || $filters['date_end'] > 0) {
-		// Open side of the period: from the first day of the year of the other date, or to its last day
-		$year = (int) dol_print_date($filters['date_start'] > 0 ? $filters['date_start'] : $filters['date_end'], '%Y');
-		$from = ($filters['date_start'] > 0 ? $filters['date_start'] : dol_get_first_day($year, 1));
-		$to = ($filters['date_end'] > 0 ? $filters['date_end'] : dol_get_last_day($year, 12));
-		foreach (array('datefrom' => $from, 'dateto' => $to) as $prefix => $date) {
-			print '<input type="hidden" name="'.$prefix.'day" value="'.dol_print_date($date, '%d').'">';
-			print '<input type="hidden" name="'.$prefix.'month" value="'.dol_print_date($date, '%m').'">';
-			print '<input type="hidden" name="'.$prefix.'year" value="'.dol_print_date($date, '%Y').'">';
-		}
-	}
-	print '</form>';
-}
 
 llxFooter();
 $db->close();
