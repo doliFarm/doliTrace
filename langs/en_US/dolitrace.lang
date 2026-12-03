@@ -1200,3 +1200,5 @@ NotebookMenuList = List
 DolitraceAreaSingle = Field notebook
 ReviewIndexSeeAllShort = See all
 ReviewIndexSeeAllMasc = See all
+NotebookDateFrom = From
+NotebookDateTo = To

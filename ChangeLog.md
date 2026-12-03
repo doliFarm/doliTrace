@@ -9,6 +9,13 @@ Interfaccia: pagina principale di doliTrace (`dolitraceindex.php`). Nessuna riat
 - Il riquadro si chiama "Da attenzionare"; il grande pulsante in fondo "Tutte le registrazioni da controllare" diventa un piccolo collegamento "Vedi tutte (n)" in alto a destra; tolta la colonna Tipo (lo dicono l'icona e il suggerimento del riferimento).
 - Anche i riquadri Piani di produzione, Raccolte e Operazioni colturali hanno il collegamento "Vedi tutti/tutte" in alto a destra al posto del pulsante in fondo. Operazioni colturali: il tipo sotto il riferimento, la tabella non esce più dal riquadro.
 
+Interfaccia: elenco del quaderno di campagna (`dolitrace_notebook.php`).
+
+- Niente colonna Tipo: l'icona del riferimento dice operazione, registro o raccolta; il tipo di operazione o di registrazione in piccolo sotto il riferimento (per le raccolte basta l'icona).
+- Ora in piccolo sotto la data; colonne di testo più strette (il testo intero passando sopra).
+- Filtro Periodo compatto: icona del calendario e due date con "Dal" e "Al" al posto dell'etichetta.
+- La tabella non allarga più la pagina oltre il menu in alto.
+
 ## 1.11.0 (2026-12-03)
 
 Da installare con doliFarm 1.16.0 (icone del menu, pagina dell'importazione del fascicolo). Nessuna modifica al database.

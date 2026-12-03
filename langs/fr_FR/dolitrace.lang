@@ -1176,3 +1176,5 @@ NotebookMenuList = Liste
 DolitraceAreaSingle = Cahier de campagne
 ReviewIndexSeeAllShort = Tout voir
 ReviewIndexSeeAllMasc = Tout voir
+NotebookDateFrom = Du
+NotebookDateTo = Au

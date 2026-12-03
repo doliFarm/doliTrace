@@ -1211,3 +1211,5 @@ NotebookMenuList = Elenco
 DolitraceAreaSingle = Quaderno di campagna (QdC)
 ReviewIndexSeeAllShort = Vedi tutte
 ReviewIndexSeeAllMasc = Vedi tutti
+NotebookDateFrom = Dal
+NotebookDateTo = Al

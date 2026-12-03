@@ -240,7 +240,10 @@ if ($cropplan) {
 }
 print '</div>';
 print '<div class="divsearchfield"><input type="text" name="search_all" class="flat maxwidth150" value="'.dol_escape_htmltag($filters['search_all']).'" placeholder="'.dol_escape_htmltag($langs->trans('NotebookSearch')).'"></div>';
-print '<div class="divsearchfield">'.$langs->trans('ReviewPeriod').' '.$form->selectDate($filters['date_start'] ?: -1, 'ds', 0, 0, 1, '', 1, 0).' - '.$form->selectDate($filters['date_end'] ?: -1, 'de', 0, 0, 1, '', 1, 0).'</div>';
+// Period: two dates with "from" and "to" as placeholders, without a label, so that the bar stays short
+print '<div class="divsearchfield nowraponall" title="'.dol_escape_htmltag($langs->trans('ReviewPeriod')).'">'.img_picto('', 'fa-calendar', 'class="pictofixedwidth opacitymedium"');
+print $form->selectDate($filters['date_start'] ?: -1, 'ds', 0, 0, 1, '', 1, 0, 0, '', '', '', '', 1, '', $langs->trans('NotebookDateFrom'));
+print ' - '.$form->selectDate($filters['date_end'] ?: -1, 'de', 0, 0, 1, '', 1, 0, 0, '', '', '', '', 1, '', $langs->trans('NotebookDateTo')).'</div>';
 print '<div class="divsearchfield">'.$form->showFilterButtons().'</div>';
 print '</div>';
 
@@ -248,7 +251,7 @@ print '</div>';
 print '<div class="div-table-responsive">';
 print '<table class="tagtable liste noborder centpercent">';
 print '<tr class="liste_titre">';
-print_liste_field_titre('ReviewKind', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
+// One column for the reference and the type (under it): the icon already tells operation, register or harvest
 print_liste_field_titre('Ref', $_SERVER['PHP_SELF'], 'ref', '', $param, '', $sortfield, $sortorder);
 print_liste_field_titre('Date', $_SERVER['PHP_SELF'], 'date', '', $param, '', $sortfield, $sortorder, 'center ');
 if ($multifarm) {
@@ -260,7 +263,7 @@ print_liste_field_titre('Description', $_SERVER['PHP_SELF'], '', '', $param, '',
 print_liste_field_titre('NotebookProducts', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder);
 print_liste_field_titre('Status', $_SERVER['PHP_SELF'], '', '', $param, '', $sortfield, $sortorder, 'center ');
 print '</tr>';
-$ncols = ($multifarm ? 9 : 8);
+$ncols = ($multifarm ? 8 : 7);
 
 if (!count($data['rows'])) {
 	print '<tr class="oddeven"><td colspan="'.$ncols.'" class="center opacitymedium">'.$langs->trans('NoRecordFound').'</td></tr>';
@@ -279,13 +282,24 @@ foreach ($data['rows'] as $row) {
 		$typelabel = $langs->trans('ReviewKindHarvest');
 	}
 	$typetitle = ($row->src == 'treatment' ? $typelabel.' - '.$langs->trans('NotebookGroupRegister') : $typelabel);
-	print '<td class="tdoverflowmax200" title="'.dol_escape_htmltag($typetitle).'">'.img_picto('', $sources[$row->src]['picto'], 'class="pictofixedwidth opacitymedium"').dol_escape_htmltag($typelabel).'</td>';
-	print '<td class="nowraponall">'.dolitraceNotebookObjectHtml($db, $row).'</td>';
-	print '<td class="center nowraponall">'.dol_print_date($db->jdate($row->dateref), ($row->src == 'harvest' ? 'day' : 'dayhour')).'</td>';
-	if ($multifarm) {
-		print '<td class="tdoverflowmax150" title="'.dol_escape_htmltag((string) $row->farm).'">'.dol_escape_htmltag((string) $row->farm).'</td>';
+	// Reference with its icon; under it the type of operation or of record of the register (not for the harvests:
+	// the icon is enough)
+	print '<td class="tdoverflowmax200" title="'.dol_escape_htmltag($typetitle).'"><span class="nowraponall">'.dolitraceNotebookObjectHtml($db, $row).'</span>';
+	if ($row->src != 'harvest') {
+		print '<br><span class="opacitymedium small">'.dol_escape_htmltag($typelabel).'</span>';
 	}
-	print '<td class="tdoverflowmax150">';
+	print '</td>';
+	// Date, and the hour under it (not for the harvests, which have only the day)
+	$dateref = $db->jdate($row->dateref);
+	print '<td class="center nowraponall">'.dol_print_date($dateref, 'day');
+	if ($row->src != 'harvest' && $dateref) {
+		print '<br><span class="opacitymedium small">'.dol_print_date($dateref, 'hour').'</span>';
+	}
+	print '</td>';
+	if ($multifarm) {
+		print '<td class="tdoverflowmax100" title="'.dol_escape_htmltag((string) $row->farm).'">'.dol_escape_htmltag((string) $row->farm).'</td>';
+	}
+	print '<td class="tdoverflowmax80" title="'.dol_escape_htmltag((string) $row->cp_ref).'">';
 	if ((int) $row->cp_id > 0) {
 		$cpstatic->id = (int) $row->cp_id;
 		$cpstatic->ref = (string) $row->cp_ref;
@@ -298,7 +312,7 @@ foreach ($data['rows'] as $row) {
 	$plottitle = implode(', ', array_map(static function ($plot) {
 		return $plot['ref'].($plot['label'] !== '' ? ' - '.$plot['label'] : '');
 	}, $plots));
-	print '<td class="tdoverflowmax150" title="'.dol_escape_htmltag($plottitle).'">';
+	print '<td class="tdoverflowmax80" title="'.dol_escape_htmltag($plottitle).'">';
 	if (count($plots)) {
 		$first = reset($plots);
 		if ($first['id'] > 0) {
@@ -314,11 +328,11 @@ foreach ($data['rows'] as $row) {
 		}
 	}
 	print '</td>';
-	print '<td class="tdoverflowmax200" title="'.dol_escape_htmltag((string) $row->label).'">'.dol_escape_htmltag((string) $row->label).'</td>';
+	print '<td class="tdoverflowmax100" title="'.dol_escape_htmltag((string) $row->label).'">'.dol_escape_htmltag((string) $row->label).'</td>';
 	$products = array_map(static function ($product) use ($langs) {
 		return $product['label'].($product['qty'] > 0 ? ' '.price(price2num($product['qty'], 'MS'), 0, $langs, 0, 0, -1).($product['unit'] !== '' ? ' '.$product['unit'] : '') : '');
 	}, $row->products);
-	print '<td class="tdoverflowmax250" title="'.dol_escape_htmltag(implode(', ', $products)).'">'.dol_escape_htmltag(implode(', ', $products)).'</td>';
+	print '<td class="tdoverflowmax100" title="'.dol_escape_htmltag(implode(', ', $products)).'">'.dol_escape_htmltag(implode(', ', $products)).'</td>';
 	print '<td class="center nowraponall">'.dolitraceNotebookObjectHtml($db, $row, 'status').'</td>';
 	print '</tr>';
 }
