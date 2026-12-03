@@ -108,10 +108,12 @@ if (!$user->hasRight('dolitrace', 'dolitracecropplan', 'read') && !$user->hasRig
 $form = new Form($db);
 $formfile = new FormFile($db);
 
-llxHeader("", $langs->trans("DolitraceArea"), '', '', 0, 0, '', '', '', 'mod-dolitrace page-index');
+// Title in the singular with one farm, in the plural with the affiliated farms (multi-farm mode of doliFarm)
+$areatitle = $langs->trans(getDolGlobalInt('DOLIFARM_MULTIFARM') ? 'DolitraceArea' : 'DolitraceAreaSingle');
+llxHeader("", $areatitle, '', '', 0, 0, '', '', '', 'mod-dolitrace page-index');
 
 dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
-print load_fiche_titre($langs->trans("DolitraceArea"), '', dolifarm_get_fa_icon('dolitrace'));
+print load_fiche_titre($areatitle, '', dolifarm_get_fa_icon('dolitrace'));
 
 print '<div class="fichecenter">';
 
@@ -121,34 +123,34 @@ dol_include_once('/dolitrace/class/dolitraceharvest.class.php');
 dol_include_once('/dolitrace/class/dolitraceoperation.class.php');
 
 /**
- * Print the start of a box of the home page
+ * Print the start of a box of the home page: title, and on the right a small link to the full list
  *
- * @param	string	$title	Title, already translated
- * @param	string	$help	Short description, already translated
- * @param	string	$icon	Font Awesome class
- * @param	string	$color	Color of the border and of the icon
+ * @param	string	$title		Title, already translated
+ * @param	string	$help		Short description, already translated
+ * @param	string	$icon		Font Awesome class
+ * @param	string	$color		Color of the border and of the icon
+ * @param	string	$url		Url of the full list
+ * @param	string	$linklabel	Label of the link, already translated
  * @return	void
  */
-function dolitraceIndexBoxStart(string $title, string $help, string $icon, string $color): void
+function dolitraceIndexBoxStart(string $title, string $help, string $icon, string $color, string $url, string $linklabel): void
 {
 	print '<div class="box" style="border: 1px solid #ddd; border-radius: 5px; padding: 15px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">';
-	print '<div class="box-header" style="border-bottom: 2px solid '.$color.'; padding-bottom: 10px; margin-bottom: 15px;">';
+	print '<div class="box-header" style="border-bottom: 2px solid '.$color.'; padding-bottom: 10px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">';
 	print '<h3 style="margin: 0; color: #222;"><i class="fa '.$icon.'" style="padding-right: 8px; color: '.$color.';"></i>'.$title.'</h3>';
+	print '<a class="small nowraponall" href="'.dol_escape_htmltag($url).'" title="'.dol_escape_htmltag($title).'">'.img_picto('', 'fa-list', 'class="pictofixedwidth"').$linklabel.'</a>';
 	print '</div>';
 	print '<div class="box-content">';
 	print '<p class="opacitymedium" style="font-size: 0.9em; margin-bottom: 15px;">'.$help.'</p>';
 }
 
 /**
- * Print the end of a box of the home page, with the link to the list
+ * Print the end of a box of the home page
  *
- * @param	string	$url	Url of the list
- * @param	string	$label	Label of the button, already translated
  * @return	void
  */
-function dolitraceIndexBoxEnd(string $url, string $label): void
+function dolitraceIndexBoxEnd(): void
 {
-	print '<div style="margin-top: 15px; text-align: right;"><a class="butAction" href="'.$url.'">'.$label.'</a></div>';
 	print '</div>';
 	print '</div>';
 }
@@ -175,8 +177,11 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRigh
 	}));
 	$reviewparams = array('socid' => $socid);
 	print '<div class="box" style="border: 1px solid #ddd; border-radius: 5px; padding: 15px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 20px;">';
-	print '<div class="box-header" style="border-bottom: 2px solid #c0392b; padding-bottom: 10px; margin-bottom: 15px;">';
-	print '<h3 style="margin: 0; color: #222;"><i class="fa fa-clipboard-check" style="padding-right: 8px; color: #c0392b;"></i>'.$langs->trans('ReviewIndexTitle').'</h3></div>';
+	// Header: title, and on the right a small link to the page of the records to check
+	print '<div class="box-header" style="border-bottom: 2px solid #c0392b; padding-bottom: 10px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">';
+	print '<h3 style="margin: 0; color: #222;"><i class="fa fa-clipboard-check" style="padding-right: 8px; color: #c0392b;"></i>'.$langs->trans('ReviewIndexTitle').'</h3>';
+	print '<a class="small nowraponall" href="'.dol_escape_htmltag(dolitraceReviewUrl($reviewparams)).'" title="'.dol_escape_htmltag($langs->trans('ReviewIndexSeeAll')).'">'.img_picto('', 'fa-list', 'class="pictofixedwidth"').$langs->trans('ReviewIndexSeeAllShort').' ('.count($todo).')</a>';
+	print '</div>';
 	print '<p class="opacitymedium" style="font-size: 0.9em;">'.$langs->trans('ReviewIndexHelp').'</p>';
 	print '<div class="marginbottomonly">';
 	foreach (array('incomplete' => 'status8', 'toverify' => 'status1', 'ready' => 'status3', 'planned' => 'status0', 'validatedwarn' => 'status1') as $code => $badge) {
@@ -189,13 +194,15 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRigh
 	}
 	print '</div>';
 	if (count($todo)) {
+		// Column of the farm only with several farms (one farm chosen, or single-farm mode: always the same)
+		$showfarm = ($socid <= 0 && getDolGlobalInt('DOLIFARM_MULTIFARM'));
 		print '<table class="noborder centpercent">';
-		print '<tr class="liste_titre"><th>'.$langs->trans('ReviewKind').'</th><th>'.$langs->trans('Ref').'</th>'.($socid > 0 ? '' : '<th>'.$langs->trans('ReviewFarm').'</th>').'<th class="center">'.$langs->trans('Date').'</th><th>'.$langs->trans('Description').'</th><th class="center">'.$langs->trans('RecordState').'</th><th class="center">'.$langs->trans('ReviewAction').'</th></tr>';
+		print '<tr class="liste_titre"><th>'.$langs->trans('Ref').'</th>'.($showfarm ? '<th>'.$langs->trans('ReviewFarm').'</th>' : '').'<th class="center">'.$langs->trans('Date').'</th><th>'.$langs->trans('Description').'</th><th class="center">'.$langs->trans('RecordState').'</th><th class="center">'.$langs->trans('ReviewAction').'</th></tr>';
 		$kinds = dolitraceReviewKinds();
 		foreach (array_slice($todo, 0, $max) as $row) {
-			print '<tr class="oddeven"><td class="nowraponall">'.dol_escape_htmltag($langs->trans($kinds[$row['kind']]['label'])).'</td>';
-			print '<td class="nowraponall">'.dolitraceReviewNomUrl($db, $row).'</td>';
-			print ($socid > 0 ? '' : '<td class="tdoverflowmax150">'.dol_escape_htmltag($row['farm']).'</td>');
+			// No column of the kind: the icon and the tooltip of the reference already tell it
+			print '<tr class="oddeven"><td class="nowraponall" title="'.dol_escape_htmltag($langs->trans($kinds[$row['kind']]['label'])).'">'.dolitraceReviewNomUrl($db, $row).'</td>';
+			print ($showfarm ? '<td class="tdoverflowmax150">'.dol_escape_htmltag($row['farm']).'</td>' : '');
 			print '<td class="center nowraponall">'.dol_print_date($row['date'], 'day').'</td>';
 			print '<td class="tdoverflowmax200">'.dol_escape_htmltag($row['description'] ?: $row['label']).'</td>';
 			print '<td class="center nowraponall">'.dolitraceRecordStateBadge($row['state']).'</td>';
@@ -214,7 +221,6 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRigh
 	} else {
 		print '<div class="opacitymedium">'.$langs->trans('ReviewIndexNothing').'</div>';
 	}
-	print '<div style="margin-top: 15px; text-align: right;"><a class="butAction" href="'.dol_escape_htmltag(dolitraceReviewUrl($reviewparams)).'">'.$langs->trans('ReviewIndexSeeAll').' ('.count($todo).')</a></div>';
 	print '</div>';
 }
 
@@ -248,7 +254,7 @@ print '<div class="grid-container" style="display: grid; grid-template-columns: 
 
 // Production plans in progress
 if ($user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
-	dolitraceIndexBoxStart($langs->trans("DoliTraceCropplans"), $langs->trans('DoliTraceIndexCropPlansHelp'), 'fa-calendar-check-o', '#0073aa');
+	dolitraceIndexBoxStart($langs->trans("DoliTraceCropplans"), $langs->trans('DoliTraceIndexCropPlansHelp'), 'fa-calendar-check-o', '#0073aa', dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1), $langs->trans('ReviewIndexSeeAllMasc'));
 	print '<table class="noborder centpercent">';
 	print '<tr class="liste_titre"><th>'.$langs->trans("Ref").'</th><th>'.$langs->trans("CropPlanCrop").'</th><th class="center">'.$langs->trans("Status").'</th></tr>';
 	$sql = "SELECT cp.rowid, cp.ref, cp.label, cp.status, c.label as crop_label";
@@ -280,12 +286,12 @@ if ($user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
 		print '<tr class="oddeven"><td colspan="3"><span class="opacitymedium">'.$langs->trans("None").'</span></td></tr>';
 	}
 	print '</table>';
-	dolitraceIndexBoxEnd(dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1), $langs->trans("DoliTraceCropplans"));
+	dolitraceIndexBoxEnd();
 }
 
 // Latest harvests
 if ($user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
-	dolitraceIndexBoxStart($langs->trans("DoliTraceHarvests"), $langs->trans('DoliTraceIndexHarvestsHelp'), 'fa-shopping-basket', '#27ae60');
+	dolitraceIndexBoxStart($langs->trans("DoliTraceHarvests"), $langs->trans('DoliTraceIndexHarvestsHelp'), 'fa-shopping-basket', '#27ae60', dol_buildpath('/dolitrace/dolitraceharvest_list.php', 1), $langs->trans('ReviewIndexSeeAllShort'));
 	print '<table class="noborder centpercent">';
 	print '<tr class="liste_titre"><th>'.$langs->trans("Ref").'</th><th class="right">'.$langs->trans("Qty").'</th><th class="right">'.$langs->trans("Date").'</th></tr>';
 	$sql = "SELECT h.rowid, h.ref, h.label, h.status, h.date_harvest, h.qty_harvested, h.qty_unit";
@@ -319,14 +325,14 @@ if ($user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
 		print '<tr class="oddeven"><td colspan="3"><span class="opacitymedium">'.$langs->trans("None").'</span></td></tr>';
 	}
 	print '</table>';
-	dolitraceIndexBoxEnd(dol_buildpath('/dolitrace/dolitraceharvest_list.php', 1), $langs->trans("DoliTraceHarvests"));
+	dolitraceIndexBoxEnd();
 }
 
 // Latest crop operations
 if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
-	dolitraceIndexBoxStart($langs->trans("DoliTraceOperations"), $langs->trans('DoliTraceIndexOperationsHelp'), 'fa-wrench', '#e67e22');
+	dolitraceIndexBoxStart($langs->trans("DoliTraceOperations"), $langs->trans('DoliTraceIndexOperationsHelp'), 'fa-wrench', '#e67e22', dol_buildpath('/dolitrace/dolitraceoperation_list.php', 1), $langs->trans('ReviewIndexSeeAllShort'));
 	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre"><th>'.$langs->trans("OperationType").'</th><th>'.$langs->trans("CropPlan").'</th><th class="right">'.$langs->trans("Date").'</th></tr>';
+	print '<tr class="liste_titre"><th>'.$langs->trans("ReviewKindOperation").'</th><th>'.$langs->trans("CropPlan").'</th><th class="right">'.$langs->trans("Date").'</th></tr>';
 	$sql = "SELECT o.rowid, o.ref, o.label, o.status, o.date_op, o.fk_operation_type, cp.rowid as cp_id, cp.ref as cp_ref, cp.label as cp_label, cp.status as cp_status";
 	$sql .= " FROM ".$db->prefix()."dolitrace_operation as o";
 	$sql .= " LEFT JOIN ".$db->prefix()."dolitrace_cropplan as cp ON cp.rowid = o.fk_cropplan";
@@ -348,8 +354,9 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
 			$static->status = $obj->status;
 			$type = (string) $obj->fk_operation_type;
 			$typelabel = $types[$type] ?? $type;
-			print '<tr class="oddeven"><td class="tdoverflowmax200">'.$static->getNomUrl(1, '', 0, '', -1).' <span class="opacitymedium">'.dol_escape_htmltag($typelabel).'</span></td>';
-			print '<td class="nowraponall">';
+			// Reference, and the type below it, so that the table stays in the half box
+			print '<tr class="oddeven"><td><span class="nowraponall">'.$static->getNomUrl(1, '', 0, '', -1).'</span><br><span class="opacitymedium small">'.dol_escape_htmltag($typelabel).'</span></td>';
+			print '<td class="tdoverflowmax80">';
 			if ($obj->cp_id > 0) {
 				$cpstatic->id = $obj->cp_id;
 				$cpstatic->ref = $obj->cp_ref;
@@ -368,7 +375,7 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
 		print '<tr class="oddeven"><td colspan="3"><span class="opacitymedium">'.$langs->trans("None").'</span></td></tr>';
 	}
 	print '</table>';
-	dolitraceIndexBoxEnd(dol_buildpath('/dolitrace/dolitraceoperation_list.php', 1), $langs->trans("DoliTraceOperations"));
+	dolitraceIndexBoxEnd();
 }
 
 print '</div>';

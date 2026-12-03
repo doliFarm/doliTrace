@@ -177,10 +177,12 @@ if ($action == 'export' && in_array($format, array('json', 'csv', 'pdf'))) {
  */
 
 $form = new Form($db);
-$title = $langs->trans('TreatmentExport');
+// The register of treatments and fertilizations: its own entry of the menu, print and export
+$title = $langs->trans('NotebookGroupRegister');
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-export');
 
-print load_fiche_titre($title, '', 'fa-file-export');
+dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
+print load_fiche_titre($title, '', dolifarm_get_fa_icon('treatment'));
 
 print '<form method="POST" action="'.$_SERVER['PHP_SELF'].'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';

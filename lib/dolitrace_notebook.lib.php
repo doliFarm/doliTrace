@@ -61,10 +61,10 @@ function dolitraceNotebookTypeOptions($db, $user)
 		foreach (DoliTraceOperation::typeLabels($db) as $code => $label) {
 			$options['op:'.$code] = $label;
 		}
-		$groups[$langs->trans('NotebookGroupOperations')] = $options;
+		$groups[$langs->trans('NotebookMenuOther')] = $options;
 	}
 	if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
-		$groups[$langs->trans('NotebookGroupRegister')] = array(
+		$groups[$langs->trans('NotebookMenuTreatFert')] = array(
 			'treatment' => $langs->trans('NotebookAllRegister'),
 			'treatment1' => $langs->trans('TreatmentKindPlantProtection'),
 			'treatment2' => $langs->trans('TreatmentKindFertilization'),

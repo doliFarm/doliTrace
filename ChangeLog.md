@@ -1,5 +1,31 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.12.0 (2026-12-03)
+
+Interfaccia: quaderno di campagna. Da installare con doliFarm 1.16.1 (doliField 0.4.2 invariato). **Riattivare doliTrace** (menu cambiato), nessuna modifica al database.
+
+Menu del quaderno di campagna:
+
+- Sotto "Operazioni colturali": Tutte, Trattamenti, Fertilizzazioni, Altre operazioni, Raccolte, Da controllare. Sono lo stesso elenco del quaderno con il filtro del tipo; la voce Raccolte non è più a parte.
+- "Registro trattamenti e fertilizzazioni" è una voce a sé, dopo Operazioni colturali: apre la pagina del registro (stampa PDF, esportazione CSV e JSON per azienda e periodo, prima "Esporta registro trattamenti").
+- Negli elenchi niente più riquadro di stampa del registro: nella barra del titolo il pulsante "Stampa il registro" apre la pagina del registro con l'azienda e il periodo dei filtri.
+- Nel filtro del tipo i gruppi si chiamano "Altre operazioni" e "Trattamenti e fertilizzazioni"; tra gli elenchi con tutte le colonne "Trattamenti e fertilizzazioni".
+
+Interfaccia: pagina principale di doliTrace (`dolitraceindex.php`).
+
+- Titolo al singolare con una sola azienda ("Quaderno di campagna (QdC)"), al plurale con le aziende associate (modalità più aziende di doliFarm).
+- Riquadro "Da fare": la colonna Azienda solo con più aziende; con una sola azienda la tabella non allarga più la pagina oltre il menu in alto.
+- Il riquadro si chiama "Da attenzionare"; il grande pulsante in fondo "Tutte le registrazioni da controllare" diventa un piccolo collegamento "Vedi tutte (n)" in alto a destra; tolta la colonna Tipo (lo dicono l'icona e il suggerimento del riferimento).
+- Anche i riquadri Piani di produzione, Raccolte e Operazioni colturali hanno il collegamento "Vedi tutti/tutte" in alto a destra al posto del pulsante in fondo. Operazioni colturali: il tipo sotto il riferimento, la tabella non esce più dal riquadro.
+
+Interfaccia: elenco del quaderno di campagna (`dolitrace_notebook.php`).
+
+- Niente colonna Tipo: l'icona del riferimento dice operazione, registro o raccolta; il tipo di operazione o di registrazione in piccolo sotto il riferimento (per le raccolte basta l'icona).
+- Ora in piccolo sotto la data; colonne di testo più strette (il testo intero passando sopra).
+- Filtro Periodo compatto: icona del calendario e due date con "Dal" e "Al" al posto dell'etichetta.
+- La tabella non allarga più la pagina oltre il menu in alto.
+- Titolo "Quaderno di campagna - " seguito dalla voce del menu: Operazioni colturali (tutte), Trattamenti, Fertilizzazioni, Trattamenti e fertilizzazioni, Altre operazioni, Raccolte.
+
 ## 1.11.0 (2026-12-03)
 
 Da installare con doliFarm 1.16.0 (icone del menu, pagina dell'importazione del fascicolo). Nessuna modifica al database.
