@@ -653,6 +653,11 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
         print $langs->trans("SaveToGeneratePassport");
         print '</div>';
     }
+
+    // Weather of the plot of the plan: now, next days, window suited to the treatments (doliField)
+    if (isModEnabled('dolifield') && $object->fk_plot > 0 && dol_include_once('/dolifield/lib/dolifield_plotweather.lib.php') && function_exists('dolifieldPlotWeatherBox')) {
+        print dolifieldPlotWeatherBox($db, $user, (int) $object->fk_plot);
+    }
     print '</div>';
 
     print '</div>';

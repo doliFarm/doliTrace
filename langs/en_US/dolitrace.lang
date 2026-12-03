@@ -1194,3 +1194,5 @@ RecordRulesHarvestValidated = Validated harvest: to change it set it back to dra
 NotebookRegisterPrint = Print and export the register of treatments and fertilisations
 NotebookRegisterPrintHelp = Validated records of the farm and the period chosen in the filters (without period: the current year), with the content required by the law. The register is always complete: type, status, plan and search of the list do not apply.
 NotebookRegisterMoreChoices = More choices (several farms)
+NotebookWeatherTitle = Weather of the plots in cultivation
+NotebookWeatherMore = (the first %s: choose a farm or a plan)
