@@ -57,6 +57,11 @@ if (!isModEnabled('dolitrace')) {
 	accessforbidden('Module not enabled');
 }
 if (!$user->hasRight('dolitrace', 'dolitraceoperation', 'write') && !$user->hasRight('dolitrace', 'dolitracetreatment', 'write') && !$user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
+	// Readers come here from the menu entry "Crop operations": the list of the records
+	if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRight('dolitrace', 'dolitracetreatment', 'read') || $user->hasRight('dolitrace', 'dolitraceharvest', 'read')) {
+		header('Location: '.dol_buildpath('/dolitrace/dolitrace_notebook.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook');
+		exit;
+	}
 	accessforbidden();
 }
 

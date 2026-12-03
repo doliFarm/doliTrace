@@ -1172,3 +1172,4 @@ NotebookRegisterPrintHelp = Enregistrements validés de l'exploitation et de la 
 NotebookRegisterMoreChoices = Plus de choix (plusieurs exploitations)
 NotebookWeatherTitle = Météo des parcelles en culture
 NotebookWeatherMore = (les %s premières)
+NotebookMenuList = Liste
