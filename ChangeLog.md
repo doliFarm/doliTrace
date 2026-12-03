@@ -1,6 +1,8 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciata
+## 1.11.0 (2026-12-03)
+
+Da installare con doliFarm 1.16.0 (icone del menu, pagina dell'importazione del fascicolo). Nessuna modifica al database.
 
 Menu del quaderno di campagna. **Riattivare doliTrace** (voci del menu).
 
