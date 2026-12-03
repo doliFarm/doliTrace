@@ -180,6 +180,38 @@ if (count($detailed)) {
 	print '<div class="small marginbottomonly"><span class="opacitymedium">'.$langs->trans('NotebookDetailedLists').'</span> '.implode(' &nbsp; ', $detailed).'</div>';
 }
 
+// Weather of the plots of the production plans in progress (doliField), for the farm, the sales representative and the
+// plan of the filters (a plan chosen: its plot, even if the plan is over)
+if (isModEnabled('dolifield') && $user->hasRight('dolifield', 'read') && $user->hasRight('dolitrace', 'dolitracecropplan', 'read')
+	&& dol_include_once('/dolifield/lib/dolifield_plotweather.lib.php') && function_exists('dolifieldPlotsWeatherTable')) {
+	$sql = "SELECT DISTINCT pl.rowid, pl.ref, pl.label FROM ".$db->prefix()."dolitrace_cropplan as c";
+	$sql .= " INNER JOIN ".$db->prefix()."dolifarm_plot as pl ON pl.rowid = c.fk_plot";
+	$sql .= " WHERE c.entity IN (".getEntity('dolitracecropplan').")";
+	$sql .= ($filters['fk_cropplan'] > 0 ? " AND c.rowid = ".((int) $filters['fk_cropplan']) : " AND c.status = 1");
+	$sql .= dolifarmSqlSocFilter($user, 'c.fk_soc');
+	if ($filters['socid'] > 0) {
+		$sql .= " AND c.fk_soc = ".((int) $filters['socid']);
+	}
+	if ($filters['sale'] > 0) {
+		$sql .= dolifarmSqlSaleFilter((int) $filters['sale'], 'c.fk_soc');
+	}
+	$sql .= " ORDER BY pl.ref".$db->plimit(31);
+	$resql = $db->query($sql);
+	$weatherplots = array();
+	if ($resql) {
+		while ($obj = $db->fetch_object($resql)) {
+			$weatherplots[(int) $obj->rowid] = array('ref' => (string) $obj->ref, 'label' => (string) $obj->label);
+		}
+		$db->free($resql);
+	}
+	$more = (count($weatherplots) > 30);
+	$weatherplots = array_slice($weatherplots, 0, 30, true);
+	print dolifieldPlotsWeatherTable($db, $user, $weatherplots, $langs->trans('NotebookWeatherTitle'), ($more ? $langs->trans('NotebookWeatherMore', 30) : ''));
+	if (count($weatherplots)) {
+		print '<br>';
+	}
+}
+
 // Register of treatments and fertilizations as a print of the list (plan A+, step 5): PDF, CSV and JSON of the export
 // page, for the farm and the period chosen above; the content required by the law stays the one of the export
 $registerview = in_array($filters['type'], array('treatment', 'treatment1', 'treatment2'), true) && $user->hasRight('dolitrace', 'dolitracetreatment', 'read');

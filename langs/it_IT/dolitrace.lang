@@ -1205,3 +1205,5 @@ RecordRulesHarvestValidated = Raccolta convalidata: per modificarla riportala in
 NotebookRegisterPrint = Stampa ed esporta il registro dei trattamenti e delle fertilizzazioni
 NotebookRegisterPrintHelp = Registrazioni convalidate dell'azienda e del periodo scelti nei filtri (senza periodo: l'anno in corso), con il contenuto richiesto dalla legge. Il registro è sempre completo: tipo, stato, piano e ricerca dell'elenco non si applicano.
 NotebookRegisterMoreChoices = Più scelte (più aziende)
+NotebookWeatherTitle = Meteo degli appezzamenti in coltivazione
+NotebookWeatherMore = (i primi %s: scegliere un'azienda o un piano)
