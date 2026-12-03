@@ -27,7 +27,7 @@ import { MAX_PHOTOS, reducePhoto, newPhoto, loadPhotos, removePhoto, savePhotos,
 import { treatmentFields, checkTreatment, treatmentSummary } from './treatment.js';
 import { weatherCard, formWeather } from './weather.js';
 
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.8.0';
 
 /** Days without update after which the app warns (Safari deletes the data of the apps not used for about 7 days) */
 const OLD_DATA_DAYS = 5;

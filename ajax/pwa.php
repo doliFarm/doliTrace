@@ -92,9 +92,9 @@ if (!$res) {
 dol_include_once('/dolitrace/lib/dolitrace_pwa.lib.php');
 dol_include_once('/dolifarm/lib/dolifarm_farm.lib.php');
 
-// Language of the phone (it, en, fr) sent by the app, else the one of the user: messages and labels in the same
+// Language of the phone (it, en, fr, es) sent by the app, else the one of the user: messages and labels in the same
 // language as the app
-$phonelangs = array('it' => 'it_IT', 'en' => 'en_US', 'fr' => 'fr_FR');
+$phonelangs = array('it' => 'it_IT', 'en' => 'en_US', 'fr' => 'fr_FR', 'es' => 'es_ES');
 $phonelang = $phonelangs[GETPOST('lang', 'aZ09')] ?? '';
 if ($phonelang !== '' && $phonelang !== $langs->defaultlang) {
 	$langs = new Translate('', $conf);
