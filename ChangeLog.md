@@ -1,8 +1,8 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## Non rilasciata
+## 1.12.0 (2026-12-03)
 
-Riattivare doliTrace (menu cambiato).
+Interfaccia: quaderno di campagna. Da installare con doliFarm 1.16.1 (doliField 0.4.2 invariato). **Riattivare doliTrace** (menu cambiato), nessuna modifica al database.
 
 Menu del quaderno di campagna:
 
