@@ -239,3 +239,90 @@ function dolitraceWeatherObsText($object): string
 	}
 	return (!empty($object->weather_obs_date) ? dol_print_date($object->weather_obs_date, 'dayhour', 'tzuserrel').': ' : '').implode(', ', $parts);
 }
+
+/**
+ * Treatments and fertilizations planned in the next days with a forecast over the thresholds of doliField (wind,
+ * rain during or after, temperature), on the plots they target, with the first window suited to the treatments
+ *
+ * A record without a time (00:00) is checked on the working hours of its day (7:00-19:00). Only the records not
+ * replaced or canceled, from now on.
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	int[]	$socids	Farms
+ * @param	int		$days	Days from now
+ * @param	int		$max	Records checked at most
+ * @return	array<int,array{id:int,ref:string,status:int,date:int,fk_soc:int,allday:bool,warnings:string[],window:?array{from:int,to:int}}>
+ */
+function dolitraceWeatherPlannedAlerts(DoliDB $db, array $socids, int $days = 3, int $max = 30): array
+{
+	$socids = array_filter(array_map('intval', $socids));
+	if (empty($socids) || !dolitraceWeatherAvailable()) {
+		return array();
+	}
+	$now = dol_now();
+	$sql = "SELECT t.rowid, t.ref, t.status, t.date_start, t.date_end, t.fk_soc, c.fk_plot as cp_plot";
+	$sql .= " FROM ".$db->prefix()."dolitrace_treatment as t LEFT JOIN ".$db->prefix()."dolitrace_cropplan as c ON c.rowid = t.fk_cropplan";
+	$sql .= " WHERE t.fk_soc IN (".$db->sanitize(implode(',', $socids)).") AND t.entity IN (".getEntity('dolitracetreatment').") AND t.status IN (0, 1)";
+	$sql .= " AND t.date_start >= '".$db->idate(dol_get_first_hour($now))."' AND t.date_start < '".$db->idate(dol_time_plus_duree(dol_get_first_hour($now), $days + 1, 'd'))."'";
+	$sql .= " ORDER BY t.date_start".$db->plimit($max);
+	$resql = $db->query($sql);
+	if (!$resql) {
+		dol_syslog(__FUNCTION__.' '.$db->lasterror(), LOG_ERR);
+		return array();
+	}
+	$records = array();
+	while ($obj = $db->fetch_object($resql)) {
+		$records[(int) $obj->rowid] = $obj;
+	}
+	$db->free($resql);
+	if (empty($records)) {
+		return array();
+	}
+	// Plots targeted by each record (else the plot of the production plan)
+	$plots = array();
+	$resql = $db->query("SELECT fk_treatment, fk_plot FROM ".$db->prefix()."dolitrace_treatment_target WHERE fk_plot > 0 AND fk_treatment IN (".$db->sanitize(implode(',', array_keys($records))).") ORDER BY fk_treatment, rang");
+	if ($resql) {
+		while ($obj = $db->fetch_object($resql)) {
+			$plots[(int) $obj->fk_treatment][(int) $obj->fk_plot] = (int) $obj->fk_plot;
+		}
+		$db->free($resql);
+	}
+
+	$weather = new DoliFieldWeather($db);
+	$result = array();
+	foreach ($records as $id => $obj) {
+		$from = (int) $db->jdate($obj->date_start);
+		$to = ($obj->date_end ? (int) $db->jdate($obj->date_end) : 0);
+		// Without a time: the working hours of the day
+		$allday = (dol_print_date($from, '%H:%M', 'tzuserrel') === '00:00' && ($to <= $from || dol_print_date($to, '%H:%M', 'tzuserrel') === '00:00'));
+		if ($allday) {
+			$to = max($from, $to) + 19 * 3600;
+			$from += 7 * 3600;
+		}
+		if (max($from, $to) < $now) {
+			continue;
+		}
+		$from = max($from, (int) (floor($now / 3600) * 3600));
+		$targets = array_slice($plots[$id] ?? ($obj->cp_plot > 0 ? array((int) $obj->cp_plot) : array()), 0, 5);
+		$warnings = array();
+		$window = null;
+		foreach ($targets as $plotid) {
+			$c = $weather->getConditions($plotid, $from, $to);
+			if ($c === null || empty($c['kinds'][DoliFieldWeather::KIND_FORECAST])) {
+				continue;
+			}
+			foreach (DoliFieldWeather::conditionWarnings($c) as $warning) {
+				$warnings[$warning] = $warning;
+			}
+			if (count($warnings) && $window === null) {
+				$windows = $weather->getTreatmentWindows((int) $c['station']['id'], 48);
+				$window = ($windows[0] ?? null);
+			}
+		}
+		if (count($warnings)) {
+			$result[] = array('id' => $id, 'ref' => (string) $obj->ref, 'status' => (int) $obj->status, 'date' => (int) $db->jdate($obj->date_start),
+				'fk_soc' => (int) $obj->fk_soc, 'allday' => $allday, 'warnings' => array_values($warnings), 'window' => $window);
+		}
+	}
+	return $result;
+}
