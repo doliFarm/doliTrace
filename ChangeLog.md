@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.10.2 (2026-12-03)
+
+Meteo per appezzamento nel quaderno e nel piano di produzione. Nessuna riattivazione.
+
+- **Quaderno di campagna**: riquadro "Meteo degli appezzamenti in coltivazione" sopra i filtri, una riga per appezzamento dei piani di produzione in corso (azienda e commerciale dei filtri; con un piano scelto, il suo appezzamento): adesso, prossimi giorni, finestra per trattare. Al massimo 30 appezzamenti.
+- **Scheda del piano di produzione**: riquadro Meteo del suo appezzamento nella colonna destra.
+
 ## 1.10.1 (2026-12-03)
 
 Avvisi delle previsioni per la dashboard di doliFarm. Nessuna riattivazione.
