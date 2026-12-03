@@ -181,7 +181,8 @@ if ($enablepermissioncheck) {
     $permissiondellink = 1;
 }
 
-$upload_dir = $conf->dolitrace->multidir_output[isset($object->entity) ? $object->entity : 1].'/dolitracecropplan';
+// Root of the documents of the module: the delete link of the documents box passes the path from here (<element>/<ref>/<file>); with the folder of the element the path was doubled and the file not found
+$upload_dir = $conf->dolitrace->multidir_output[isset($object->entity) ? $object->entity : 1];
 
 // Security check (enable at least one, the most restrictive one)
 //if ($user->socid > 0) accessforbidden();
@@ -309,7 +310,7 @@ function dolitraceCropplanFarmFields($db, $object, $form)
 	} else {
 		print img_warning().' <span class="error">'.$langs->trans('ErrorCropPlanNoDossier').'</span>';
 		if ($user->hasRight('dolifarm', 'dolifarmfarmdossier', 'write')) {
-			print ' <a href="'.dol_buildpath('/dolifarm/dolifarmfarmdossier_list.php', 1).'">'.$langs->trans('AreaImportDossier').'</a>';
+			print ' <a href="'.dol_buildpath('/dolifarm/dolifarmfarmdossier_import.php', 1).'">'.$langs->trans('AreaImportDossier').'</a>';
 		} else {
 			print ' '.$langs->trans('CropPlanAskAdmin');
 		}

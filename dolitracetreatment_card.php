@@ -163,7 +163,8 @@ $permissionnote = $permissiontoadd; // Used by the include of actions_setnotes.i
 $permissiondellink = $permissiontoadd; // Used by the include of actions_dellink.inc.php
 $isdraft = (empty($object->id) || $object->status == $object::STATUS_DRAFT);
 
-$upload_dir = $conf->dolitrace->multidir_output[isset($object->entity) ? $object->entity : 1].'/dolitracetreatment';
+// Root of the documents of the module: the delete link of the documents box passes the path from here (<element>/<ref>/<file>); with the folder of the element the path was doubled and the file not found
+$upload_dir = $conf->dolitrace->multidir_output[isset($object->entity) ? $object->entity : 1];
 
 // Security check (enable at least one, the most restrictive one)
 //if ($user->socid > 0) accessforbidden();

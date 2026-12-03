@@ -160,6 +160,13 @@ $newbuttons = '';
 if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write') || $user->hasRight('dolitrace', 'dolitracetreatment', 'write') || $user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
 	$newbuttons = dolGetButtonTitle($langs->trans('NotebookNew'), '', 'fa fa-plus-circle', dol_buildpath('/dolitrace/dolitrace_new.php', 1).($cropplan ? '?fk_cropplan='.$cropplan->id : ''));
 }
+// Import from a file and export of the register (out of the left menu since the interface, step 1)
+if ($user->hasRight('dolitrace', 'dolitracetreatment', 'write') || $user->hasRight('dolitrace', 'dolitraceoperation', 'write') || $user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
+	$newbuttons = dolGetButtonTitle($langs->trans('NotebookMenuImport'), '', 'fa fa-file-import', dol_buildpath('/dolitrace/dolitracetreatment_import.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook').$newbuttons;
+}
+if ($user->hasRight('dolitrace', 'dolitracetreatment', 'read')) {
+	$newbuttons = dolGetButtonTitle($langs->trans('NotebookMenuExport'), '', 'fa fa-file-export', dol_buildpath('/dolitrace/dolitracetreatment_export.php', 1).'?mainmenu=dolifarm&leftmenu=dolitrace_notebook').$newbuttons;
+}
 
 print '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" name="notebookform">';
 print '<input type="hidden" name="mainmenu" value="dolifarm"><input type="hidden" name="leftmenu" value="dolitrace_notebook">';

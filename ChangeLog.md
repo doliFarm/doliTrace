@@ -1,5 +1,15 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## Non rilasciata
+
+Menu del quaderno di campagna. **Riattivare doliTrace** (voci del menu).
+
+- Menu del quaderno: "Operazioni colturali" apre la scelta di cosa registrare (`dolitrace_new.php`), con sotto "Elenco" (tutte le registrazioni), "Registro trattamenti e fertilizzazioni" e "Da controllare"; poi "Raccolte", "Piani di produzione", "Biologico", "Tracciabilità". Tolte dal menu "Nuova registrazione", la sottovoce "Operazioni colturali" (stessa pagina dell'elenco), "Importa da file" ed "Esporta il registro".
+- Elenco del quaderno: pulsanti "Esporta il registro" e "Importa da file" accanto a "Nuova registrazione" (secondo i permessi di prima).
+- Chi può solo leggere le registrazioni, aprendo "Operazioni colturali", arriva all'elenco invece di un accesso negato.
+- Corretto: il cestino nel riquadro Documenti delle schede (piano di produzione, operazione, trattamento, raccolta) dava "Impossibile rimuovere il file ''": il percorso del file era raddoppiato.
+- Piano di produzione senza fascicolo: il collegamento "Importa il fascicolo" apre la pagina dell'importazione di doliFarm (dalla prossima versione di doliFarm).
+
 ## 1.10.3 (2026-12-03)
 
 - Il riquadro "Meteo degli appezzamenti in coltivazione" passa dal quaderno di campagna alla pagina principale di doliTrace (`dolitraceindex.php`), sotto "Da fare": appezzamenti dei piani di produzione in corso delle aziende visibili (o dell'azienda scelta), al massimo 30. Nessuna riattivazione.

@@ -1196,3 +1196,4 @@ NotebookRegisterPrintHelp = Validated records of the farm and the period chosen 
 NotebookRegisterMoreChoices = More choices (several farms)
 NotebookWeatherTitle = Weather of the plots in cultivation
 NotebookWeatherMore = (the first %s)
+NotebookMenuList = List
