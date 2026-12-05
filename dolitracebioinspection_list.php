@@ -89,15 +89,22 @@ $form = new Form($db);
 $title = $langs->trans('BioInspections');
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-bioinspection-list');
 
-$button = dolGetButtonTitle($langs->trans('NewBioInspection'), '', 'fa fa-plus-circle', dol_buildpath('/dolitrace/dolitracebioinspection_card.php', 1).'?action=create', '', $user->hasRight('dolitrace', 'dolitracebioinspection', 'write'));
-print load_fiche_titre($title, $button, 'fa-clipboard-check');
-print '<div class="opacitymedium marginbottomonly">'.$langs->trans('BioInspectionHelp').'</div>';
+// Header and filters with the look of the suite (the same of the page "Contatti")
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+$langs->load('dolifarm@dolifarm');
+$lookactions = array();
+if ($user->hasRight('dolitrace', 'dolitracebioinspection', 'write')) {
+	$lookactions[] = dolifarmLookButton($langs->trans('NewBioInspection'), dol_buildpath('/dolitrace/dolitracebioinspection_card.php', 1).'?action=create');
+}
+print dolifarmLookHeader($title, $langs->trans('BioInspectionHelp').' &middot; '.$langs->trans('DolifarmLookBioInspectionsCount', (int) $db->num_rows($resql)), $lookactions);
 
 print '<form method="GET" action="'.$_SERVER['PHP_SELF'].'">';
-print '<div class="divsearchfield">'.$langs->trans('TreatmentFarm').' '.dolifarmFarmSelectHtml($form, $socid, 'socid', 1, true, 'minwidth200').'</div>';
-print '<div class="divsearchfield">'.$langs->trans('Year').' <input type="number" name="year" class="width75" min="1900" max="2999" value="'.($year > 0 ? $year : '').'"></div>';
-print '<div class="divsearchfield"><input type="submit" class="button small" value="'.dol_escape_htmltag($langs->trans('Search')).'"></div>';
-print '</form><br>';
+print '<div class="df-card df-filters"><div class="df-filter-row">';
+print '<label>'.$langs->trans('TreatmentFarm').' '.dolifarmFarmSelectHtml($form, $socid, 'socid', 1, true, 'minwidth200').'</label>';
+print '<label>'.$langs->trans('Year').' <input type="number" name="year" class="width75" min="1900" max="2999" value="'.($year > 0 ? $year : '').'"></label>';
+print '<button type="submit" class="df-button df-button-small">'.$langs->trans('Search').'</button>';
+print '</div></div>';
+print '</form>';
 
 $object = new DoliTraceBioInspection($db);
 $soc = new Societe($db);

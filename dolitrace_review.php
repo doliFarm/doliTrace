@@ -158,8 +158,8 @@ $form = new Form($db);
 $title = $langs->trans('ReviewTitle');
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-review');
 
-print load_fiche_titre($title, '', dolifarm_get_fa_icon('dolitrace'));
-print '<div class="opacitymedium marginbottomonly">'.$langs->trans('ReviewHelp').'</div>';
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+print dolifarmLookHeader($title, $langs->trans('ReviewHelp'));
 
 // Filters
 print '<form method="GET" action="'.dol_escape_htmltag($_SERVER['PHP_SELF']).'" class="marginbottomonly">';

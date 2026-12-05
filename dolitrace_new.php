@@ -83,8 +83,8 @@ $groups = dolitraceNotebookNewChoices($db, $user, ($cropplan ? (int) $cropplan->
 $title = $langs->trans('NotebookNew');
 llxHeader('', $title, '', '', 0, 0, '', '', '', 'mod-dolitrace page-notebook-new');
 
-print load_fiche_titre($title, '', dolifarm_get_fa_icon('dolitrace'));
-print '<div class="opacitymedium marginbottomonly">'.$langs->trans('NotebookNewHelp').'</div>';
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+print dolifarmLookHeader($title, $langs->trans('NotebookNewHelp'));
 if ($cropplan) {
 	print '<div class="marginbottomonly">'.$langs->trans('CropPlan').': '.$cropplan->getNomUrl(1).($cropplan->label !== '' ? ' - '.dol_escape_htmltag($cropplan->label) : '').'</div>';
 }
