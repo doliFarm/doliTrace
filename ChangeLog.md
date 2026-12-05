@@ -2,6 +2,8 @@
 
 ## 1.13.0 (in sviluppo)
 
+- Grafica come la pagina Contatti, con lo stile della suite di doliFarm: elenco dei Piani di produzione con intestazione, bottone "+ Nuovo piano di produzione", ricerca (anche coltura, appezzamento, azienda) e chip dello stato; dashboard con intestazione, "+ Nuova registrazione" e riquadri uniformi.
+
 **Riattivare doliTrace** (nuova tabella `llx_dolitrace_cropplan_need`).
 
 - Fabbisogno di mezzi tecnici nel piano di produzione: nuova scheda "Fabbisogno" (`dolitracecropplan_needs.php`) con prodotto, dose per ettaro (unità a scelta, vuota = unità del prodotto), passaggi, superficie (vuota = appezzamento) e nota; il totale è dose × passaggi × superficie. Sotto, per prodotto: fabbisogno, già usato (trattamenti e fertilizzazioni del piano in proporzione agli ettari trattati, operazioni con prodotto), in bozza, ancora da usare. Avvisi per agrofarmaci revocati, sospesi o con autorizzazione scaduta (catalogo di doliFarm).

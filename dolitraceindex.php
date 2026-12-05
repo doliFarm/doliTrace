@@ -114,8 +114,13 @@ $formfile = new FormFile($db);
 $areatitle = $langs->trans(getDolGlobalInt('DOLIFARM_MULTIFARM') ? 'DolitraceArea' : 'DolitraceAreaSingle');
 llxHeader("", $areatitle, '', '', 0, 0, '', '', '', 'mod-dolitrace page-index');
 
-dol_include_once('/dolifarm/lib/dolifarm_icons.lib.php');
-print load_fiche_titre($areatitle, '', dolifarm_get_fa_icon('dolitrace'));
+// Header with the look of the suite (the same of the page "Contatti"): title, subtitle, main button
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+$lookactions = array();
+if ($user->hasRight('dolitrace', 'dolitraceoperation', 'write') || $user->hasRight('dolitrace', 'dolitracetreatment', 'write') || $user->hasRight('dolitrace', 'dolitraceharvest', 'write')) {
+	$lookactions[] = dolifarmLookButton($langs->trans('NotebookNew'), dol_buildpath('/dolitrace/dolitrace_new.php', 1));
+}
+print dolifarmLookHeader($areatitle, $langs->trans('DolitraceIndexSubtitle'), $lookactions);
 
 print '<div class="fichecenter">';
 
@@ -137,9 +142,10 @@ dol_include_once('/dolitrace/class/dolitraceoperation.class.php');
  */
 function dolitraceIndexBoxStart(string $title, string $help, string $icon, string $color, string $url, string $linklabel): void
 {
-	print '<div class="box" style="border: 1px solid #ddd; border-radius: 5px; padding: 15px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">';
-	print '<div class="box-header" style="border-bottom: 2px solid '.$color.'; padding-bottom: 10px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">';
-	print '<h3 style="margin: 0; color: #222;"><i class="fa '.$icon.'" style="padding-right: 8px; color: '.$color.';"></i>'.$title.'</h3>';
+	// Card of the look of the suite (css/dolifarm.css of doliFarm); the colour stays only on the icon
+	print '<div class="df-card df-box">';
+	print '<div class="df-box-head">';
+	print '<h3><i class="fa '.$icon.'" style="padding-right: 8px; color: '.$color.';"></i>'.$title.'</h3>';
 	print '<a class="small nowraponall" href="'.dol_escape_htmltag($url).'" title="'.dol_escape_htmltag($title).'">'.img_picto('', 'fa-list', 'class="pictofixedwidth"').$linklabel.'</a>';
 	print '</div>';
 	print '<div class="box-content">';
@@ -178,10 +184,10 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read') || $user->hasRigh
 		return $row['state']['code'] == 'planned' && $row['date'] <= $week;
 	}));
 	$reviewparams = array('socid' => $socid);
-	print '<div class="box" style="border: 1px solid #ddd; border-radius: 5px; padding: 15px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 20px;">';
+	print '<div class="df-card df-box">';
 	// Header: title, and on the right a small link to the page of the records to check
-	print '<div class="box-header" style="border-bottom: 2px solid #c0392b; padding-bottom: 10px; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">';
-	print '<h3 style="margin: 0; color: #222;"><i class="fa fa-clipboard-check" style="padding-right: 8px; color: #c0392b;"></i>'.$langs->trans('ReviewIndexTitle').'</h3>';
+	print '<div class="df-box-head">';
+	print '<h3><i class="fa fa-clipboard-check" style="padding-right: 8px; color: #c0392b;"></i>'.$langs->trans('ReviewIndexTitle').'</h3>';
 	print '<a class="small nowraponall" href="'.dol_escape_htmltag(dolitraceReviewUrl($reviewparams)).'" title="'.dol_escape_htmltag($langs->trans('ReviewIndexSeeAll')).'">'.img_picto('', 'fa-list', 'class="pictofixedwidth"').$langs->trans('ReviewIndexSeeAllShort').' ('.count($todo).')</a>';
 	print '</div>';
 	print '<p class="opacitymedium" style="font-size: 0.9em;">'.$langs->trans('ReviewIndexHelp').'</p>';

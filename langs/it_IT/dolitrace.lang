@@ -1263,3 +1263,4 @@ DoliTraceSeasonNeedStock = servono %s, in magazzino %s
 DoliTraceSeasonNothingMissing = Nessun mezzo tecnico mancante per i piani in corso.
 DoliTraceSeasonHarvests = Raccolti ancora da fare
 DoliTraceSeasonNoProduct = Senza prodotto raccolto (la resa non entra nella giacenza prevista):
+DolitraceIndexSubtitle = Registrazioni da controllare, meteo degli appezzamenti, piani di produzione, raccolte, operazioni e magazzino della stagione

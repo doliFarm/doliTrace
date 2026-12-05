@@ -1252,3 +1252,4 @@ DoliTraceSeasonNeedStock = needed %s, in stock %s
 DoliTraceSeasonNothingMissing = No technical input missing for the plans in progress.
 DoliTraceSeasonHarvests = Harvests still to come
 DoliTraceSeasonNoProduct = No harvested product (the yield does not enter the expected stock):
+DolitraceIndexSubtitle = Records to check, weather of the plots, production plans, harvests, operations and stock of the season

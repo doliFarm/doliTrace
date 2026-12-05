@@ -1228,3 +1228,4 @@ DoliTraceSeasonNeedStock = besoin %s, en stock %s
 DoliTraceSeasonNothingMissing = Aucun intrant manquant pour les plans en cours.
 DoliTraceSeasonHarvests = Récoltes encore à faire
 DoliTraceSeasonNoProduct = Sans produit récolté (le rendement n'entre pas dans le stock prévu) :
+DolitraceIndexSubtitle = Enregistrements à contrôler, météo des parcelles, plans de production, récoltes, opérations et stock de la saison
