@@ -1,5 +1,12 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.13.0 (in sviluppo)
+
+Nessuna riattivazione, nessuna modifica al database.
+
+- Giacenza prevista (`lib/dolitrace_forecast.lib.php`, sola lettura): raccolti ancora da fare dei piani di produzione validati (stima meno raccolte validate, nell'unità del prodotto; prodotto del piano o, se manca, dell'ultima raccolta) e prodotti di trattamenti e operazioni in bozza. La usa la colonna "Prevista" di Scorte e lotti di doliDesk (hook di doliFarm); pronta per la dashboard di doliTrace.
+- Scheda del piano di produzione: riga "Ancora da raccogliere" (stima meno raccolto finora) e avviso se un piano validato con resa stimata non ha il prodotto raccolto (la resa non entra nella giacenza prevista).
+
 ## 1.12.1 (2026-12-03)
 
 Da installare con doliFarm 1.16.2 e doliField 0.4.3. Nessuna riattivazione, nessuna modifica al database.

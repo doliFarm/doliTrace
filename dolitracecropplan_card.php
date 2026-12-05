@@ -606,6 +606,17 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
         }
         print '</td></tr>';
     }
+    // Still to harvest (expected stock) and, for a validated plan with an estimate, the harvested product missing
+    if ($progress !== null && (int) $object->status == $object::STATUS_VALIDATED) {
+        $left = $progress['estimate'] - $progress['total'];
+        if ($left > 0) {
+            print '<tr><td>'.$langs->trans('CropPlanStillToHarvest').'</td><td>'.price(price2num($left, 'MS'), 0, $langs, 0, 0, 2).' '.dol_escape_htmltag($progress['unit']).'</td></tr>';
+        }
+        dol_include_once('/dolitrace/lib/dolitrace_forecast.lib.php');
+        if (isset(dolitraceForecastPlansWithoutProduct($db)[(int) $object->id])) {
+            print '<tr><td></td><td>'.img_warning('', '', 'paddingright').'<span class="warning">'.$langs->trans('CropPlanNoOutputProduct').'</span></td></tr>';
+        }
+    }
 
     // Other attributes. Fields from hook formObjectOptions and Extrafields.
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_view.tpl.php';
