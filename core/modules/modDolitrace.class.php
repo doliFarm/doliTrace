@@ -154,7 +154,7 @@ class modDolitrace extends DolibarrModules
 			'modDolifarm',  // Dipendenza critica: Gestione Terreni e Macchine
             'modSociete',   // Core: Terze parti (Aziende agricole)
             'modProduct',   // Core: Prodotti (Fitosanitari)
-            'modProjet'     // Core: Progetti (Colture/Lotti)
+            // Projects is optional: with it the validation of a production plan creates its project
 		);
 		// List of module class names to disable if this one is disabled. Example: array('modModuleToDisable1', ...)
 		$this->requiredby = array();

@@ -157,7 +157,7 @@ class InterfaceDolitraceTriggers extends DolibarrTriggers
 					* CREAZIONE PROGETTO ASSOCIATO AL CROPPLAN	
 					*/
 					if (!isModEnabled('projet')) {
-						dol_syslog("DolitraceTrigger Warning: Project module not enabled. Skipping project creation.", LOG_WARNING);
+						dol_syslog("DolitraceTrigger: Project module not enabled, no project created for the production plan", LOG_INFO);
 						return 0;
             		}
 					// Se ha già un progetto collegato, non ne creiamo un altro
