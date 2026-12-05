@@ -69,6 +69,8 @@ if (!$res) {
  * @var User $user
  */
 include_once DOL_DOCUMENT_ROOT.'/core/class/html.formfile.class.php';
+require_once DOL_DOCUMENT_ROOT.'/product/class/product.class.php';
+require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
 
 // Load translation files required by the page
 $langs->loadLangs(array("dolitrace@dolitrace", "dolifarm@dolifarm"));
@@ -376,6 +378,72 @@ if ($user->hasRight('dolitrace', 'dolitraceoperation', 'read')) {
 	}
 	print '</table>';
 	dolitraceIndexBoxEnd();
+}
+
+// Stock of the season: harvests still to come, technical inputs missing, plans to complete (whole width of the grid)
+if ($user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
+	dol_include_once('/dolitrace/lib/dolitrace_need.lib.php');
+	$season = dolitraceSeasonStock($db, $socid);
+	$multi = (getDolGlobalInt('DOLIFARM_MULTIFARM') && $socid <= 0);
+	print '<div style="grid-column: 1 / -1;">';
+	$stockurl = (isModEnabled('dolidesk') && $user->hasRight('stock', 'lire') ? dol_buildpath('/dolidesk/stock.php', 1).'?view=product' : dol_buildpath('/dolitrace/dolitracecropplan_list.php', 1));
+	dolitraceIndexBoxStart($langs->trans('DoliTraceSeasonStock'), $langs->trans('DoliTraceSeasonStockHelp'), 'fa-warehouse', '#8e44ad', $stockurl, $langs->trans(isModEnabled('dolidesk') ? 'DoliTraceSeasonStockLink' : 'ReviewIndexSeeAllMasc'));
+	$productstatic = new Product($db);
+	$socstatic = new Societe($db);
+	$productlink = static function ($productid) use ($productstatic) {
+		if ($productstatic->id != $productid) {
+			$productstatic->fetch($productid);
+		}
+		return $productstatic->getNomUrl(1).' <span class="opacitymedium">'.dol_escape_htmltag((string) $productstatic->label).'</span>';
+	};
+	$qty = static function ($value, $unit) use ($langs) {
+		return price(price2num($value, 'MS'), 0, $langs, 1, -1, 2).($unit !== '' ? ' '.dol_escape_htmltag($unit) : '');
+	};
+	print '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">';
+
+	// Technical inputs missing
+	print '<div style="min-width: 0;"><h4 style="margin: 0 0 8px;">'.img_picto('', 'fa-exclamation-triangle', 'class="pictofixedwidth"').$langs->trans('DoliTraceSeasonMissing').'</h4>';
+	print '<table class="noborder centpercent"><tr class="liste_titre"><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('CropPlanNeedMissing').'</th><th></th></tr>';
+	$canreorder = (isModEnabled('supplier_order') && $user->hasRight('fournisseur', 'commande', 'creer'));
+	foreach ($season['missing'] as $row) {
+		print '<tr class="oddeven"><td>'.$productlink($row['product']);
+		$planlinks = array();
+		foreach ($row['plans'] as $planid => $ref) {
+			$planlinks[] = '<a href="'.dol_buildpath('/dolitrace/dolitracecropplan_needs.php', 1).'?id='.((int) $planid).'">'.dol_escape_htmltag($ref).'</a>';
+		}
+		print '<br><span class="opacitymedium small">'.($multi && $socstatic->fetch($row['soc']) > 0 ? dol_escape_htmltag($socstatic->name).' &middot; ' : '').implode(', ', $planlinks).'</span></td>';
+		print '<td class="right"><span class="error nowraponall"><b>'.$qty($row['missing'], $row['unit']).'</b></span><br><span class="opacitymedium small">'.$langs->trans('DoliTraceSeasonNeedStock', $qty($row['need'], $row['unit']), $qty($row['stock'], $row['unit'])).'</span></td>';
+		print '<td class="right">'.($canreorder ? '<a class="small" href="'.DOL_URL_ROOT.'/product/stock/replenish.php?search_ref='.urlencode((string) $productstatic->ref).'">'.$langs->trans('CropPlanNeedReorder').'</a>' : '').'</td></tr>';
+	}
+	if (empty($season['missing'])) {
+		print '<tr class="oddeven"><td colspan="3"><span class="opacitymedium">'.$langs->trans('DoliTraceSeasonNothingMissing').'</span></td></tr>';
+	}
+	print '</table></div>';
+
+	// Harvests still to come
+	print '<div style="min-width: 0;"><h4 style="margin: 0 0 8px;">'.img_picto('', 'fa-shopping-basket', 'class="pictofixedwidth"').$langs->trans('DoliTraceSeasonHarvests').'</h4>';
+	print '<table class="noborder centpercent"><tr class="liste_titre"><th>'.$langs->trans('Product').'</th><th class="right">'.$langs->trans('CropPlanStillToHarvest').'</th><th class="right">'.$langs->trans('DateEnd').'</th></tr>';
+	foreach (array_slice($season['harvests'], 0, 10) as $row) {
+		print '<tr class="oddeven"><td>'.$productlink($row['product']).'<br><a class="small" href="'.dol_escape_htmltag($row['url']).'">'.dol_escape_htmltag($row['ref']).'</a></td>';
+		print '<td class="right nowraponall">'.$qty($row['qty'], $row['unit']).'</td><td class="right nowraponall">'.dol_print_date($row['date'], 'day').'</td></tr>';
+	}
+	if (empty($season['harvests'])) {
+		print '<tr class="oddeven"><td colspan="3"><span class="opacitymedium">'.$langs->trans('None').'</span></td></tr>';
+	}
+	print '</table>';
+	// Plans whose harvest does not enter the expected stock
+	if ($season['noproduct']) {
+		$links = array();
+		foreach ($season['noproduct'] as $planid => $ref) {
+			$links[] = '<a href="'.dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?id='.((int) $planid).'">'.dol_escape_htmltag($ref).'</a>';
+		}
+		print '<div class="small" style="margin-top: 8px;">'.img_warning('', '', 'paddingright').$langs->trans('DoliTraceSeasonNoProduct').' '.implode(', ', $links).'</div>';
+	}
+	print '</div>';
+
+	print '</div>';
+	dolitraceIndexBoxEnd();
+	print '</div>';
 }
 
 print '</div>';

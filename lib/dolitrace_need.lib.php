@@ -361,3 +361,87 @@ function dolitraceNeedAvailability($db, $plan)
 	}
 	return array('rows' => $rows, 'warehouses' => $warehouses);
 }
+
+/**
+ * Stock of the season for the dashboard: harvests still to come of the plans in progress, technical inputs missing in
+ * the warehouses of the farms (need still to use of all their plans in progress less the stock) and plans whose
+ * harvest cannot enter the expected stock (no harvested product)
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	int		$socid	Only this farm (0: all the farms the user can see)
+ * @return	array{harvests:array<int,array<string,mixed>>,missing:array<int,array<string,mixed>>,noproduct:array<int,string>}
+ */
+function dolitraceSeasonStock($db, $socid = 0)
+{
+	$out = array('harvests' => array(), 'missing' => array(), 'noproduct' => array());
+	$prefix = $db->prefix();
+	$sql = "SELECT c.rowid, c.ref, c.fk_soc FROM ".$prefix."dolitrace_cropplan as c";
+	$sql .= " WHERE c.status = 1 AND c.entity IN (".getEntity('dolitracecropplan').")".dolitraceForecastRestrict($db, 'c.fk_soc');
+	if ((int) $socid > 0) {
+		$sql .= " AND c.fk_soc = ".((int) $socid);
+	}
+	$plans = array();
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$plans[(int) $obj->rowid] = $obj;
+	}
+	if (empty($plans)) {
+		return $out;
+	}
+
+	// Harvests still to come (expected stock of doliTrace, entries of the plans above)
+	foreach (dolitraceStockForecast($db) as $productid => $items) {
+		foreach ($items as $item) {
+			if ($item['kind'] == 'harvest' && isset($plans[$item['id']])) {
+				$out['harvests'][] = array('product' => (int) $productid, 'plan' => $item['id'], 'ref' => $item['ref'], 'url' => $item['url'], 'qty' => $item['qty'], 'unit' => $item['unit'], 'date' => $item['date']);
+			}
+		}
+	}
+	usort($out['harvests'], static function ($a, $b) {
+		return ((int) $a['date'] <=> (int) $b['date']);
+	});
+
+	// Technical inputs missing: by farm and product
+	$left = array();	// farm => product => array(qty, unit, plans)
+	foreach ($plans as $planid => $plan) {
+		foreach (dolitraceNeedByProduct($db, $planid) as $productid => $row) {
+			if ($row['left'] <= 0) {
+				continue;
+			}
+			$socplan = (int) $plan->fk_soc;
+			if (!isset($left[$socplan][$productid])) {
+				$left[$socplan][$productid] = array('qty' => 0.0, 'unit' => $row['unit'], 'plans' => array());
+			}
+			$left[$socplan][$productid]['qty'] += $row['left'];
+			$left[$socplan][$productid]['plans'][$planid] = (string) $plan->ref;
+		}
+	}
+	foreach ($left as $socplan => $products) {
+		$warehouses = dolitraceNeedFarmWarehouses($db, $socplan);
+		$sql = "SELECT ps.fk_product, SUM(ps.reel) as qty FROM ".$prefix."product_stock as ps INNER JOIN ".$prefix."entrepot as e ON e.rowid = ps.fk_entrepot";
+		$sql .= " WHERE ps.fk_product IN (".$db->sanitize(implode(',', array_keys($products))).") AND e.entity IN (".getEntity('stock').") AND e.statut > 0";
+		if ($warehouses) {
+			$sql .= " AND ps.fk_entrepot IN (".$db->sanitize(implode(',', $warehouses)).")";
+		}
+		$sql .= " GROUP BY ps.fk_product";
+		$stock = array();
+		$resql = $db->query($sql);
+		while ($resql && ($obj = $db->fetch_object($resql))) {
+			$stock[(int) $obj->fk_product] = (float) $obj->qty;
+		}
+		foreach ($products as $productid => $row) {
+			$have = max(0.0, $stock[$productid] ?? 0.0);
+			if ($row['qty'] > $have + 1e-9) {
+				$out['missing'][] = array('soc' => $socplan, 'product' => $productid, 'need' => $row['qty'], 'stock' => $have, 'missing' => $row['qty'] - $have, 'unit' => $row['unit'], 'plans' => $row['plans']);
+			}
+		}
+	}
+
+	// Plans with an estimate and no harvested product
+	foreach (dolitraceForecastPlansWithoutProduct($db) as $planid => $ref) {
+		if (isset($plans[$planid])) {
+			$out['noproduct'][$planid] = $ref;
+		}
+	}
+	return $out;
+}
