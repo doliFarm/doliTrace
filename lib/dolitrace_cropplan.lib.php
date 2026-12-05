@@ -87,6 +87,14 @@ function dolitracecropplanPrepareHead($object)
         $h++;
     }
 
+	// Tab: need of technical inputs of the plan
+	if ($user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
+		$head[$h][0] = dol_buildpath('/dolitrace/dolitracecropplan_needs.php', 1).'?id='.$object->id;
+		$head[$h][1] = $langs->trans('CropPlanNeeds').dolitraceCropplanTabCount($db, 'dolitrace_cropplan_need', 'dolitracecropplan', (int) $object->id);
+		$head[$h][2] = 'needs';
+		$h++;
+	}
+
 	// Tab: costs of the plan, budget and actual costs
 	if ($user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
 		$head[$h][0] = dol_buildpath('/dolitrace/dolitracecropplan_costs.php', 1).'?id='.$object->id;

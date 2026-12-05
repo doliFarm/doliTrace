@@ -73,7 +73,8 @@ function dolitraceForecastProductUnits($db, $productids)
  *
  * - entries: production plans validated (not closed) with an estimate: estimate less the validated harvests, product
  *   of the plan or, when missing, of its last harvest; date: end of the plan
- * - exits: products of the treatments and of the operations (seeds, fertilizers) in draft; date: date of the draft
+ * - exits: products of the treatments and of the operations (seeds, fertilizers) in draft; date: date of the draft;
+ *   need of technical inputs of the validated plans still to use (need less records and operations); date: end of the plan
  *
  * @param	DoliDB		$db			Database handler
  * @param	int[]		$productids	Only these products (empty: all)
@@ -122,6 +123,26 @@ function dolitraceStockForecast($db, $productids = array())
 			}
 			if ($left > 0) {
 				$items[] = array('product' => (int) $plan->fk_product, 'kind' => 'harvest', 'id' => $planid, 'ref' => (string) $plan->ref, 'url' => dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?id='.$planid, 'qty' => $left, 'unit' => $unit, 'date' => (int) $db->jdate($plan->date_end));
+			}
+		}
+	}
+
+	// Need of technical inputs of the production plans still to use (need less records and operations, also in draft)
+	if ($user->hasRight('dolitrace', 'dolitracecropplan', 'read')) {
+		dol_include_once('/dolitrace/lib/dolitrace_need.lib.php');
+		$sql = "SELECT c.rowid, c.ref, c.date_end FROM ".$prefix."dolitrace_cropplan as c";
+		$sql .= " WHERE c.status = 1 AND c.entity IN (".getEntity('dolitracecropplan').")".dolitraceForecastRestrict($db, 'c.fk_soc');
+		$sql .= " AND EXISTS (SELECT 1 FROM ".$prefix."dolitrace_cropplan_need as n WHERE n.fk_cropplan = c.rowid".$only('n.fk_product').")";
+		$resql = $db->query($sql);
+		$plans = array();
+		while ($resql && ($obj = $db->fetch_object($resql))) {
+			$plans[] = $obj;
+		}
+		foreach ($plans as $plan) {
+			foreach (dolitraceNeedByProduct($db, (int) $plan->rowid) as $productid => $row) {
+				if ($row['left'] > 0 && (!$ids || in_array((int) $productid, $ids, true))) {
+					$items[] = array('product' => (int) $productid, 'kind' => 'need', 'id' => (int) $plan->rowid, 'ref' => (string) $plan->ref, 'url' => dol_buildpath('/dolitrace/dolitracecropplan_needs.php', 1).'?id='.((int) $plan->rowid), 'qty' => -$row['left'], 'unit' => '', 'date' => (int) $db->jdate($plan->date_end));
+				}
 			}
 		}
 	}

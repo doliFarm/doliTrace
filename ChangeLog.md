@@ -2,9 +2,11 @@
 
 ## 1.13.0 (in sviluppo)
 
-Nessuna riattivazione, nessuna modifica al database.
+**Riattivare doliTrace** (nuova tabella `llx_dolitrace_cropplan_need`).
 
-- Giacenza prevista (`lib/dolitrace_forecast.lib.php`, sola lettura): raccolti ancora da fare dei piani di produzione validati (stima meno raccolte validate, nell'unità del prodotto; prodotto del piano o, se manca, dell'ultima raccolta) e prodotti di trattamenti e operazioni in bozza. La usa la colonna "Prevista" di Scorte e lotti di doliDesk (hook di doliFarm); pronta per la dashboard di doliTrace.
+- Fabbisogno di mezzi tecnici nel piano di produzione: nuova scheda "Fabbisogno" (`dolitracecropplan_needs.php`) con prodotto, dose per ettaro (unità a scelta, vuota = unità del prodotto), passaggi, superficie (vuota = appezzamento) e nota; il totale è dose × passaggi × superficie. Sotto, per prodotto: fabbisogno, già usato (trattamenti e fertilizzazioni del piano in proporzione agli ettari trattati, operazioni con prodotto), in bozza, ancora da usare. Avvisi per agrofarmaci revocati, sospesi o con autorizzazione scaduta (catalogo di doliFarm).
+- Un piano nuovo copia il fabbisogno dell'ultimo piano con la stessa coltura (prima della stessa azienda, poi delle altre) e lo segnala; "Copia da un altro piano" aggiunge o sostituisce le righe; la copia di un piano copia anche il fabbisogno; eliminando il piano si eliminano le righe.
+- Giacenza prevista (`lib/dolitrace_forecast.lib.php`, sola lettura): raccolti ancora da fare dei piani di produzione validati (stima meno raccolte validate, nell'unità del prodotto; prodotto del piano o, se manca, dell'ultima raccolta) prodotti di trattamenti e operazioni in bozza e fabbisogno ancora da usare dei piani in corso (uscita). La usa la colonna "Prevista" di Scorte e lotti di doliDesk (hook di doliFarm); pronta per la dashboard di doliTrace.
 - Scheda del piano di produzione: riga "Ancora da raccogliere" (stima meno raccolto finora) e avviso se un piano validato con resa stimata non ha il prodotto raccolto (la resa non entra nella giacenza prevista).
 
 ## 1.12.1 (2026-12-03)
