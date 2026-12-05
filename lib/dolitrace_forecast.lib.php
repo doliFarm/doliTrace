@@ -29,7 +29,7 @@
 dol_include_once('/dolitrace/lib/dolitrace_units.lib.php');
 
 /**
- * Restriction to the farms of the sales representative when the user does not see all the customers
+ * Restriction to the farms the user can see: rule of doliFarm (managed farms, sales representatives)
  *
  * @param	DoliDB	$db		Database handler
  * @param	string	$field	Field of the farm (third party)
@@ -39,6 +39,11 @@ function dolitraceForecastRestrict($db, $field)
 {
 	global $user;
 
+	// The rule of doliFarm: only the managed farms (all in multi-farm mode, the own farm otherwise) and, for a sales
+	// representative, his farms
+	if (dol_include_once('/dolifarm/lib/dolifarm_access.lib.php') && function_exists('dolifarmSqlSocFilter')) {
+		return dolifarmSqlSocFilter($user, $field);
+	}
 	if ($user->hasRight('societe', 'client', 'voir')) {
 		return '';
 	}

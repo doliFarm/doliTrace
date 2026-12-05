@@ -618,6 +618,21 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
         }
     }
 
+    // Need of technical inputs: products still to use and missing in the warehouses of the farm (tab Need)
+    dol_include_once('/dolitrace/lib/dolitrace_need.lib.php');
+    $needavail = dolitraceNeedAvailability($db, $object)['rows'];
+    if ($needavail) {
+        $nbmissing = count(array_filter($needavail, static function ($row) {
+            return $row['missing'] > 0;
+        }));
+        $needurl = dol_buildpath('/dolitrace/dolitracecropplan_needs.php', 1).'?id='.((int) $object->id);
+        print '<tr><td>'.$langs->trans('CropPlanNeeds').'</td><td><a href="'.$needurl.'">'.$langs->trans('CropPlanNeedProducts', count($needavail)).'</a>';
+        if ($nbmissing > 0) {
+            print ' &middot; '.img_warning('', '', 'paddingright').'<span class="error">'.$langs->trans('CropPlanNeedProductsMissing', $nbmissing).'</span>';
+        }
+        print '</td></tr>';
+    }
+
     // Other attributes. Fields from hook formObjectOptions and Extrafields.
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_view.tpl.php';
 

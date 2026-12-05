@@ -29,6 +29,7 @@
 dol_include_once('/dolitrace/lib/dolitrace_units.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_costs.lib.php');
 dol_include_once('/dolitrace/lib/dolitrace_treatment.lib.php');
+dol_include_once('/dolitrace/lib/dolitrace_forecast.lib.php');
 
 /**
  * Area of a production plan in hectares (area conducted of the plot, or its total area)
@@ -193,7 +194,7 @@ function dolitraceNeedSourcePlan($db, $cropid, $socid, $exclude = 0)
 	}
 	$sql = "SELECT c.rowid FROM ".$db->prefix()."dolitrace_cropplan as c";
 	$sql .= " WHERE c.entity IN (".getEntity('dolitracecropplan').") AND c.fk_crop = ".((int) $cropid)." AND c.rowid <> ".((int) $exclude)." AND c.status <> 9";
-	$sql .= " AND EXISTS (SELECT 1 FROM ".$db->prefix()."dolitrace_cropplan_need as n WHERE n.fk_cropplan = c.rowid)";
+	$sql .= " AND EXISTS (SELECT 1 FROM ".$db->prefix()."dolitrace_cropplan_need as n WHERE n.fk_cropplan = c.rowid)".dolitraceForecastRestrict($db, 'c.fk_soc');
 	$sql .= " ORDER BY CASE WHEN c.fk_soc = ".((int) $socid)." THEN 0 ELSE 1 END, c.date_start DESC, c.rowid DESC";
 	$sql .= $db->plimit(1);
 	$resql = $db->query($sql);
@@ -272,4 +273,91 @@ function dolitraceNeedProductWarnings($db, $productids, $date)
 		}
 	}
 	return $out;
+}
+
+/**
+ * Warehouses of the technical inputs of a farm: the one of its farm dossier and its sub-warehouses
+ *
+ * @param	DoliDB	$db		Database handler
+ * @param	int		$socid	Farm
+ * @return	int[]			Warehouses, empty when the dossier has none (then the stock of all the warehouses counts)
+ */
+function dolitraceNeedFarmWarehouses($db, $socid)
+{
+	$out = array();
+	if (!isModEnabled('dolifarm') || (int) $socid <= 0) {
+		return $out;
+	}
+	$sql = "SELECT d.fk_warehouse_inputs FROM ".$db->prefix()."dolifarm_farmdossier as d";
+	$sql .= " WHERE d.fk_soc = ".((int) $socid)." AND d.status IN (0, 1) AND d.fk_warehouse_inputs > 0";
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$out[(int) $obj->fk_warehouse_inputs] = (int) $obj->fk_warehouse_inputs;
+	}
+	// Sub-warehouses, a few levels down
+	for ($level = 0; $level < 5 && $out; $level++) {
+		$resql = $db->query("SELECT rowid FROM ".$db->prefix()."entrepot WHERE fk_parent IN (".$db->sanitize(implode(',', $out)).") AND rowid NOT IN (".$db->sanitize(implode(',', $out)).")");
+		$found = 0;
+		while ($resql && ($obj = $db->fetch_object($resql))) {
+			$out[(int) $obj->rowid] = (int) $obj->rowid;
+			$found++;
+		}
+		if (!$found) {
+			break;
+		}
+	}
+	return array_values($out);
+}
+
+/**
+ * Availability of the need of a plan: stock in the warehouses of the farm, what all the plans in progress of the farm
+ * still need and what is missing (the stock is shared by the plans of the farm)
+ *
+ * @param	DoliDB				$db		Database handler
+ * @param	DoliTraceCropplan	$plan	Production plan
+ * @return	array{rows:array<int,array<string,mixed>>,warehouses:int[]}	Product => need of the plan (dolitraceNeedByProduct()) plus stock, left_farm, missing
+ */
+function dolitraceNeedAvailability($db, $plan)
+{
+	$rows = dolitraceNeedByProduct($db, (int) $plan->id);
+	$warehouses = dolitraceNeedFarmWarehouses($db, (int) $plan->fk_soc);
+	if (empty($rows)) {
+		return array('rows' => $rows, 'warehouses' => $warehouses);
+	}
+	$ids = array_keys($rows);
+	// Stock of today
+	$stock = array_fill_keys($ids, 0.0);
+	$sql = "SELECT ps.fk_product, SUM(ps.reel) as qty FROM ".$db->prefix()."product_stock as ps INNER JOIN ".$db->prefix()."entrepot as e ON e.rowid = ps.fk_entrepot";
+	$sql .= " WHERE ps.fk_product IN (".$db->sanitize(implode(',', $ids)).") AND e.entity IN (".getEntity('stock').") AND e.statut > 0";
+	if ($warehouses) {
+		$sql .= " AND ps.fk_entrepot IN (".$db->sanitize(implode(',', $warehouses)).")";
+	}
+	$sql .= " GROUP BY ps.fk_product";
+	$resql = $db->query($sql);
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$stock[(int) $obj->fk_product] = (float) $obj->qty;
+	}
+	// Still to use by the plans in progress of the same farm (this one included, also when it is still a draft)
+	$leftfarm = array_fill_keys($ids, 0.0);
+	$sql = "SELECT c.rowid FROM ".$db->prefix()."dolitrace_cropplan as c";
+	$sql .= " WHERE c.fk_soc = ".((int) $plan->fk_soc)." AND c.status = 1 AND c.rowid <> ".((int) $plan->id)." AND c.entity IN (".getEntity('dolitracecropplan').")";
+	$sql .= " AND EXISTS (SELECT 1 FROM ".$db->prefix()."dolitrace_cropplan_need as n WHERE n.fk_cropplan = c.rowid AND n.fk_product IN (".$db->sanitize(implode(',', $ids))."))";
+	$resql = $db->query($sql);
+	$others = array();
+	while ($resql && ($obj = $db->fetch_object($resql))) {
+		$others[] = (int) $obj->rowid;
+	}
+	foreach ($others as $otherid) {
+		foreach (dolitraceNeedByProduct($db, $otherid) as $pid => $row) {
+			if (isset($leftfarm[$pid])) {
+				$leftfarm[$pid] += $row['left'];
+			}
+		}
+	}
+	foreach ($rows as $pid => $row) {
+		$rows[$pid]['stock'] = $stock[$pid];
+		$rows[$pid]['left_farm'] = $leftfarm[$pid] + $row['left'];
+		$rows[$pid]['missing'] = max(0.0, $rows[$pid]['left_farm'] - max(0.0, $stock[$pid]));
+	}
+	return array('rows' => $rows, 'warehouses' => $warehouses);
 }

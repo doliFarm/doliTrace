@@ -168,7 +168,8 @@ if (in_array($action, array('addline', 'updateline', 'confirm_deleteline', 'conf
 
 $form = new Form($db);
 $lines = dolitraceNeedLines($db, (int) $object->id);
-$byproduct = dolitraceNeedByProduct($db, (int) $object->id);
+$availability = dolitraceNeedAvailability($db, $object);
+$byproduct = $availability['rows'];
 $warnings = dolitraceNeedProductWarnings($db, array_keys($byproduct), dol_now());
 
 $title = $object->ref.' - '.$langs->trans('CropPlanNeeds');
@@ -187,7 +188,7 @@ if ($action == 'copy' && $permissiontoadd) {
 	$plans = array();
 	$sql = "SELECT c.rowid, c.ref, c.label, c.season FROM ".$prefix."dolitrace_cropplan as c";
 	$sql .= " WHERE c.entity IN (".getEntity('dolitracecropplan').") AND c.rowid <> ".((int) $object->id);
-	$sql .= " AND EXISTS (SELECT 1 FROM ".$prefix."dolitrace_cropplan_need as n WHERE n.fk_cropplan = c.rowid)";
+	$sql .= " AND EXISTS (SELECT 1 FROM ".$prefix."dolitrace_cropplan_need as n WHERE n.fk_cropplan = c.rowid)".dolitraceForecastRestrict($db, 'c.fk_soc');
 	$sql .= " ORDER BY CASE WHEN c.fk_crop = ".((int) $object->fk_crop)." THEN 0 ELSE 1 END, CASE WHEN c.fk_soc = ".((int) $object->fk_soc)." THEN 0 ELSE 1 END, c.date_start DESC";
 	$resql = $db->query($sql);
 	while ($resql && ($obj = $db->fetch_object($resql))) {
@@ -269,12 +270,17 @@ if ($permissiontoadd && $action != 'editline') {
 }
 print '</table></div></form>';
 
-// By product: need, used by the records and operations of the plan, still to use (it enters the expected stock)
+// By product: need, used by the records and operations of the plan, still to use (it enters the expected stock),
+// stock of the farm and what is missing for all the plans in progress of the farm
 if ($byproduct) {
+	$canreorder = (isModEnabled('supplier_order') && $user->hasRight('fournisseur', 'commande', 'creer'));
+	$stockhelp = $langs->trans($availability['warehouses'] ? 'CropPlanNeedStockFarmHelp' : 'CropPlanNeedStockAllHelp');
 	print load_fiche_titre($langs->trans('CropPlanNeedByProduct'), '', 'fa-balance-scale');
 	print '<div class="div-table-responsive-no-min"><table class="noborder centpercent">';
 	print '<tr class="liste_titre"><td>'.$langs->trans('Product').'</td><td class="right">'.$langs->trans('CropPlanNeedTotal').'</td><td class="right">'.$langs->trans('CropPlanNeedDone').'</td>';
-	print '<td class="right">'.$langs->trans('CropPlanNeedDraft').'</td><td class="right">'.$form->textwithpicto($langs->trans('CropPlanNeedLeft'), $langs->trans('CropPlanNeedLeftHelp')).'</td></tr>';
+	print '<td class="right">'.$langs->trans('CropPlanNeedDraft').'</td><td class="right">'.$form->textwithpicto($langs->trans('CropPlanNeedLeft'), $langs->trans('CropPlanNeedLeftHelp')).'</td>';
+	print '<td class="right">'.$form->textwithpicto($langs->trans('CropPlanNeedStock'), $stockhelp).'</td>';
+	print '<td class="right">'.$form->textwithpicto($langs->trans('CropPlanNeedMissing'), $langs->trans('CropPlanNeedMissingHelp')).'</td></tr>';
 	foreach ($byproduct as $productid => $row) {
 		$productstatic->fetch($productid);
 		$unit = ' '.dol_escape_htmltag($row['unit']);
@@ -286,7 +292,22 @@ if ($byproduct) {
 		print '<td class="right nowraponall">'.price(price2num($row['need'], 'MS'), 0, $langs, 1, -1, 2).$unit.'</td>';
 		print '<td class="right nowraponall">'.price(price2num($row['done'], 'MS'), 0, $langs, 1, -1, 2).$unit.'</td>';
 		print '<td class="right nowraponall">'.($row['draft'] > 0 ? price(price2num($row['draft'], 'MS'), 0, $langs, 1, -1, 2).$unit : '').'</td>';
-		print '<td class="right nowraponall"><b>'.price(price2num($row['left'], 'MS'), 0, $langs, 1, -1, 2).$unit.'</b></td></tr>';
+		print '<td class="right nowraponall"><b>'.price(price2num($row['left'], 'MS'), 0, $langs, 1, -1, 2).$unit.'</b></td>';
+		print '<td class="right nowraponall">'.price(price2num($row['stock'], 'MS'), 0, $langs, 1, -1, 2).$unit;
+		if ($row['left_farm'] > $row['left'] + 1e-9) {
+			print '<br><span class="opacitymedium small">'.$langs->trans('CropPlanNeedOtherPlans', price(price2num($row['left_farm'] - $row['left'], 'MS'), 0, $langs, 1, -1, 2).$unit).'</span>';
+		}
+		print '</td>';
+		print '<td class="right nowraponall">';
+		if ($row['missing'] > 0) {
+			print '<span class="error"><b>'.price(price2num($row['missing'], 'MS'), 0, $langs, 1, -1, 2).$unit.'</b></span>';
+			if ($canreorder) {
+				print '<br><a class="small" href="'.DOL_URL_ROOT.'/product/stock/replenish.php?search_ref='.urlencode((string) $productstatic->ref).'">'.$langs->trans('CropPlanNeedReorder').'</a>';
+			}
+		} else {
+			print '<span class="opacitymedium">&mdash;</span>';
+		}
+		print '</td></tr>';
 	}
 	print '</table></div>';
 }
