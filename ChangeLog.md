@@ -1,6 +1,6 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
-## 1.13.0 (in sviluppo)
+## 1.13.0 (2026-12-05)
 
 - Il modulo Progetti di Dolibarr non è più obbligatorio: si può spegnere e la riattivazione di doliTrace non lo riaccende. Con Progetti attivo la convalida di un Piano di produzione crea ancora il suo progetto; senza, il piano si convalida senza progetto (messaggio informativo nel log, non più di avviso).
 - Grafica come la pagina Contatti, con lo stile della suite di doliFarm: elenco dei Piani di produzione con intestazione, bottone "+ Nuovo piano di produzione", ricerca (anche coltura, appezzamento, azienda) e chip dello stato, come gli elenchi Raccolte, Operazioni colturali e Registro trattamenti e fertilizzazioni (ricerca anche per azienda, piano e prodotto); dashboard con intestazione, "+ Nuova registrazione" e riquadri uniformi. Stessa intestazione per Registrazioni da controllare, Nuova registrazione, Registri bio e Ispezioni bio (filtri azienda e anno in un riquadro); Registrazioni da controllare e Registri bio non escono più dalla larghezza dello schermo.
