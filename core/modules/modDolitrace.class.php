@@ -79,7 +79,7 @@ class modDolitrace extends DolibarrModules
 		$this->editor_squarred_logo = '';					// Must be image filename into the module/img directory followed with @modulename. Example: 'myimage.png@dolitrace'
 
 		// Possible values for version are: 'development', 'experimental', 'dolibarr', 'dolibarr_deprecated', 'experimental_deprecated' or a version string like 'x.y.z'
-		$this->version = '1.12.1';
+		$this->version = '1.13.0';
 		// Url to the file with your last numberversion of this module
 		//$this->url_last_version = 'http://www.example.com/versionmodule.txt';
 
@@ -154,7 +154,7 @@ class modDolitrace extends DolibarrModules
 			'modDolifarm',  // Dipendenza critica: Gestione Terreni e Macchine
             'modSociete',   // Core: Terze parti (Aziende agricole)
             'modProduct',   // Core: Prodotti (Fitosanitari)
-            'modProjet'     // Core: Progetti (Colture/Lotti)
+            // Projects is optional: with it the validation of a production plan creates its project
 		);
 		// List of module class names to disable if this one is disabled. Example: array('modModuleToDisable1', ...)
 		$this->requiredby = array();

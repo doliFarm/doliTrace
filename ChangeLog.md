@@ -1,5 +1,20 @@
 # CHANGELOG MODULE DOLITRACE FOR [DOLIBARR ERP CRM](https://www.dolibarr.org)
 
+## 1.13.0 (2026-12-05)
+
+- Il modulo Progetti di Dolibarr non è più obbligatorio: si può spegnere e la riattivazione di doliTrace non lo riaccende. Con Progetti attivo la convalida di un Piano di produzione crea ancora il suo progetto; senza, il piano si convalida senza progetto (messaggio informativo nel log, non più di avviso).
+- Grafica come la pagina Contatti, con lo stile della suite di doliFarm: elenco dei Piani di produzione con intestazione, bottone "+ Nuovo piano di produzione", ricerca (anche coltura, appezzamento, azienda) e chip dello stato, come gli elenchi Raccolte, Operazioni colturali e Registro trattamenti e fertilizzazioni (ricerca anche per azienda, piano e prodotto); dashboard con intestazione, "+ Nuova registrazione" e riquadri uniformi. Stessa intestazione per Registrazioni da controllare, Nuova registrazione, Registri bio e Ispezioni bio (filtri azienda e anno in un riquadro); Registrazioni da controllare e Registri bio non escono più dalla larghezza dello schermo.
+
+**Riattivare doliTrace** (nuova tabella `llx_dolitrace_cropplan_need`).
+
+- Fabbisogno di mezzi tecnici nel piano di produzione: nuova scheda "Fabbisogno" (`dolitracecropplan_needs.php`) con prodotto, dose per ettaro (unità a scelta, vuota = unità del prodotto), passaggi, superficie (vuota = appezzamento) e nota; il totale è dose × passaggi × superficie. Sotto, per prodotto: fabbisogno, già usato (trattamenti e fertilizzazioni del piano in proporzione agli ettari trattati, operazioni con prodotto), in bozza, ancora da usare. Avvisi per agrofarmaci revocati, sospesi o con autorizzazione scaduta (catalogo di doliFarm).
+- Disponibilità del fabbisogno: nella scheda Fabbisogno le colonne "In magazzino" (magazzino dei mezzi tecnici del fascicolo dell'azienda e sotto-magazzini; senza, tutti i magazzini) e "Mancante" (ancora da usare di tutti i piani in corso dell'azienda meno la giacenza), con "Riordina" verso il rifornimento di Dolibarr; nella scheda del piano la riga "Fabbisogno" con il numero di prodotti e di quelli mancanti.
+- Dashboard del Quaderno di campagna: nuovo riquadro "Magazzino della stagione" per i piani in corso (dell'azienda scelta) con i mezzi tecnici mancanti in magazzino (prodotto, piani che lo usano, mancante, fabbisogno e giacenza, "Riordina"), i raccolti ancora da fare (prodotto, piano, quantità, data di fine) e i piani senza prodotto raccolto; con doliDesk il collegamento porta a Scorte e lotti.
+- Giacenza prevista e copia del fabbisogno seguono la regola di visibilità di doliFarm (solo aziende gestite; per i commerciali, le loro aziende).
+- Un piano nuovo copia il fabbisogno dell'ultimo piano con la stessa coltura (prima della stessa azienda, poi delle altre) e lo segnala; "Copia da un altro piano" aggiunge o sostituisce le righe; la copia di un piano copia anche il fabbisogno; eliminando il piano si eliminano le righe.
+- Giacenza prevista (`lib/dolitrace_forecast.lib.php`, sola lettura): raccolti ancora da fare dei piani di produzione validati (stima meno raccolte validate, nell'unità del prodotto; prodotto del piano o, se manca, dell'ultima raccolta) prodotti di trattamenti e operazioni in bozza e fabbisogno ancora da usare dei piani in corso (uscita). La usa la colonna "Prevista" di Scorte e lotti di doliDesk (hook di doliFarm); pronta per la dashboard di doliTrace.
+- Scheda del piano di produzione: riga "Ancora da raccogliere" (stima meno raccolto finora) e avviso se un piano validato con resa stimata non ha il prodotto raccolto (la resa non entra nella giacenza prevista).
+
 ## 1.12.1 (2026-12-03)
 
 Da installare con doliFarm 1.16.2 e doliField 0.4.3. Nessuna riattivazione, nessuna modifica al database.

@@ -245,7 +245,8 @@ foreach (DoliTraceBioRegister::getTabs() as $key => $label) {
 	$head[$h][2] = $key;
 	$h++;
 }
-print load_fiche_titre($title, '', 'fa-leaf');
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+print dolifarmLookHeader($title);
 print dol_get_fiche_head($head, $tab, '', -1);
 
 // Copy of an inspection: no filters, the years of the copy

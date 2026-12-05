@@ -161,6 +161,10 @@ if ($reshook > 0) {
 	$fieldstosearchall = array_merge($fieldstosearchall, empty($hookmanager->resArray['fieldstosearchall']) ? array() : $hookmanager->resArray['fieldstosearchall']);
 }
 
+// Search box of the page (look of the suite): also the main data, the farm, the plan, the product
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+$fieldstosearchall = array_merge($fieldstosearchall, dolifarmLookSearchFields($object, array('label', 'local_name', 'scientific_name', 'variety', 'eppo_code', 'reg_number', 'manufacturer', 'registration_number', 'bdn_code', 'town', 'cadastral_comune', 'tax_code', 'license_number', 'batch_number', 'brand', 'model', 'serial_number', 'plate_number', 'sprayer_cert_ref', 'building_use')));
+
 // Definition of array of fields for columns from ->fields
 $tableprefix = 't';
 $arrayfields = array();
@@ -297,6 +301,8 @@ $sql .= " FROM ".$db->prefix().$object->table_element." as t";
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
     $sql .= " LEFT JOIN ".$db->prefix().$object->table_element."_extrafields as ef on (t.rowid = ef.fk_object)";
 }
+// Tables of the search box of the page (look of the suite)
+$sql .= dolifarmLookSearchJoins($db, $object);
 
 // Add table from hooks
 $parameters = array();
@@ -489,10 +495,20 @@ print '<input type="hidden" name="mode" value="'.$mode.'">';
 $newcardbutton = '';
 $newcardbutton .= dolGetButtonTitle($langs->trans('ViewList'), '', 'fa fa-bars imgforviewmode', $_SERVER["PHP_SELF"].'?mode=common'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', ((empty($mode) || $mode == 'common') ? 2 : 1), array('morecss' => 'reposition'));
 $newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanban'), '', 'fa fa-th-list imgforviewmode', $_SERVER["PHP_SELF"].'?mode=kanban'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', ($mode == 'kanban' ? 2 : 1), array('morecss' => 'reposition'));
-$newcardbutton .= dolGetButtonTitleSeparator();
-$newcardbutton .= dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
 
-print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, $object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
+// Header and filters with the look of the suite (the same of the page "Contatti")
+$lookactions = array();
+if ($permissiontoadd) {
+	$lookactions[] = dolifarmLookButton($langs->trans('DolifarmLookOperationsNew'), dol_buildpath('/dolitrace/dolitraceoperation_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']));
+}
+$lookgroups = array();
+if (isset($object->fields['status']['arrayofkeyval'])) {
+	$lookgroups[] = dolifarmLookStatusChips($object, (string) ($search['status'] ?? ''), $param, $search_all);
+}
+print dolifarmLookHeader($title, $langs->trans('DolifarmLookOperationsSub', (int) $nbtotalofrecords), $lookactions);
+print dolifarmLookListFilters($search_all, dolifarmLookSearchLabel($fieldstosearchall), '', $lookgroups);
+
+print_barre_liste('', $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, '', 0, $newcardbutton, '', $limit, 0, 0, 1);
 
 // Add code for pre mass action
 $topicmail = "SendDoliTraceOperationRef";

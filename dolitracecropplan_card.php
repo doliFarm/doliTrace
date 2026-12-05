@@ -606,6 +606,32 @@ if ($object->id > 0 && (empty($action) || ($action != 'edit' && $action != 'crea
         }
         print '</td></tr>';
     }
+    // Still to harvest (expected stock) and, for a validated plan with an estimate, the harvested product missing
+    if ($progress !== null && (int) $object->status == $object::STATUS_VALIDATED) {
+        $left = $progress['estimate'] - $progress['total'];
+        if ($left > 0) {
+            print '<tr><td>'.$langs->trans('CropPlanStillToHarvest').'</td><td>'.price(price2num($left, 'MS'), 0, $langs, 0, 0, 2).' '.dol_escape_htmltag($progress['unit']).'</td></tr>';
+        }
+        dol_include_once('/dolitrace/lib/dolitrace_forecast.lib.php');
+        if (isset(dolitraceForecastPlansWithoutProduct($db)[(int) $object->id])) {
+            print '<tr><td></td><td>'.img_warning('', '', 'paddingright').'<span class="warning">'.$langs->trans('CropPlanNoOutputProduct').'</span></td></tr>';
+        }
+    }
+
+    // Need of technical inputs: products still to use and missing in the warehouses of the farm (tab Need)
+    dol_include_once('/dolitrace/lib/dolitrace_need.lib.php');
+    $needavail = dolitraceNeedAvailability($db, $object)['rows'];
+    if ($needavail) {
+        $nbmissing = count(array_filter($needavail, static function ($row) {
+            return $row['missing'] > 0;
+        }));
+        $needurl = dol_buildpath('/dolitrace/dolitracecropplan_needs.php', 1).'?id='.((int) $object->id);
+        print '<tr><td>'.$langs->trans('CropPlanNeeds').'</td><td><a href="'.$needurl.'">'.$langs->trans('CropPlanNeedProducts', count($needavail)).'</a>';
+        if ($nbmissing > 0) {
+            print ' &middot; '.img_warning('', '', 'paddingright').'<span class="error">'.$langs->trans('CropPlanNeedProductsMissing', $nbmissing).'</span>';
+        }
+        print '</td></tr>';
+    }
 
     // Other attributes. Fields from hook formObjectOptions and Extrafields.
     include DOL_DOCUMENT_ROOT.'/core/tpl/extrafields_view.tpl.php';

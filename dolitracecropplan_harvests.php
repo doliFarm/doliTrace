@@ -74,7 +74,7 @@ $form = new Form($db);
 $title = $object->ref . " - " . $langs->trans('Harvests'); // Titolo Tab
 $help_url = '';
 
-llxHeader('', $title, $help_url);
+llxHeader('', $title, $help_url, '', 0, 0, '', '', '', 'mod-dolitrace page-card_harvests');
 
 if ($id > 0) {
     // 1. HEADER DEL PIANO COLTURALE (Visualizzazione coerente con gli altri tab)

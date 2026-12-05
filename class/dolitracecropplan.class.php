@@ -185,6 +185,11 @@ class DoliTraceCropplan extends CommonObject
     public $fk_crop;
     public $fk_project;
     public $fk_output_product;
+
+    /**
+     * @var int	Plan whose need of technical inputs was copied at the creation (0 none)
+     */
+    public $need_copied_from = 0;
     public $season;
     public $date_start;
     public $date_end;
@@ -391,6 +396,21 @@ class DoliTraceCropplan extends CommonObject
             }
         }
 
+        // Need of technical inputs: the lines of the latest plan with the same crop (same farm first)
+        if ($result > 0 && empty($this->context['createfromclone'])) {
+            dol_include_once('/dolitrace/lib/dolitrace_need.lib.php');
+            $sourceid = dolitraceNeedSourcePlan($this->db, (int) $this->fk_crop, (int) $this->fk_soc, (int) $this->id);
+            if ($sourceid > 0 && dolitraceNeedCopy($this->db, $user, $sourceid, (int) $this->id) > 0) {
+                $this->need_copied_from = $sourceid;
+                global $langs;
+                $langs->load('dolitrace@dolitrace');
+                $source = new self($this->db);
+                if ($source->fetch($sourceid) > 0) {
+                    setEventMessages($langs->trans('CropPlanNeedCopied', $source->ref), null, 'mesgs');
+                }
+            }
+        }
+
         // Validation right after the creation (setup of doliTrace, only from the card): if it fails the record stays
         // a draft and the user sees why
         if ($result > 0 && !empty($this->autovalidate)) {
@@ -488,6 +508,14 @@ class DoliTraceCropplan extends CommonObject
                 if ($this->copy_linked_contact($object, 'external') < 0) {
                     $error++;
                 }
+            }
+        }
+
+        // Need of technical inputs of the plan copied
+        if (!$error) {
+            dol_include_once('/dolitrace/lib/dolitrace_need.lib.php');
+            if (dolitraceNeedCopy($this->db, $user, (int) $fromid, (int) $object->id) < 0) {
+                $error++;
             }
         }
 
@@ -733,7 +761,11 @@ class DoliTraceCropplan extends CommonObject
      */
     public function delete(User $user, $notrigger = 0)
     {
-        return $this->deleteCommon($user, $notrigger);
+        $result = $this->deleteCommon($user, $notrigger);
+        if ($result > 0) {
+            $this->db->query("DELETE FROM ".$this->db->prefix()."dolitrace_cropplan_need WHERE fk_cropplan = ".((int) $this->id));
+        }
+        return $result;
         //return $this->deleteCommon($user, $notrigger, 1);
     }
 

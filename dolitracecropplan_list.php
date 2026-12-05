@@ -97,7 +97,7 @@ dol_include_once('/dolitrace/lib/dolitrace_access.lib.php');
 //dol_include_once('/othermodule/class/otherobject.class.php');
 
 // Load translation files required by the page
-$langs->loadLangs(array("dolitrace@dolitrace", "other"));
+$langs->loadLangs(array("dolitrace@dolitrace", "dolifarm@dolifarm", "other"));
 
 // Get parameters
 $action     = GETPOST('action', 'aZ09') ? GETPOST('action', 'aZ09') : 'view'; // The action 'create'/'add', 'edit'/'update', 'view', ...
@@ -176,6 +176,9 @@ if ($reshook > 0) {
 } elseif ($reshook == 0) {
 	$fieldstosearchall = array_merge($fieldstosearchall, empty($hookmanager->resArray['fieldstosearchall']) ? array() : $hookmanager->resArray['fieldstosearchall']);
 }
+
+// Search box of the page (look of the suite): also label, farm and the other main data
+$fieldstosearchall = array_merge($fieldstosearchall, array('t.label' => 'Label', 't.pcg_ref' => 'CropPlanPcgRef', 'lsoc.nom' => 'ThirdParty', 'lplot.ref' => 'Fkplot', 'lcrop.label' => 'CropPlanCrop'));
 
 // Definition of array of fields for columns from ->fields
 $tableprefix = 't';
@@ -325,6 +328,10 @@ $sql .= " FROM ".$db->prefix().$object->table_element." as t";
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
 	$sql .= " LEFT JOIN ".$db->prefix().$object->table_element."_extrafields as ef on (t.rowid = ef.fk_object)";
 }
+// Tables of the search box of the page (look of the suite)
+$sql .= " LEFT JOIN ".$db->prefix()."societe as lsoc ON lsoc.rowid = t.fk_soc";
+$sql .= " LEFT JOIN ".$db->prefix()."dolifarm_plot as lplot ON lplot.rowid = t.fk_plot";
+$sql .= " LEFT JOIN ".$db->prefix()."dolifarm_crops as lcrop ON lcrop.rowid = t.fk_crop";
 // Add table from hooks
 $parameters = array();
 $reshook = $hookmanager->executeHooks('printFieldListFrom', $parameters, $object, $action); // Note that $action and $object may have been modified by hook
@@ -596,10 +603,17 @@ $newcardbutton .= dolGetButtonTitle($langs->trans('ViewList'), '', 'fa fa-bars i
 $newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanban'), '', 'fa fa-th-list imgforviewmode', $_SERVER["PHP_SELF"].'?mode=kanban'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', ($mode == 'kanban' ? 2 : 1), array('morecss' => 'reposition'));
 //$newcardbutton .= dolGetButtonTitle($langs->trans('ViewKanbanGroupBy'), '', 'fa fa-grip-vertical imgforviewmode', $_SERVER["PHP_SELF"].'?mode=kanbangroupby&groupby=p.fk_opp_status'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', ($mode == 'kanbangroupby' ? 2 : 1), array('morecss' => 'reposition'));
 //$newcardbutton .= dolGetButtonTitle($langs->trans('HierarchicView'), '', 'fa fa-stream paddingleft imgforviewmode', $_SERVER["PHP_SELF"].'?mode=hierarchy'.preg_replace('/(&|\?)*(mode|groupby)=[^&]+/', '', $param), '', (($mode == 'hierarchy') ? 2 : 1), array('morecss' => 'reposition'));
-$newcardbutton .= dolGetButtonTitleSeparator();
-$newcardbutton .= dolGetButtonTitle($langs->trans('New'), '', 'fa fa-plus-circle', dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']), '', $permissiontoadd);
 
-print_barre_liste($title, $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, $object->picto, 0, $newcardbutton, '', $limit, 0, 0, 1);
+// Header and filters with the look of the suite (the same of the page "Contatti")
+dol_include_once('/dolifarm/lib/dolifarm_look.lib.php');
+$lookactions = array();
+if ($permissiontoadd) {
+	$lookactions[] = dolifarmLookButton($langs->trans('DolifarmLookCropPlansNew'), dol_buildpath('/dolitrace/dolitracecropplan_card.php', 1).'?action=create&backtopage='.urlencode($_SERVER['PHP_SELF']));
+}
+print dolifarmLookHeader($title, $langs->trans('DolifarmLookCropPlansSub', (int) $nbtotalofrecords), $lookactions);
+print dolifarmLookListFilters($search_all, $langs->trans('DolifarmLookCropPlansSearch'), $langs->trans('DolifarmLookCropPlansExample'), array(dolifarmLookStatusChips($object, (string) ($search['status'] ?? ''), $param, $search_all)));
+
+print_barre_liste('', $page, $_SERVER["PHP_SELF"], $param, $sortfield, $sortorder, $massactionbutton, $num, $nbtotalofrecords, '', 0, $newcardbutton, '', $limit, 0, 0, 1);
 
 // Add code for pre mass action (confirmation or email presend form)
 $topicmail = "SendDoliTraceCropplanRef";
